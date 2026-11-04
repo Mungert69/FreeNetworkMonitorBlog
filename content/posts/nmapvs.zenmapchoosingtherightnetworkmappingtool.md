@@ -76,3 +76,5 @@ Zenmap is the perfect choice for those who are new to network scanning or prefer
 Choosing between Nmap and Zenmap ultimately depends on your experience level, comfort with command-line interfaces, and specific use cases. For seasoned professionals who require advanced features and automation, Nmap is the go-to tool. However, for beginners or those who prefer a graphical interface, Zenmap provides an accessible entry point into the world of network mapping and security auditing.
 
 Both tools are invaluable in the cybersecurity toolkit, and understanding their strengths will help you make an informed decision based on your needs. Whether you choose Nmap or Zenmap, you will be equipped to conduct effective network scans and enhance your understanding of network security.
+
+If you want to complement periodic scans with ongoing host and service checks, you can [choose a monitoring check](https://readyforquantum.com/docs/endpoints/) and [create your first monitor](https://readyforquantum.com/docs/getting-started/).

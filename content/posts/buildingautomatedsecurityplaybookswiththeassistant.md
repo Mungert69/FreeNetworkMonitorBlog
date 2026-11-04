@@ -360,3 +360,5 @@ Putting it together: a Playbook you can reuse and extend
 - On‑prem sanity checks: run_busybox_command for DNS/connectivity from your edge.
 
 This chained approach yields a living security playbook that runs itself—alerting you early, guiding remediation, and verifying fixes automatically. When you’re ready to build your own, open the Quantum Network Monitor Assistant, pick your agents, and start chaining these calls into the continuous compliance workflow your team needs.
+
+For practical guidance on configuring recurring checks and notifications, see [custom checks and workflows](https://readyforquantum.com/docs/automation/) and [monitoring alerts](https://readyforquantum.com/docs/alerts/). Monitoring can support operational records, but it does not certify compliance.

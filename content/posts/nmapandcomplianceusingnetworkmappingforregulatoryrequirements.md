@@ -62,6 +62,8 @@ Documentation is a key component of regulatory compliance. Nmap can generate det
 - **Audit Trails**: Compliance regulations often require organizations to maintain records of their security practices. Nmap's output can serve as documentation for audits, demonstrating that regular scans and assessments are being conducted.
 - **Compliance Reporting**: Nmap can help create reports that align with specific regulatory requirements, making it easier for organizations to demonstrate compliance to auditors.
 
+For ongoing availability checks and monitoring history, see [reports and downloads](https://readyforquantum.com/docs/reports/) and [custom checks and workflows](https://readyforquantum.com/docs/automation/). Monitoring reports can support operational records, but they do not assess or certify regulatory compliance.
+
 ### 5. Continuous Monitoring
 
 Many compliance frameworks emphasize the importance of continuous monitoring of network security. Nmap can be integrated into a broader security strategy that includes:

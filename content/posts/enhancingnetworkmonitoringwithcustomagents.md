@@ -108,3 +108,5 @@ Through these steps, you’ve successfully established a custom monitoring setup
 In conclusion, deploying custom agents within the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) can significantly enhance your network monitoring capabilities by allowing tailored, localized checks that align with your specific operational needs. By utilizing command processors for tools like wget and BusyBox, you’re leveraging the full flexibility of network management tools.
 
 We encourage you to explore these features in the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) and see the difference in your monitoring processes!
+
+For agent installation options and built-in network diagnostics, see the [supported platform guides](https://readyforquantum.com/docs/platforms/) and [diagnostics guide](https://readyforquantum.com/docs/diagnostics/).

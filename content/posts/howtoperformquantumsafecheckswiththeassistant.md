@@ -258,3 +258,5 @@ Pro tips for quantum-safe monitoring
 - Plan for certificates: most orgs will move from classical to hybrid or PQC-ready issuance in phases. Keep quantumcert monitors in place during every rollout step.
 
 That’s it—the assistant guided us from agent selection to live quantum checks, expert interpretation, and clean remediation workflows. Ready to try it with your own domains? Open the Quantum Network Monitor Assistant here: https://readyforquantum.com/?assistant=open and start validating your quantum-safe readiness today.
+
+For the supported quantum checks and how to interpret their results, see the [quantum readiness guide](https://readyforquantum.com/docs/quantum/).

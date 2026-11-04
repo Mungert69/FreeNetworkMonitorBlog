@@ -87,3 +87,5 @@ At any time, you can further refine the scan: add more ports, run specific vulne
 To sum up, [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) empowers you to run highly customized Nmap scans just by explaining what you want checked. The assistant bridges the gap between natural language and technical scripting, making advanced network scanning accessible to everyone.
 
 Try it for yourself: Describe your scanning challenge to the assistant, and let it tailor an Nmap solution for you—no scripting knowledge needed!
+
+For the built-in Nmap monitoring options and their place among other checks, see [choosing a monitoring check](https://readyforquantum.com/docs/endpoints/).

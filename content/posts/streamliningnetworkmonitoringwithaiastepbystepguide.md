@@ -78,3 +78,5 @@ Taking advantage of these features allows you to maintain a proactive rather tha
 Incorporating the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) into your network management strategy not only streamlines the process of monitoring but also enhances your overall network security posture. With the ability to add, edit, and retrieve data for multiple hosts, as well as the seamless integration of real-time updates, the assistant is an invaluable tool for IT professionals.
 
 Explore the functionality of the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) today by clicking the assistant icon at the bottom right of the page. Streamline your network monitoring and reap the benefits of enhanced visibility and control over your digital environment!
+
+For a practical setup walkthrough, see the [AI assistant guide](https://readyforquantum.com/docs/assistant/) and [custom checks and workflows](https://readyforquantum.com/docs/automation/).

@@ -118,3 +118,5 @@ This edit_host function disables monitoring. The assistant can re-enable it at a
 This level of automation means 24/7 infrastructure monitoring truly is zero-configuration. The [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) listens to what you want, converts your requests into real-time monitoring actions, manages alerting, and adapts seamlessly as your needs change.
 
 Ready to try it? Just ask your questions in plain English, and let the Assistant handle the rest. Discover the future of effortless network and infrastructure management today!
+
+For a practical setup walkthrough, see the [AI assistant guide](https://readyforquantum.com/docs/assistant/) and [custom checks and workflows](https://readyforquantum.com/docs/automation/).

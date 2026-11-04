@@ -71,6 +71,8 @@ While AI significantly improves APT detection, it is not a silver bullet. Challe
 - **Data Privacy:** Collecting and analyzing large volumes of data must be balanced with privacy regulations and ethical considerations.
 - **Integration Complexity:** Deploying AI solutions requires integration with existing security infrastructure and skilled personnel.
 
+Monitoring can complement EDR by checking selected hosts, services, and TLS endpoints, but it does not inspect endpoint behavior, correlate threat feeds, or detect APT activity. See [monitoring alerts](https://readyforquantum.com/docs/alerts/) for availability checks.
+
 ## Conclusion
 
 The role of AI in detecting Advanced Persistent Threats is increasingly vital as cyber adversaries become more sophisticated. By leveraging AI’s capabilities in behavioral analysis, data correlation, and automated response, organizations can enhance their ability to detect and mitigate APTs more effectively and efficiently. However, AI should be viewed as a powerful tool that complements human expertise rather than replacing it. A combined approach, integrating AI-driven technologies with skilled cybersecurity professionals, offers the best defense against the persistent and evolving threat of APTs.

@@ -141,6 +141,8 @@ if __name__ == "__main__":
     automate_nmap_analysis(target_ip)
 ```
 
+This script runs Nmap and handles its results. If you also want to keep watch on hosts and services between scans, see how to [use the monitoring assistant](https://readyforquantum.com/docs/assistant/) and [set up custom checks and workflows](https://readyforquantum.com/docs/automation/).
+
 ## Conclusion
 
 Automating Nmap scans with AI can significantly enhance your network security assessments. By following this step-by-step guide, you can set up a system that not only performs scans but also analyzes the results intelligently. As you gain more experience, consider expanding your automation scripts to include more advanced features, such as scheduling scans, integrating with alerting systems, or using more sophisticated AI models for deeper insights. The possibilities are vast, and the combination of Nmap and AI can lead to a more secure network environment.

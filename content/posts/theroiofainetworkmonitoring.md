@@ -115,3 +115,5 @@ Conclusion: The ROI Is Clear and Quantifiable
 This hands-on example illustrates how the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) delivers rapid, measurable returns: hours reclaimed, costs slashed, and peace of mind maximized. The secret is automation—deploying AI-powered monitoring, reporting, and alerting to handle what once drained your team’s bandwidth.
 
 Ready to realize your own ROI? Try the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open)—your shortcut to smarter, more cost-effective IT operations.
+
+If you want to reduce repeated manual checks, see how to [set up custom monitoring checks and workflows](https://readyforquantum.com/docs/automation/). The guide explains the monitoring workflow; it does not calculate or guarantee financial savings.

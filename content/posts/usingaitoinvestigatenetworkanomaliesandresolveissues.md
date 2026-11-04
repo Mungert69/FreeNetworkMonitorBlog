@@ -76,6 +76,8 @@ If you've identified persistent anomalies, it's essential to document your findi
 
 The [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) uses advanced AI algorithms to analyze the gathered data and generate actionable insights. Not only can you run diagnostic commands with BusyBox, but you can also leverage the AI features to highlight potential security vulnerabilities or misconfigurations.
 
+For agent-side connectivity checks that can help investigate an issue, see the [diagnostics guide](https://readyforquantum.com/docs/diagnostics/); [host charts](https://readyforquantum.com/docs/charts/) show monitoring measurements over time.
+
 ### Conclusion
 
 Using the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) in conjunction with BusyBox diagnostics enables you to effectively investigate network anomalies and resolve issues. By running commands like ping, ifconfig, and traceroute, you can pinpoint problems and execute solutions swiftly. Don’t hesitate to explore the capabilities of the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) further by clicking the assistant icon at the bottom right of the page for more guidance and support.

@@ -49,6 +49,8 @@ Here's the function that sets up monitoring:
 
 We use add_host to register companyexample.com for quantum-safe testing. This setup enables automated scans for quantum-vulnerable ports and checks for current post-quantum algorithm support.
 
+For the supported quantum checks and how to interpret their results, see the [quantum readiness guide](https://readyforquantum.com/docs/quantum/).
+
 Step 2: Retrieve Results and Analyze
 
 User:  

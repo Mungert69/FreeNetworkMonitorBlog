@@ -241,4 +241,6 @@ Key functions we used
 - call_cmd_processor_expert: create, run, or revise custom .NET command processors
 - call_connect_expert: turn bespoke logic into a scheduled monitor
 
+To compare built-in monitor types and set up recurring checks, see [choosing a monitoring check](https://readyforquantum.com/docs/endpoints/) and [custom checks and workflows](https://readyforquantum.com/docs/automation/).
+
 Ready to try it yourself? Open the Quantum Network Monitor Assistant at https://readyforquantum.com/?assistant=open, ask it to list agents, add a quick ICMP or Nmap check, and then experiment with a custom processor for your unique workflow. In a few minutes you’ll know exactly when to pick a built‑in and when to tailor your own.

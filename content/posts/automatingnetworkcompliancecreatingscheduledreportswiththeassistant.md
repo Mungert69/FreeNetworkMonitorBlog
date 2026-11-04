@@ -271,3 +271,5 @@ Function quick reference from this walkthrough
 
 Closing
 With a few guided steps, we set up meaningful compliance checks, generated a clean report from monitoring data via the API, and scheduled reliable email delivery—no custom servers or cron jobs required. Try this yourself with the Quantum Network Monitor Assistant to automate your own compliance and status reporting workflows end to end.
+
+For the product’s report and scheduling workflow, see [reports and downloads](https://readyforquantum.com/docs/reports/) and [custom checks and workflows](https://readyforquantum.com/docs/automation/). Monitoring reports can support operational records, but they do not assess or certify regulatory compliance.

@@ -56,6 +56,8 @@ Metasploit can be used to test access controls by attempting to access restricte
 
 Metasploit includes modules that can test for weak cryptographic implementations. For example, it can check for weak SSL/TLS configurations or attempt to exploit known vulnerabilities in cryptographic libraries.
 
+For a separate view of deployed TLS and certificate posture, the monitor includes [diagnostic checks](https://readyforquantum.com/docs/diagnostics/) and [quantum-readiness checks](https://readyforquantum.com/docs/quantum/). These checks do not test application vulnerabilities or establish OWASP compliance.
+
 ### 3. Injection
 
 Metasploit has a variety of modules specifically designed for testing injection vulnerabilities, including SQL injection and command injection. By using these modules, security professionals can automate the process of finding and exploiting injection flaws.

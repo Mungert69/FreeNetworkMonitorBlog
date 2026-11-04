@@ -90,6 +90,8 @@ Based on your analysis, implement changes to optimize performance. This could in
 
 After making changes, retest your website to ensure that the optimizations have had the desired effect. Continuous testing is essential to maintain performance over time.
 
+For ongoing host measurements, [monitoring charts](https://readyforquantum.com/docs/charts/) help review results over time. They complement website performance tools such as PageSpeed Insights and do not replace page-speed testing.
+
 ## Conclusion
 
 Optimizing website performance through effective monitoring is a continuous process that requires attention and dedication. By utilizing the right tools, setting clear goals, and regularly analyzing performance data, you can ensure that your website remains fast, responsive, and user-friendly. In today’s digital landscape, where every second counts, investing in performance monitoring is not just beneficial; it’s essential for success.

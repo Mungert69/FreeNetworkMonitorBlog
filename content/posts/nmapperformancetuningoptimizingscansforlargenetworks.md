@@ -103,3 +103,5 @@ When scanning large networks, it's essential to monitor the load on both the sca
 ## Conclusion
 
 Optimizing Nmap scans for large networks requires a combination of understanding the tool's capabilities and adjusting its settings to fit your specific environment. By implementing the techniques outlined above, you can significantly improve scan performance, reduce resource consumption, and obtain the necessary information more efficiently. Always remember to conduct scans responsibly and in accordance with your organization's policies and legal regulations. Happy scanning!
+
+If these scans are part of a wider monitoring routine, [host charts](https://readyforquantum.com/docs/charts/) help review monitoring measurements over time alongside individual scan results.

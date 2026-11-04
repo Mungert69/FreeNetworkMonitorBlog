@@ -245,3 +245,5 @@ Assistant: That’s exactly the point. Here’s the automated flow we’ve effec
 - After remediation, the assistant verifies status and resets alerts.
 
 You can replicate this workflow on your own infrastructure in minutes. From your first alert to verified root cause—without context switching between tools—the Quantum Network Monitor Assistant centralizes the entire troubleshooting path. Try it now via the Quantum Network Monitor Assistant and be ready for the next “Host Down?” moment.
+
+For configuring outage notifications and agent-side troubleshooting, see [monitoring alerts](https://readyforquantum.com/docs/alerts/) and the [diagnostics guide](https://readyforquantum.com/docs/diagnostics/).

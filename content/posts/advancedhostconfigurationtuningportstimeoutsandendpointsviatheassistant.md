@@ -358,3 +358,5 @@ Quick reference: What EditHostGPTAuth (edit_host) can configure
 
 Wrap-up
 In just a few conversational turns, we tuned everything from endpoints and ports to timeouts, credentials, args, agent location, and enabled state—without leaving chat. EditHostGPTAuth makes advanced configuration fast and auditable: every change is explicit in a single edit_host call. To try these flows with your own hosts, open the Quantum Network Monitor Assistant (readyforquantum.com/?assistant=open), ask for help with “advanced host configuration,” and start tailoring your monitors to your exact needs.
+
+For an overview of monitor types and the initial setup flow, see [choosing a monitoring check](https://readyforquantum.com/docs/endpoints/) and [creating your first monitor](https://readyforquantum.com/docs/getting-started/).

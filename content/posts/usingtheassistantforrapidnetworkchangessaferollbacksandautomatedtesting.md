@@ -442,3 +442,5 @@ Function roles recap
 
 Closing
 With a handful of focused function calls, you can transform risky, late-night changes into a safe, automated routine: baseline, apply, validate in parallel, and roll back instantly if something drifts. Try these steps in your own environment and tailor the flows to your runbooks using the Quantum Network Monitor Assistant.
+
+For setting up recurring checks and alerts around a change window, see [custom checks and workflows](https://readyforquantum.com/docs/automation/) and [monitoring alerts](https://readyforquantum.com/docs/alerts/).

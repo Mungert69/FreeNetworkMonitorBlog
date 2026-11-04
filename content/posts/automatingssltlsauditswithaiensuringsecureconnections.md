@@ -74,3 +74,5 @@ To begin, you'll want to initiate an SSL/TLS configuration check for your target
 By leveraging the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open), organizations can automate SSL/TLS audits seamlessly, ensuring that their systems remain secure from vulnerabilities that could compromise sensitive information. Take advantage of this powerful tool to conduct regular assessments and maintain the integrity of your SSL/TLS configurations.
 
 For assistance or further exploration of the capabilities of the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open), don't hesitate to click the assistant icon at the bottom right of the page. Your journey towards secure connections starts here!
+
+For quantum-related TLS and certificate checks, see the [quantum readiness guide](https://readyforquantum.com/docs/quantum/). These monitor selected network-facing checks and do not replace a full SSL/TLS configuration audit.

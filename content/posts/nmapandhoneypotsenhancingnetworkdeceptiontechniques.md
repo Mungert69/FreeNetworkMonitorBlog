@@ -73,6 +73,8 @@ To maximize the effectiveness of Nmap and honeypots, consider the following best
 - **Analyze Data Thoroughly**: Regularly review the data collected from honeypots and Nmap scans to identify trends and emerging threats.
 - **Educate Your Team**: Ensure that your security team is well-versed in using Nmap and managing honeypots effectively. Training can enhance their ability to respond to threats.
 
+For availability alerts on the hosts and services around a honeypot, see how to [set up monitoring alerts](https://readyforquantum.com/docs/alerts/). These checks complement honeypot logging; they do not collect or analyse attacker interactions.
+
 ### Conclusion
 
 Nmap and honeypots are powerful tools that, when used together, can significantly enhance network deception techniques. By understanding the network landscape, identifying vulnerabilities, and monitoring attacker behavior, organizations can improve their security posture and better defend against cyber threats. As the cybersecurity landscape continues to evolve, leveraging these tools will be crucial in staying one step ahead of malicious actors.

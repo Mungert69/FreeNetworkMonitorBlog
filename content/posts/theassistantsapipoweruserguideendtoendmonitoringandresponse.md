@@ -423,3 +423,5 @@ Advanced tips and edge cases roundup
 
 Closing
 You’ve seen how to assemble a robust, end-to-end monitoring and response workflow with the Assistant’s API: rapidly create monitors in parallel, tune them in place, run deep one-off assessments, diagnose local paths, and maintain clean alert hygiene. To experiment with these patterns on your own stack, open the Quantum Network Monitor Assistant and start building your power-user toolkit today.
+
+To translate assistant-led monitor setup into the website workflow, see the [AI assistant guide](https://readyforquantum.com/docs/assistant/) and [custom checks and workflows](https://readyforquantum.com/docs/automation/).
