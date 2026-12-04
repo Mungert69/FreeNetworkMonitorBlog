@@ -78,7 +78,7 @@ test('helpers extract posts and categories correctly', () => {
   assert.deepEqual(categories.sort(), ['ai-and-automation', 'cybersecurity', 'devops']);
 });
 
-test('url and xml builders include static, post, category, and pagination urls', () => {
+test('url and xml builders include static, post, and category urls but not pagination', () => {
   const urls = buildUrls({
     baseUrl: 'https://example.com',
     posts: [
@@ -89,14 +89,13 @@ test('url and xml builders include static, post, category, and pagination urls',
     ],
     categories: ['cat-a', 'cat-b'],
     staticPages: ['', 'about'],
-    postsPerPage: 2,
   });
 
   assert.ok(urls.includes('https://example.com/'));
   assert.ok(urls.includes('https://example.com/about/'));
   assert.ok(urls.includes('https://example.com/posts/a/'));
   assert.ok(urls.includes('https://example.com/categories/cat-a/'));
-  assert.ok(urls.includes('https://example.com/page/2/'));
+  assert.ok(!urls.includes('https://example.com/page/2/'));
 
   const xml = buildSitemapXml(urls);
   assert.match(xml, /<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
@@ -132,7 +131,7 @@ test('generateSitemap writes sitemap.xml with expected urls', () => {
   const xml = fs.readFileSync(outputPath, 'utf-8');
   assert.match(xml, /https:\/\/example.com\/posts\/one\//);
   assert.match(xml, /https:\/\/example.com\/categories\/ai-and-automation\//);
-  assert.match(xml, /https:\/\/example.com\/page\/2\//);
+  assert.doesNotMatch(xml, /https:\/\/example.com\/page\/2\//);
 
   assert.deepEqual(getPaginatedPages(3, 2), ['page/2']);
 });

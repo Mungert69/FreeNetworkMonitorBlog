@@ -32,7 +32,7 @@ const PostSingle = ({
   const { theme } = useTheme();
 
   return (
-    <Base title={title} description={description} canonical={canonical} structuredData={articleSchema({
+    <Base title={title} description={description} image={image} canonical={canonical} structuredData={articleSchema({
       title: plainify(title), description: plainify(description), date,
       modified: frontmatter.lastmod || frontmatter.dateModified, image, canonical,
       author: meta_author, siteName: config.site.title, baseUrl: config.site.base_url,
@@ -68,7 +68,7 @@ const PostSingle = ({
                       >
                         <Link
                           className="capitalize"
-                          href={`/categories/${slugify(tag)}`}
+                          href={`/categories/${slugify(tag)}/`}
                         >
                           {tag}
                         </Link>
@@ -81,7 +81,7 @@ const PostSingle = ({
                   <li>
                     <Link
                       className="inline-flex items-center font-secondary text-xs leading-3"
-                      href="/about"
+                      href="/about/"
                     >
                       <FaUserAlt className="mr-1.5" />
                       {meta_author}

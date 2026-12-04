@@ -138,7 +138,7 @@ const Sidebar = ({ posts, categories, className }) => {
                       <div>
                         <h3 className="h5 mb-2">
                           <Link
-                            href={`/${blog_folder}/${post.slug}`}
+                            href={`/${blog_folder}/${post.slug}/`}
                             className="block hover:text-primary"
                           >
                             {post.frontmatter.title}
@@ -175,7 +175,7 @@ const Sidebar = ({ posts, categories, className }) => {
                       <div>
                         <h3 className="h5 mb-2">
                           <Link
-                            href={`/${blog_folder}/${post.slug}`}
+                            href={`/${blog_folder}/${post.slug}/`}
                             className="block hover:text-primary"
                           >
                             {post.frontmatter.title}

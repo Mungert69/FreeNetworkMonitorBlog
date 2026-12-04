@@ -33,7 +33,7 @@ const SearchPage = ({ posts = [] }) => {
   });
 
   return (
-    <Base title={`Search results for ${query.key}`}>
+    <Base title={`Search results for ${query.key}`} noindex>
       <div className="section">
         <div className="container">
           <h1 className="h2 mb-8 text-center">

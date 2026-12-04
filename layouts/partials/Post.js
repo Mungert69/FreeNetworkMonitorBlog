@@ -33,7 +33,7 @@ const Post = ({ post }) => {
             >
               <Link
                 className="capitalize"
-                href={`/categories/${slugify(tag)}`}
+                href={`/categories/${slugify(tag)}/`}
               >
                 {tag}
               </Link>
@@ -43,7 +43,7 @@ const Post = ({ post }) => {
       </div>
       <h3 className="h5 mb-2 mt-4">
         <Link
-          href={`/${blog_folder}/${post.slug}`}
+          href={`/${blog_folder}/${post.slug}/`}
           className="block hover:text-primary"
         >
           {post.frontmatter.title}
@@ -53,7 +53,7 @@ const Post = ({ post }) => {
         <li>
           <Link
             className="inline-flex items-center font-secondary text-xs leading-3"
-            href="/about"
+            href="/about/"
           >
             <FaUserAlt className="mr-1.5" />
             {meta_author}
@@ -67,7 +67,7 @@ const Post = ({ post }) => {
       <p>{post.content.slice(0, Number(summary_length))}</p>
       <Link
         className="btn btn-outline-primary mt-4"
-        href={`/${blog_folder}/${post.slug}`}
+        href={`/${blog_folder}/${post.slug}/`}
       >
         Read More
       </Link>

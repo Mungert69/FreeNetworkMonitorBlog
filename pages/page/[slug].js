@@ -13,18 +13,28 @@ const BlogPagination = ({ postIndex, posts, currentPage, pagination }) => {
   const indexOfFirstPost = indexOfLastPost - pagination;
   const currentPosts = posts.slice(indexOfFirstPost, indexOfLastPost);
   const { frontmatter } = postIndex;
-  const { title } = frontmatter;
+  const heading = frontmatter.title || "All articles";
+  const pageTitle =
+    currentPage > 1 ? `${heading} - page ${currentPage}` : heading;
   const totalPages = Math.ceil(posts.length / pagination);
+  const description =
+    currentPage > 1
+      ? `Page ${currentPage} of ${totalPages}. Browse Ready for Quantum articles on network monitoring, cybersecurity, AI and quantum readiness.`
+      : "Browse every Ready for Quantum article on network monitoring, cybersecurity, AI and quantum readiness.";
   const canonical =
     currentPage > 1
       ? `${base_url}/page/${currentPage}/`
       : `${base_url}/posts/`;
 
   return (
-    <Base title={title}   canonical={canonical}>
+    <Base
+      title={`${pageTitle} | ${config.site.title}`}
+      description={description}
+      canonical={canonical}
+    >
       <section className="section">
         <div className="container">
-          {markdownify(title, "h1", "h2 mb-8 text-center")}
+          {markdownify(heading, "h1", "h2 mb-8 text-center")}
           <div className="row mb-16">
             {currentPosts.map((post, i) => (
               <div className="mt-16 lg:col-6" key={post.slug}>

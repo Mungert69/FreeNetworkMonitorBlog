@@ -10,7 +10,7 @@
     },
     {
       "name": "Contact",
-      "url": "/contact"
+      "url": "/contact/"
     },
     {
       "name": "Pages",
@@ -19,7 +19,7 @@
       "children": [
         {
           "name": "Categories",
-          "url": "/categories"
+          "url": "/categories/"
         }
       ]
     }
@@ -31,7 +31,7 @@
     },
     {
       "name": "Contact",
-      "url": "/contact"
+      "url": "/contact/"
     },
     {
       "name": "Privacy Policy",

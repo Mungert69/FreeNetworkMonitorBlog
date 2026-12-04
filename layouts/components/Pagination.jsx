@@ -6,6 +6,7 @@ const Pagination = ({ section, currentPage, totalPages }) => {
   const indexPageLink = currentPage === 2;
   const hasPrevPage = currentPage > 1;
   const hasNextPage = totalPages > currentPage;
+  const firstPageHref = section ? `/${section}/` : "/posts/";
 
   const siblingCount = 1;
 
@@ -59,8 +60,8 @@ const Pagination = ({ section, currentPage, totalPages }) => {
             <Link
               href={
                 indexPageLink
-                  ? `${section ? "/" + section : "/"}`
-                  : `${section ? "/" + section : ""}/page/${currentPage - 1}`
+                  ? firstPageHref
+                  : `${section ? `/${section}` : ""}/page/${currentPage - 1}/`
               }
               className="flex items-center rounded-full px-2 py-1 text-3xl font-bold leading-none text-dark dark:text-darkmode-light"
             >
@@ -95,8 +96,8 @@ const Pagination = ({ section, currentPage, totalPages }) => {
             const isCurrent = pageNumber === currentPage;
             const href =
               pageNumber === 1
-                ? `${section ? "/" + section : "/"}`
-                : `${section ? "/" + section : ""}/page/${pageNumber}`;
+                ? firstPageHref
+                : `${section ? `/${section}` : ""}/page/${pageNumber}/`;
 
             return isCurrent ? (
               <span
@@ -121,7 +122,7 @@ const Pagination = ({ section, currentPage, totalPages }) => {
           {/* next page */}
           {hasNextPage ? (
             <Link
-              href={`${section ? "/" + section : ""}/page/${currentPage + 1}`}
+              href={`${section ? `/${section}` : ""}/page/${currentPage + 1}/`}
               className="flex items-center rounded-full px-2 py-1 text-3xl font-bold leading-none text-dark dark:text-darkmode-light"
             >
               <>

@@ -26,7 +26,7 @@ const SearchModal = ({ searchModal, setSearchModal }) => {
         return;
       }
 
-      router.push({ pathname: "/search", query: { key: trimmedInput } });
+      router.push({ pathname: "/search/", query: { key: trimmedInput } });
       setSearchModal(false);
     };
 

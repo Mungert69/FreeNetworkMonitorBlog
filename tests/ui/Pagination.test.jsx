@@ -11,17 +11,17 @@ describe('Pagination', () => {
     expect(previous.closest('a')).toBeNull();
 
     const nextLink = screen.getByText('Next').closest('a');
-    expect(nextLink).toHaveAttribute('href', '/page/2');
+    expect(nextLink).toHaveAttribute('href', '/page/2/');
   });
 
   it('builds section-aware links and marks current page', () => {
     render(<Pagination section="posts" currentPage={2} totalPages={4} />);
 
     const previousLink = screen.getByText('Previous').closest('a');
-    expect(previousLink).toHaveAttribute('href', '/posts');
+    expect(previousLink).toHaveAttribute('href', '/posts/');
 
     const nextLink = screen.getByText('Next').closest('a');
-    expect(nextLink).toHaveAttribute('href', '/posts/page/3');
+    expect(nextLink).toHaveAttribute('href', '/posts/page/3/');
 
     expect(screen.getByText('2')).toHaveAttribute('aria-current', 'page');
   });
@@ -30,7 +30,7 @@ describe('Pagination', () => {
     render(<Pagination section="posts" currentPage={6} totalPages={12} />);
 
     expect(screen.getAllByText('…').length).toBeGreaterThan(0);
-    expect(screen.getByText('1').closest('a')).toHaveAttribute('href', '/posts');
-    expect(screen.getByText('12').closest('a')).toHaveAttribute('href', '/posts/page/12');
+    expect(screen.getByText('1').closest('a')).toHaveAttribute('href', '/posts/');
+    expect(screen.getByText('12').closest('a')).toHaveAttribute('href', '/posts/page/12/');
   });
 });
