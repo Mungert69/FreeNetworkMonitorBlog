@@ -1,106 +1,62 @@
 ---
-title: Metasploit Automation Via Natural Language Commands
+title: "Metasploit automation with the assistant: scope first"
 date: 2025-04-11T09:00:00
 image: /blogpics/apipicgen/MetasploitForWebApplicationTestingBeyondNetworkExploits-OAYG3SE6QT.jpg
 categories: ["Penetration Testing", "AI and Automation"]
 featured: false
 draft: false
 questions:
-  - "What is the Quantum Network Monitor Assistant and how does it simplify penetration testing?"
-  - "How does the assistant choose the location or agent for running a penetration test?"
-  - "What kind of information does the assistant provide after running a penetration test?"
-  - "Is prior authorization required to run penetration tests using the Quantum Network Monitor Assistant?"
-  - "Can users get guidance on fixing vulnerabilities found during the penetration test?"
+  - "How does it work?"
+  - "Which tools run?"
+  - "Is it autonomous?"
+  - "How is scope kept?"
+  - "What are the limits?"
 answers:
-  - "The Quantum Network Monitor Assistant is an AI-powered tool that allows users to perform penetration tests using natural language commands in a chat interface. It simplifies penetration testing by automating Metasploit commands, handling agent selection, and translating technical results into plain language, eliminating the need for complex scripts or command-line expertise."
-  - "The assistant retrieves a list of available scanning agents, such as 'Scanner - US East' or 'Scanner - EU', and presents these options to the user. The user then selects the preferred agent location, ensuring the test runs from a network location relevant to their infrastructure."
-  - "After the test, the assistant reports findings in plain language, including detected vulnerabilities or issues like outdated software versions or missing security headers. It also offers to provide detailed remediation steps or to run additional tests based on the user's requests."
-  - "Yes, the assistant includes a confirmation in its request to the Metasploit expert system that the user is authorized to perform the penetration test on the specified target, ensuring ethical and legal compliance."
-  - "Absolutely. The assistant can provide detailed remediation steps for any issues discovered during the penetration test, helping users understand how to address vulnerabilities such as outdated software or missing security protections."
+  - "You describe the target and the question; the assistant delegates to the Penetration expert, which searches modules, returns module info and runs the selected module. The result comes back with the command context. You still confirm the target. The operator keeps the decision."
+  - "`search_metasploit_modules`, `get_metasploit_module_info` and `run_metasploit` on the Penetration expert. The Live Penetration expert uses `interact_msfconsole` for a persistent console. These are expert-side tools, not primary calls. The primary assistant delegates and the result comes back with the command context. Keep the split in the write-up."
+  - "No. It runs a tool on request and returns the output. It does not choose an unauthorised target, chain exploits or persist without a person enabling the step. A saved workflow still needs an operator to enable it and read the result."
+  - "You state the target, the scope and the authorisation, and keep the command bounded. A vague request should be narrowed. The assistant cannot verify that you own the target; that is your responsibility, not the model's. State it in the request."
+  - "A module can fail or disrupt a service. A success can be a false positive. Match the agent to the framework before the test, not after. A test without scope is not authorised. Authorization and the Acceptable Use Policy always apply."
 ---
-Have you ever wondered how you could harness the power of Metasploit to test your web server's security—without complex scripts or daunting command lines? With [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open), you can now perform penetration tests using simple, natural language commands in a chat! Let’s walk through how this revolutionary capability works, using a real-world example: running a penetration test on a web server just by “talking” to the AI.
+Natural language is a convenient front end to a dangerous tool. It helps with recall, module search and option reading. It does not make exploitation safe, and it does not authorise a target. The operator keeps both responsibilities.
 
-Introduction: Making Penetration Testing Accessible
+**In Ready for Quantum**, the primary assistant delegates with `call_penetration_expert` or `call_live_penetration_expert`. Start with the [diagnostics guide](https://readyforquantum.com/docs/diagnostics/) and the [assistant guide](https://readyforquantum.com/docs/assistant/).
 
-Security teams and developers alike know that regular vulnerability assessments are critical for defending against threats. But let’s face it: Metasploit’s command line can be intimidating. The AI-powered [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) bridges that gap, letting anyone—from novice to pro—launch and manage penetration tests just by chatting.
+## The flow
 
-Let’s see how an actual conversation might flow:
+1. State the authorised target and the question.
+2. Search for a matching module.
+3. Read the module info and options.
+4. Run one target, bounded.
+5. Read the raw result.
+6. Clean up and record.
 
-Step 1: The User Initiates the Penetration Test Request
+## What the assistant is good at
 
-User:  
-Test my web server at demo.example.com for vulnerabilities.
+- Finding a module by product or CVE.
+- Summarising the required options.
+- Keeping the target and agent together.
+- Explaining the output.
 
-Assistant:  
-Great! I can automate a Metasploit-powered penetration test for demo.example.com. To proceed, could you tell me from which location or agent you’d like the test to run? (For network accuracy, the test should start from a location relevant to your infrastructure.)
+## What it must not do
 
-(The assistant checks available agents to help the user choose the correct one.)
+- Pick a target you have not authorised.
+- Chain exploitation automatically.
+- Persist a session without review.
+- Replace the scope document.
 
-Step 2: Assistant Checks Available Agents
+## A good request
 
-To provide this choice, the assistant calls the agent list function:
-```json
+> I am authorised to test `lab.example.com`. Search for a module matching the confirmed version, show the options, and run it against that one host with a 60-second timeout.
 
+## Limits
 
-{
-  "name": "get_agents",
-  "arguments": { "detail_response": false }
-}
-```
+- Scope is stated by you.
+- A module match is a hypothesis.
+- A run can disrupt a service.
+- Metasploit needs a capable agent.
+- Authorization and the Acceptable Use Policy always apply.
 
-Once the response lists available scanning agents—for instance, "Scanner - US East", "Scanner - EU"—the assistant presents these options.
+## Next step
 
-Assistant:  
-I found these agents: Scanner - US East and Scanner - EU. Which would you like to use for your test?
-
-User:  
-Let’s use Scanner - US East.
-
-Step 3: Assistant Launches the Metasploit Penetration Test
-
-Now, the assistant automates the request to a Metasploit expert system, providing a detailed description of the test:
-```json
-
-
-{
-  "name": "call_penetration_expert",
-  "arguments": {
-    "message": "Please perform a comprehensive penetration test on demo.example.com. Scan for web server vulnerabilities using Metasploit modules. I confirm the user is authorized for this action.",
-    "agent_location": "Scanner - US East"
-  }
-}
-```
-
-The assistant then waits as the expert system orchestrates the appropriate Metasploit modules.
-
-Step 4: Assistant Reports Progress and Results
-
-Once the test is running, and as results come in, the assistant relays findings in plain language:
-
-Assistant:  
-The penetration test is underway on demo.example.com. I’ll notify you as soon as results are available.
-
-Later—
-
-Assistant:  
-Here are the findings from the penetration test:
-- No critical vulnerabilities were found.
-- Outdated Apache version detected (2.4.52).
-- Clickjacking protection header missing.
-
-Would you like detailed remediation steps for these issues, or do you want to run another test?
-
-Step 5: Rapid Follow-Up and Iteration
-
-User:  
-Show me remediation steps for the Apache issue.
-
-Assistant:  
-Absolutely. To remediate the outdated Apache version, you should…
-(And so on, presenting guidance based on the results.)
-
-Conclusion: Security Testing Made Effortless
-
-With [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open), penetration testing is as easy as having a conversation. The assistant handles agent selection, formulates expert Metasploit requests, and translates technical results into plain language—all with no scripting required.
-
-Give it a try: ask, “Test my web server for vulnerabilities,” and experience a new era of automated, accessible penetration testing!
+For the scoped workflow, read [Metasploit with the AI assistant: a scoped workflow](https://blog.readyforquantum.com/posts/penetrationtestingwithmetasploitandtheassistant/). To inspect a module, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=pentest&utm_content=metasploitautomationvianaturallanguagecommands).

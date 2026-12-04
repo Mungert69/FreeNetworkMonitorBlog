@@ -59,7 +59,7 @@ Use limits only where the endpoint returns a numeric value whose unit you know. 
 
 ## Predictive alerts: a signal to investigate, not a forecast
 
-The predictive pipeline analyses latency windows with change and spike detectors, persistence and magnitude gates, and an optional hybrid verifier. ML.NET is the primary model; TimesFM can act as an optional verifier. The result is a flag that latency behaviour looks unusual.
+The predictive pipeline analyses latency windows with change and spike detectors, persistence and magnitude gates, and an optional hybrid verifier. ML.NET is the primary model; TimesFM can act as an optional verifier. The result is a flag that latency behaviour looks unusual. This runs as part of the alert pipeline; there is no separate assistant tool that runs a prediction. The assistant can clear a latched predictive alert with `reset_alerts` and `alert_type: predict`.
 
 It is not a guarantee that an outage will happen. It is also not calibrated for BLE physical units such as volts, amps or temperature, so do not read a predictive alert on a sensor host as a prediction about the battery or the room. Treat the alert as a prompt to inspect the chart, the agent and the service, then decide whether the pattern is expected. The alert guide documents the pipeline's limits.
 
@@ -99,23 +99,6 @@ Chart markers show failed checks and violations of the **current** limits. They 
 - Predictive alerts are latency-oriented and are not calibrated for BLE physical units; they do not guarantee a future outage.
 - Chart markers use the current limits, not the limits that were configured when an alert was sent.
 - Built-in alerts are email-based. There is no first-class webhook sender; custom integrations use the API or a command processor.
-
-## FAQ
-
-**What causes false positives in security alerts?**
-Most come from ambiguous configuration: a probe that cannot reach the target, a threshold that treats one missed poll as an outage, a limit entered in the wrong unit, or a latency pattern that is normal for the service. Fixing the signal is more reliable than adding another model.
-
-**How does Ready for Quantum reduce alert noise?**
-It separates availability, measurement-limit and predictive alerts, lets you choose the endpoint and monitor location, and makes thresholds explicit. You tune the condition that actually answers your question instead of layering AI on top of a vague alert. Then you verify the result on the chart.
-
-**Why did I only receive one alert?**
-The alert latched after the first notification. It stays in that state until you reset it, and resetting only allows another notification; it does not fix the target. Monitor and predictive alerts reset separately, so check both states. If nothing arrives, check the account email first.
-
-**Does a timeout trigger a measurement alert?**
-No. Timeout is the execution budget for a check, not a measurement limit. Low/high limits apply to successful numeric readings in their displayed unit. A failed or missing reading is shown as unavailable and does not become a physical-limit breach.
-
-**Can predictive alerts warn me before an outage?**
-They can flag unusual latency behaviour for investigation, but they do not guarantee a future outage and are not calibrated for BLE physical units. Treat them as a signal to inspect the chart, agent and service, not as a forecast.
 
 ## Next step
 

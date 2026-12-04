@@ -1,125 +1,63 @@
 ---
-title: Quantum-Resistant Encryption What You Need To Monitor
+title: "Post-quantum encryption: what to monitor"
 date: 2025-05-08T09:00:00
 image: /blogpics/apipicgen/QuantumResistantEncryptionWhatYouNeedToMonitor-F1ASV08OYL.jpg
 categories: ["Post-Quantum Security", "TLS and Encryption"]
 featured: false
 draft: false
 questions:
-  - "What is the Quantum Network Monitor Assistant used for?"
-  - "How can I set up quantum-resistant encryption monitoring for my website example.com?"
-  - "What key metrics does the Quantum Network Monitor Assistant track to assess quantum readiness?"
-  - "Can I receive alerts if my server stops supporting quantum-safe encryption or if a downgrade is detected?"
-  - "Is it possible to pause or disable the quantum monitoring for my website if needed?"
+  - "What should I monitor?"
+  - "How often?"
+  - "What about signatures?"
+  - "How do I report it?"
+  - "What are the limits?"
 answers:
-  - "The Quantum Network Monitor Assistant is used to identify, monitor, and respond to key metrics that determine whether a network or website is protected against quantum computing threats by using quantum-resistant encryption."
-  - "You can set up monitoring by using the add_host function with parameters specifying your website address, the quantum endpoint, and your email. This will enable real-time checks on quantum resistance, including detection of quantum-safe TLS, supported algorithms, and protocol health."
-  - "It tracks metrics such as quantum-resistant cipher suite usage (e.g., Kyber512), SSL/TLS versions supported, algorithm negotiation success or failure counts, handshake types, successful quantum-safe protocol connections, and alerts on protocol downgrade risks or legacy algorithms detected."
-  - "Yes, the system can automatically send email alerts if it detects removal or downgrade of quantum-safe cipher suites, transitions to only classical encryption, or handshake and protocol negotiation failures that suggest quantum-vulnerable fallback."
-  - "Yes, you can pause or disable monitoring by using the edit_host function with the 'enabled' parameter set to false, allowing you to modify your monitoring preferences as your needs change."
+  - "The TLS key exchange and the certificate signature on the services that matter. Use `quantum` for the session and `quantumcert` for the certificate. Add OpenSSL when you need the protocol and chain detail. Track the agent's algorithm set with the result."
+  - "Run `quantum` and `quantumcert` on a schedule that matches the change rate: daily or weekly for a public service, and after every library or certificate change. A one-off check is a baseline, not monitoring. Keep the cadence tied to change."
+  - "Signatures are checked on the certificate, not the session. `quantumcert` looks for the tested property. The issuer, the chain and the client trust store decide whether the signature is accepted, so a server-side pass is not the whole story. Test the client too."
+  - "Report the target, the check, the agent, the date and the result. Say 'PQ key exchange negotiated' or 'certificate property present', not 'quantum-safe'. A dashboard label should survive an audit. Do not turn evidence into a marketing slogan, and keep the agent visible."
+  - "A check covers one connection and one agent's algorithm set. It does not cover data at rest, code signing or QKD. A classical result is not proof that PQ is unavailable. Always keep the boundary visible in the report you publish."
 ---
-As quantum computing rapidly moves from theoretical to practical, keeping your digital assets secure requires more than standard monitoring—you need to keep a close eye on quantum-resistant encryption readiness. In this blog, we’ll walk through how you can use the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) to identify, monitor, and respond to the most important metrics that will determine whether your network stands up to quantum threats.
+Monitoring the post-quantum transition means watching two properties and the client that tests them. It does not mean declaring an estate safe. The narrower claim is the one you can defend.
 
-Let’s see how an actual interaction with the assistant would look as you move toward quantum-safe security.
+**In Ready for Quantum**, `quantum`, `quantumcert` and the chart cover the recurring view. Start with the [quantum guide](https://readyforquantum.com/docs/quantum/) and the [chart guide](https://readyforquantum.com/docs/charts/).
 
----
+## The monitoring view
 
-User: I want to see if my website example.com uses quantum-resistant encryption. What do I need to monitor?
+| Signal | Endpoint | Claim |
+|---|---|---|
+| PQ key exchange | `quantum` | The tested session negotiated it |
+| PQ certificate property | `quantumcert` | The tested certificate has it |
+| Protocol and chain | OpenSSL | The connection detail |
+| History | Chart | The pattern over time |
 
-Assistant: Great question! The first step is to monitor whether your website supports post-quantum cryptography (such as Kyber512, Dilithium2, or other quantum-safe algorithms). You'll also want to track metrics like supported cipher suites, observed handshake types, successful connections using quantum-safe protocols, and any detected vulnerabilities to traditional or quantum attacks. Let’s set up quantum monitoring for your site.
+## Schedule it
 
-To begin, I’ll add your website example.com for quantum endpoint monitoring:
+- Public service: daily or weekly.
+- After a library upgrade: immediately.
+- After a certificate change: immediately.
+- During a migration: both old and new endpoints.
 
-```json
-```json
+## Report it honestly
 
-\{
-  "name": "functions.add_host",
-  "arguments": \{
-    "detail_response": true,
-    "address": "example.com",
-    "endpoint": "quantum",
-    "email": "your@email.com"
-  \}
-\}
-```
-```
+Use the check name and the result. "The tested connection negotiated a PQ key exchange from the EU agent" is evidence. "The service is quantum-safe" is not.
 
-Here, the assistant is using the add_host function to set up real-time checks on quantum resistance. This function will scan example.com and report back metrics relevant to quantum readiness: detection of quantum-safe TLS, supported algorithms, and protocol health.
+## What it does not cover
 
-Assistant: I’ve set up monitoring for example.com on the quantum endpoint. Now, let’s retrieve the key metrics:
+- Data at rest.
+- Code signing and firmware.
+- QKD optics.
+- Every client or port.
+- A migration plan.
 
-User: What does the analysis show about quantum readiness?
+## Limits
 
-Assistant: I'll fetch the most recent quantum security data recorded for your site:
+- One connection per check.
+- Agent-dependent algorithms.
+- A classical result is not proof of incapability.
+- Standards change; re-test.
+- Authorization always applies.
 
-```json
-```json
+## Next step
 
-\{
-  "name": "functions.get_host_data",
-  "arguments": \{
-    "detail_response": true,
-    "dataset_id": 0,
-    "address": "example.com",
-    "endpoint": "quantum"
-  \}
-\}
-```
-```
-
-The get_host_data function asks the monitoring system for the latest quantum security scan for example.com. The data typically includes:
-
-- Quantum-resistant cipher suite usage (e.g., Kyber512)
-- SSL/TLS versions supported (is quantum-safe TLS present?)
-- Algorithm negotiation success/failure counts
-- Alerts on protocol downgrade risks or legacy algorithms detected
-
-Once the results are returned, the assistant would interpret them:
-
-Assistant: Here are the findings!
-
-- Quantum-Safe Algorithms Supported: Yes, Kyber512 available.
-- Quantum TLS Handshake Success Rate: 100% (no fallback to classic RSA/ECDSA detected).
-- Certificate Details: Uses a quantum-resistant certificate.
-- Alerts: No downgrade attempts or fallback to non-quantum ciphers.
-
-User: Can I get an alert if my server stops offering quantum-safe encryption or if a downgrade is detected?
-
-Assistant: Absolutely! The system can alert you automatically via email if it detects:
-
-- Removal or downgrade of quantum-safe cipher suites
-- Transitions to only classical encryption
-- Handshake or protocol negotiation failures that suggest quantum-vulnerable fallback
-
-If you ever need to pause or modify your monitoring, you can do so easily:
-
-```json
-```json
-
-\{
-  "name": "functions.edit_host",
-  "arguments": \{
-    "detail_response": true,
-    "address": "example.com",
-    "enabled": false
-  \}
-\}
-```
-```
-
-The edit_host function allows you to enable or disable monitoring as your needs change.
-
----
-
-Summary
-
-Using the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open), it becomes simple to:
-
-- Set up quantum-specific monitoring for any website or service
-- Continuously track, at a glance, if post-quantum encryption is in place and active
-- Get alerted fast if anything falls back to vulnerable, classical protocols
-
-With these tools and key metrics—supported quantum algorithms, connection success rates, and timely alerts—you can feel more confident navigating the quantum future.
-
-Ready to future-proof your site? Try the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) today and see just how easy quantum security assessment can be!
+For the migration guide, read [preparing for post-quantum cryptography: a practical guide](https://blog.readyforquantum.com/posts/preparingforpostquantumcryptographyapracticalguide/). To monitor a service, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=quantum&utm_content=quantumresistantencryptionwhatyouneedtomonitor).

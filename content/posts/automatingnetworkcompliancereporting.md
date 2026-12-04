@@ -1,95 +1,94 @@
 ---
-title: Automating Network Compliance Reporting
+title: "Compliance reporting: evidence, not a certificate"
 date: 2025-07-19T09:00:00
 image: /blogpics/apipicgen/AutomatingNetworkComplianceReporting-VKFF6G2CG9.jpg
 categories: ["Compliance and Governance", "AI and Automation"]
 featured: false
 draft: false
 questions:
-  - "What is the Quantum Network Monitor Assistant used for?"
-  - "How does the Assistant help in listing all currently monitored hosts?"
-  - "Can the Assistant provide information about hosts with active alerts?"
-  - "Is it possible to get historical alert data for a specific host and time period?"
-  - "Does the Quantum Network Monitor Assistant generate downloadable audit reports directly?"
+  - "Can the assistant produce an audit report?"
+  - "What should the evidence pack contain?"
+  - "Can it give historical alerts?"
+  - "Does it prove compliance?"
+  - "How do I export it?"
 answers:
-  - "The Quantum Network Monitor Assistant is used to automate network compliance reporting by generating consistent, audit-ready reports about a network's health and security posture using simple queries and built-in monitoring functions."
-  - "The Assistant uses the get_host_list function with the detail_response parameter set to true to pull a complete and detailed list of all monitored hosts, including their configurations and current status."
-  - "Yes, by using the get_host_data function with alert_flag set to true, the Assistant filters and provides a list of hosts that currently have active alert flags, highlighting potential compliance issues."
-  - "Yes, the Assistant can generate historical compliance trends by querying get_host_data with parameters specifying the host address and the desired date range, producing a time-stamped log of incidents."
-  - "No, the Assistant does not create files directly but guides users on how to export or copy the data into tools like Excel to create audit-friendly, downloadable reports."
+  - "It can retrieve the host list, the latest data, alert flags and history, and it can help assemble the evidence. It does not generate a signed audit report or a certificate. The report is only as good as the scope, the checks and the owner behind it."
+  - "Scope and period, the asset list, the checks configured, the results, incidents and exceptions, the owners and the review date. Keep the target, agent and date for each check. A summary without the target and agent is weak evidence. Keep it short enough to review."
+  - "`get_host_data` can return a date range and the alert flags; the chart shows failures and current limit markers. The chart is not a historic alert-event log. For an incident narrative, keep the incident record alongside the data. Record the incident separately."
+  - "No. It provides evidence that a service was checked, when, from where and with what result. A framework also needs policy, process, access control, training and legal review. Map the evidence to the control; do not claim the certification. The evidence supports the control; it does not replace it."
+  - "Use the weekly reports and the account export where the plan provides them. Host/report JSON contains actual values and units; the full archive is a stored-record backup and currently encoded. Choose the export that matches the auditor's question. Keep the export with the scope and period."
 ---
-In today’s fast-paced IT environments, keeping up with compliance requirements can be an uphill battle—especially when it comes to generating consistent, audit-ready reports about your network’s health and security posture. Thankfully, the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) makes this process seamless. In this blog post, we’ll walk through just how easy it is to automate network compliance reporting using straightforward queries and built-in monitoring functions. 
+A compliance report is evidence, not a certificate. It should show what was checked, where, when and with what result. Ready for Quantum can produce host data and reports; it cannot certify that you meet a framework. This guide shows how to build a defensible evidence pack.
 
-Let’s imagine Sarah, a network administrator, wants to generate a comprehensive compliance report showing all currently monitored hosts, their endpoint types, alert statuses, and availability—all details that auditors commonly request.
+**In Ready for Quantum**, `get_host_list` enumerates hosts, `get_host_data` returns the latest or historical result, and the weekly report summarises the period. The [reports guide](https://readyforquantum.com/docs/reports/) and [account guide](https://readyforquantum.com/docs/account/) explain the exports. Start with the [endpoint reference](https://readyforquantum.com/docs/endpoints/).
 
-Step 1: Initiating the Query
+## What the evidence pack should contain
 
-Sarah starts by telling the Assistant:
-User: Can you show me all currently monitored hosts and their status?
+| Element | Detail |
+|---|---|
+| Scope | Services, hosts, locations and the period |
+| Asset list | Address, endpoint, agent, owner and enabled state |
+| Checks | Endpoint, threshold or limit, and why it was chosen |
+| Results | Status, response, timestamp and agent |
+| Incidents | What happened, when and what changed |
+| Exceptions | Accepted risks and who approved them |
+| Review | Who reviewed the pack and when |
 
-Here, the Assistant leverages the get_host_list function, which is designed to pull a filtered or complete list of all hosts under surveillance, along with their configurations and current status. Since an audit-ready report usually needs maximum detail, the Assistant sets detail_response to true:
+A pack without scope and ownership is a data dump. A pack without exceptions is unrealistic.
 
-```json
-{
-  "name": "functions.get_host_list",
-  "arguments": {
-    "detail_response": true
-  }
-}
-```
+## How to build it
 
-After processing, the Assistant displays a neatly formatted overview of each host, including essential fields like address, endpoint, enabled status, and agent location.
+1. **Define the scope:** the service, the period and the control.
+2. **List the assets:** `get_host_list` with detail.
+3. **Pull the results:** `get_host_data` for the latest and the historical range.
+4. **Include the alerts:** failures, limit breaches and incidents.
+5. **Attach the report:** the weekly summary and the chart.
+6. **Record the exceptions:** accepted risks and approvals.
+7. **Review and store:** owner, date and location.
 
-Step 2: Drilling Down for Alert Status
+The assistant can retrieve the data and help write the summary. It cannot invent an approval or a control that was not operated.
 
-Sarah wants to include information about any hosts that have generated alerts in the last compliance period. She asks:
-User: Which hosts currently have an active alert flag?
+## What it proves and does not prove
 
-The Assistant uses the get_host_data function with alert_flag set to true, providing a filtered, audit-focused dataset that highlights compliance issues:
+| The pack can show | The pack cannot show |
+|---|---|
+| A service was checked from a given agent | The service is free of vulnerabilities |
+| A certificate was trusted and not near expiry | The application is compliant with every control |
+| A result was recorded at a timestamp | The policy was followed by every team |
+| An alert was raised and reset | The incident was handled correctly |
+| A report was produced for the period | A certification body has approved the organisation |
 
-```json
-{
-  "name": "functions.get_host_data",
-  "arguments": {
-    "detail_response": true,
-    "alert_flag": true,
-    "dataset_id": 0
-  }
-}
-```
+The pack is one input to an audit. It is not the audit.
 
-The response lists only the hosts with active alerts, giving Sarah immediate insight into potential compliance gaps or ongoing incidents—critical information for any network audit.
+## Map evidence to controls
 
-Step 3: Generating Historical Compliance Trends
+For each control, write one sentence:
 
-To show auditors diligence over time, Sarah requests outage and alert trends for a specific period:
-User: Can you give me a history of alerts for server-1.company.com from June 1 to June 30?
+- **Control:** what the framework requires.
+- **Evidence:** the host, endpoint, agent, date and result.
+- **Owner:** who operates the control.
+- **Gap:** what the evidence does not cover.
 
-The Assistant creates a targeted query, requesting historical data for that host and date range:
+This is more useful than a folder of screenshots. An auditor can follow the mapping; a screenshot without a target is hard to defend.
 
-```json
-{
-  "name": "functions.get_host_data",
-  "arguments": {
-    "detail_response": true,
-    "address": "server-1.company.com",
-    "date_start": "2024-06-01T00:00:00",
-    "date_end": "2024-06-30T23:59:59"
-  }
-}
-```
+## Exports and retention
 
-This produces a time-stamped log of incidents, which Sarah can export or include as a compliance appendix.
+- **Weekly report:** a human-readable summary with graphs.
+- **Host/report JSON:** actual values and units for machine checks.
+- **Full archive:** a stored-record backup, currently encoded; not a like-for-like physical-value export.
+- **Retention:** depends on the plan; use the live plan page and account docs.
 
-Step 4: Exporting the Data
+Choose the export that answers the auditor's question. Do not hand over a full archive when a host report is what they asked for.
 
-Once satisfied, Sarah asks:
-User: Can I receive this as a downloadable report for my audit records?
+## Limits
 
-While the core assistant doesn’t create files directly, it guides her on how to copy the data into Excel or other tools for archiving, ensuring the format is audit-friendly and ready for review.
+- The platform does not certify compliance.
+- A check covers the tested service, port and agent.
+- A chart marker is not a historic alert-event log.
+- The full archive is encoded, not a physical-value export.
+- Policy, process and legal review remain outside the platform.
+- Plan and retention limits apply.
 
-A Smooth Compliance Workflow
+## Next step
 
-Throughout this process, Sarah needed only simple, natural language queries to obtain comprehensive, audit-grade compliance data. Each function call—get_host_list to enumerate assets, get_host_data to focus on alerts and history—demonstrates the power of automating compliance reporting without sifting through manual logs or data dumps.
-
-Ready to simplify your compliance workflow? Let the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) handle the technical heavy lifting—your next audit report could be just a query away!
+For the cost of manual evidence gathering, read [the hidden cost of manual monitoring](https://blog.readyforquantum.com/posts/thehiddencostsofmanualnetworkmonitoring/). When you have the scope and the owner, [compare current plans](https://readyforquantum.com/subscription/?utm_source=blog&utm_medium=article&utm_campaign=compliance&utm_content=automatingnetworkcompliancereporting).

@@ -1,100 +1,98 @@
 ---
-title: Automated Nmap Scans Through AI Conversation
+title: From a chat request to a recurring Nmap scan
 date: 2025-04-05T09:00:00
 image: /blogpics/apipicgen/QuantumResistantCryptographyPreparingForThePostQuantumWorld-BPUQHWR1IA.jpg
 categories: ["Nmap and Network Scanning", "AI and Automation"]
 featured: false
 draft: false
 questions:
-  - "What is the Quantum Network Monitor Assistant used for?"
-  - "How does the assistant know what kind of scan to perform?"
-  - "Can I specify which devices or IP ranges to scan using the assistant?"
-  - "Does the assistant provide detailed scan results and allow follow-up scans?"
-  - "Do I need to have technical knowledge of Nmap commands to use the Quantum Network Monitor Assistant?"
+  - "Can I run Nmap by chatting?"
+  - "How does the assistant choose scan options?"
+  - "Can I scan a private range?"
+  - "Can I automate it?"
+  - "Do I need Nmap knowledge?"
 answers:
-  - "The Quantum Network Monitor Assistant is used to perform complex network scans, such as Nmap port scans, through natural language conversation without needing to memorize technical commands or configure scripts."
-  - "The assistant interprets your natural language request and determines the appropriate Nmap scan parameters, such as the target IP range and scan type, then asks clarifying questions if needed before executing the scan."
-  - "Yes, you can specify devices, IP ranges, or hostnames to scan, and also choose whether to run the scan from a local network agent or an internet-based scan."
-  - "Yes, after completing a scan, the assistant summarizes the results and allows you to request more detailed scans, such as service/version detection on specific IPs, all through natural language commands."
-  - "No, the assistant handles all the technical details and command execution behind the scenes, enabling you to perform network scans simply by describing what you want in plain English."
+  - "Yes. You describe the target and the scan type; the assistant calls `call_security_expert`, which uses `run_nmap` with `scan_options` and `target`. You still confirm authorization, choose an agent that can reach the target and decide whether the scan should recur. A chat request is a convenience, not a licence to scan."
+  - "The assistant interprets the request and proposes options, but you should confirm them. A useful request names the target, the port range and the scan type. `run_nmap` takes `scan_options` and `target`; the Security expert returns the output. Review the options before a broad or scripted scan."
+  - "Use a local agent on that network. Private addresses such as `192.168.x.x` or `10.x.x.x` cannot be reached from a service location. Confirm the authorization covers the range, keep the scan bounded and start with a small port list. Keep the range small on the first run."
+  - "Add a host with the `nmap` endpoint for service discovery or `nmapvuln` for script-based checks. The recurring host creates history and alerts; the one-off `run_nmap` does not. Use `get_host_data` to read the latest result and the chart to see changes."
+  - "You do not need to memorize flags, but you do need to understand scope, ports, timing and how to read an open/closed/filtered result. ESP32 Nmap is a bounded TCP scan without NSE, UDP, raw SYN, OS fingerprinting or IPv6 CIDR. Use a .NET agent for a full NSE scan."
 ---
-Curious if you can run a full port scan on your own network without memorizing Nmap flags or laboriously configuring scripts? With the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open), complex network scans—like probing for open ports—are handled seamlessly through natural language conversation. Here’s a step-by-step look at how you can use the assistant to automate Nmap scans, illustrated with a realistic interaction.
+A natural-language Nmap request is a convenience, not a licence to scan. The assistant turns the request into a target, scan options and an agent, delegates to the Security expert, and returns the result. You still confirm authorization and decide whether the check should recur. This guide shows the full loop.
 
-Let’s walk through a typical use case: you want to scan your home or office network to identify which ports are open, helping you detect unknown vulnerabilities or unauthorized services.
+**In Ready for Quantum**, the assistant calls `call_security_expert`; the Security expert uses `run_nmap` with `scan_options`, `target` and `agent_location`. To make the scan recurring, add a host with the `nmap` or `nmapvuln` endpoint. Start with the [diagnostics guide](https://readyforquantum.com/docs/diagnostics/) and the [endpoint reference](https://readyforquantum.com/docs/endpoints/).
 
-Getting Started: Natural Language Simplicity
+## What the assistant needs from you
 
-User:  
-Scan my network for open ports.
+- **Authorization:** you own the target or have written permission to scan it.
+- **Target:** an IP, hostname or CIDR range inside that authorization.
+- **Agent:** a location that can reach the target; a private range needs a local agent.
+- **Scan type:** host discovery, a port list, service detection or a scripted check.
+- **Output limit:** start small so the result is readable.
 
-The assistant interprets your request and knows you’re asking for an Nmap port scan—the industry-standard tool for network reconnaissance. Rather than expecting you to supply technical arguments, the assistant initiates the scan setup.
+Without those, a vague “scan my network” is not a safe request. The assistant should ask for the missing scope, not guess it.
 
-Assistant:  
-Sure! Could you specify which device, IP range, or hostname you’d like to scan? Also, do you want the scan conducted from a local network agent, or is an internet-based scan sufficient?
+## From request to scan
 
-User:  
-Let’s scan 192.168.1.0/24 from my local agent.
+1. Ask which agents are available with `get_agents`.
+2. Choose the agent that can reach the target.
+3. Ask the assistant to delegate the scan to the Security expert.
+4. Read the returned target, agent and output.
+5. Decide whether to narrow the scan, stop, or turn it into a recurring host.
 
-Behind the Scenes: Selecting the Right Agent
+A useful request:
 
-The assistant now determines where the scan should run (your local agent is ideal for internal network sweeps) and prepares the Nmap parameters accordingly.
+> Using the selected agent, run an authorized Nmap service scan on `192.168.1.0/24` with `-sV -p 22,80,443 --reason --open`. Return the open ports and services.
 
-Assistant:  
-Got it! I’ll start an Nmap scan of 192.168.1.0/24 from your local agent to check for open TCP ports. This may take a few minutes. Would you like a standard scan or a more detailed service/version detection?
+The Security expert uses `run_nmap` with `scan_options` and `target`. A suggested command is not evidence that the scan ran; check the result.
 
-User:  
-Just a standard scan is fine.
+## Choose the scan
 
-Running the Nmap Scan (Function Call Demo)
+| Goal | Starting options | Notes |
+|---|---|---|
+| Host discovery | `-sn` | Bounded IPv4 CIDR on ESP32 |
+| Service baseline | `-sV -p 22,80,443 --reason --open` | Small port list first |
+| Broader port check | `-p 1-1024` | Slower; set a realistic timeout |
+| Vulnerability scripts | `--script vuln` | .NET agent with scripts; longer and noisier |
+| Recurring service scan | endpoint `nmap` | Runs with `-sV` |
+| Recurring vulnerability scan | endpoint `nmapvuln` | Runs with `--script vuln` |
 
-Now, the assistant communicates your request to a network security expert LLM that handles the underlying Nmap execution:
-```json
+`-sV` is active version detection on a .NET agent. On ESP32 it reports IANA TCP service-name hints, not active version detection. ESP32 Nmap also has no NSE, UDP, raw SYN, OS fingerprinting or IPv6 CIDR. Use a .NET agent for a full NSE scan.
 
+## Read the result
 
-{
-  "name": "call_security_expert",
-  "arguments": {
-    "message": "Perform a standard Nmap scan for open TCP ports on 192.168.1.0/24. No service/version detection required. The user confirmed authorization for this action.",
-    "agent_location": "Local Agent Name"
-  }
-}
-```
+Open ports accepted a TCP connection; closed ports responded without a listener; filtered ports did not give a clear response. A service name or version is a lead, not proof of a vulnerability. A clean scan is not proof that no vulnerability exists.
 
-Processing the Results
+Look for changes rather than a single snapshot: a new port, a service that moved, an admin interface that appeared. Compare the same target from another agent if the service uses a CDN or a regional path.
 
-Once the scan is finished, the assistant gathers the output and summarizes the findings:
+## Make it recurring
 
-Assistant:  
-The Nmap scan is complete! Here are the highlights:
+When the scan answers a question you want to keep asking, add a host:
 
-- 192.168.1.2: open ports 22 (SSH), 80 (HTTP)
-- 192.168.1.5: open port 443 (HTTPS)
-- 192.168.1.20: open port 3389 (RDP)
+- **Address:** the target hostname or IP.
+- **Endpoint:** `nmap` or `nmapvuln`.
+- **Args:** the port list and options the agent supports.
+- **Monitor location:** the agent that can reach the target.
+- **Timeout:** long enough for the scan, not so long that a stuck run blocks the schedule.
 
-Let me know if you’d like details for a specific IP or want to further investigate any services.
+Use `get_host_data` to read the latest result and the chart to see changes. If an alert fires after a new port appears, investigate and reset it after verification. Resetting does not fix the target.
 
-Making Adjustments or Follow-Up Scans
+## What not to automate
 
-User:  
-Let’s run a version scan just on 192.168.1.5.
+- A broad all-port scan on a schedule without a reason.
+- A scripted vulnerability scan against a target you do not own.
+- An exploit module; `nmapvuln` is a scan, not an authorised exploitation step.
+- A scan that runs continuously because it is easy to add.
+- A result presented as proof that no vulnerability exists.
 
-The assistant can easily update its query and rerun the Nmap command:
-```json
+## Limits
 
+- ESP32 Nmap is bounded; .NET Nmap needs the tool and scripts installed.
+- A scan from one agent does not describe every network path.
+- Version detection can be wrong or incomplete.
+- A one-off `run_nmap` does not create history or alerts.
+- Authorization and the Acceptable Use Policy always apply.
 
-{
-  "name": "call_security_expert",
-  "arguments": {
-    "message": "Perform a targeted Nmap scan on 192.168.1.5 with service/version detection enabled. The user confirmed authorization for this action.",
-    "agent_location": "Local Agent Name"
-  }
-}
-```
+## Next step
 
-The assistant then shares the results—perhaps revealing the web server software and potential vulnerabilities.
-
-Summary: AI-Powered Nmap Scanning, No Command Line Needed
-
-Throughout this exchange, the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) simplifies what would otherwise involve complex commands or specialized knowledge. The key function at play—call_security_expert—translates your intent into the appropriate Nmap operation, runs it via your chosen agent, and delivers easy-to-understand results. You can iterate, focus or expand the scope of your scans, and get actionable insights—all through plain English.
-
-Ready to try it out? Start a conversation with the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) and ask something as simple as, “Scan my network for open ports.” Experience the ease of AI-driven security automation for yourself!
+For the detailed Nmap workflow, read [how to run an Nmap scan through the AI assistant](https://blog.readyforquantum.com/posts/runningnmapscansthroughthequantumnetworkmonitorassistant/). When you have an authorized target and a chosen agent, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=nmap-scanning&utm_content=automatednmapscansthroughaiconversation) and start with `get_agents`.

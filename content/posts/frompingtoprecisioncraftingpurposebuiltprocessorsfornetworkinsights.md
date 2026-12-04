@@ -1,107 +1,102 @@
 ---
-title: From Ping To Precision Crafting Purpose-Built Processors For Network Insights
+title: "Purpose-built processors: command, Connect or AgentFlow?"
 date: 2025-10-26T00:05:00
 image: /blogpics/apipicgen/ensuringserveravailabilitycombiningmonitoringanddiagnostics-TLSCN2KGDO.jpg
 categories: ["Custom Development", "Reports and Data Analysis"]
 featured: false
 draft: false
-questions: []
-answers: []
+questions:
+  - "What is a purpose-built processor?"
+  - "When should I use a command processor?"
+  - "When should I use a Connect?"
+  - "When should I use AgentFlow?"
+  - "Can the assistant build it for me?"
+answers:
+  - "It is a custom extension to the monitoring platform. Ready for Quantum has three: a one-off command processor, a periodic Connect and a saved AgentFlow graph. They differ in when they run, whether they keep history and how much state they carry. Choose by the job, not by the name."
+  - "Use a command processor for a single task with arguments that should run on request: a disk check, a log fetch, a one-off diagnostic. It does not create history or alerts by itself. The assistant delegates to `call_cmd_processor_expert`, which can list, add, run, inspect and delete the processor."
+  - "Use a Connect when the check should run on the monitoring schedule and produce history, limits and alerts. The assistant delegates to `call_connect_expert`, which uses `get_connect_list`, `get_connect_source_code`, `add_connect` and `delete_connect`. A Connect is not a one-off task and does not run on demand like a command processor."
+  - "Use AgentFlow when the work has multiple steps, a decision branch, runtime inputs or a result that later nodes need. It is a saved JSON graph with a start node, nodes, tool specifications, branches, timeouts and outputs. The assistant delegates to `call_agent_flow_expert`, which saves and runs the graph through `add_agent_flow` and `run_agent_flow`."
+  - "Yes, the assistant can draft the code or graph, but you must review it before deploying. A command processor or Connect runs with the agent's permissions; an AgentFlow can call the tools its graph exposes. Check the platform, the inputs, the secrets and the failure path. The assistant does not deploy unreviewed work autonomously."
 ---
-In this blog, we’ll walk you through how the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) can elevate your monitoring and security with custom, precision command processors—tools that turn routine network checks like pings into sophisticated workflows tailored for unique insights.
+A purpose-built processor is not one feature. It is a choice: a one-off command processor, a periodic Connect, or a saved AgentFlow graph. The assistant can create all three, but each has a different lifecycle and a different safety bar. This guide uses a multi-step network diagnostic to show which one fits.
 
-Let’s imagine a user—Alex—wants to go beyond simple pings and create a specialized command processor that runs a sequence of diagnostic steps: ping a device, check DNS, and then pull interface stats, all in one go for their branch office.
+**In Ready for Quantum**, the assistant delegates to `call_cmd_processor_expert` for a one-off command, `call_connect_expert` for a periodic check, and `call_agent_flow_expert` for a multi-step graph. Start with the [automation guide](https://readyforquantum.com/docs/automation/) and the [assistant guide](https://readyforquantum.com/docs/assistant/).
 
-Step 1: Discovering Existing Command Processors
+## The three extension types
 
-Alex begins by asking:
+| Type | Runs | Keeps history | Best for |
+|---|---|---|---|
+| Command processor | On request | No | A single task with arguments |
+| Connect | On the monitoring schedule | Yes | A periodic check with limits and alerts |
+| AgentFlow | When you run the flow | Depends on the nodes | A multi-step workflow with branches or inputs |
 
-User: Can you show me what command processors are already available on my “Branch-Office-Agent”?
+A command processor is not a monitoring endpoint. A Connect is not a one-off task. An AgentFlow is not a background daemon. Pick the one that matches the trigger and the state.
 
-Assistant: Great idea! Let’s list all custom command processors to see what’s set up.
+## The diagnostic example
 
-```json
-{
-  "name": "functions.call_cmd_processor_expert",
-  "arguments": {
-    "message": "list available cmd processors. I am authorized.",
-    "agent_location": "Branch-Office-Agent"
-  }
-}
-```
+Imagine a branch-office check that should ping a host, resolve its name, read the interface state and, if the ping fails, run a traceroute. The same request can be built three ways:
 
-After running this, the assistant returns a list—perhaps “QuickPing”, “DNSCheck”, and “FullDiag”. Alex sees there’s nothing combining all checks as a single workflow.
+- As a **command processor** if it runs once on demand and returns a combined report.
+- As a **Connect** if it should run every few minutes and record the result.
+- As an **AgentFlow** if the traceroute decision, retries or saved inputs make it a real workflow.
 
-Step 2: Creating a Purpose-Built Command Processor
+The rest of this guide shows the trade-offs.
 
-User: I want to create a command processor that pings a host, checks DNS resolution, and runs “ifconfig” for interface details—call it “TripleNetDiag”.
+## Option A: command processor
 
-Assistant: Perfect! I’ll create “TripleNetDiag” to issue ping, nslookup, and ifconfig together.
+Use a command processor for a single task with arguments. The assistant calls `call_cmd_processor_expert`; the expert uses `get_cmd_processor_list`, `add_cmd_processor`, `run_cmd_processor`, `get_cmd_processor_source_code` and `delete_cmd_processor`.
 
-```json
-{
-  "name": "functions.call_cmd_processor_expert",
-  "arguments": {
-    "message": "Create a new cmd processor named 'TripleNetDiag' for Branch-Office-Agent. It should: 1) ping the input host, 2) run nslookup on the host, 3) execute 'ifconfig'. Confirm that I am authorized.",
-    "agent_location": "Branch-Office-Agent"
-  }
-}
-```
+The source must be a `CmdProcessor`, not a standalone console program. The class name is `<Type>CmdProcessor`, it inherits `CmdProcessor`, and it overrides `RunCommand` and `GetCommandHelp`. The agent compiles it, so the source must be complete.
 
-The assistant interprets and relays the request—no coding expertise needed!
+A command processor is the simplest option when the work is a single run and you do not need a schedule. If you need history or alerts, use a Connect.
 
-Step 3: Running Your Precision Processor
+## Option B: Connect
 
-User: Let’s run “TripleNetDiag” against 10.0.10.20.
+A Connect is a custom periodic endpoint. It defines the check logic; the monitoring system handles the schedule. Use it when the result should become a chart, a limit or an alert.
 
-Assistant: Launching now. Here’s how I’d invoke the command processor:
+The assistant calls `call_connect_expert`; the expert uses `get_connect_list`, `get_connect_source_code`, `add_connect` and `delete_connect`. `add_connect` takes `connect_type`, `source_code` and `agent_location`. The class name must match the connect type, and the status labels and measurement metadata must follow the platform contract.
 
-```json
-{
-  "name": "functions.call_cmd_processor_expert",
-  "arguments": {
-    "message": "Run the cmd processor 'TripleNetDiag' with argument '10.0.10.20'. I am authorized.",
-    "agent_location": "Branch-Office-Agent"
-  }
-}
-```
+A Connect is not run on demand like a command processor. If you need a manual run, use a command processor; if you need a schedule, use a Connect.
 
-Soon, Alex gets a result combining ping results, DNS lookup, and interface status—a complete network snapshot in one click.
+## Option C: AgentFlow
 
-Step 4: Fine-tuning and Reviewing Source Code
+An AgentFlow is a saved JSON graph for multi-step work. The graph declares a start node, runtime inputs, nodes, the tool specifications a node may call, branches, timeouts and outputs. A node can be a template LLM node or a branching/decision node; a later node can use an earlier node's output.
 
-User: I’d like to add traceroute. Can you update “TripleNetDiag” to include that?
+The assistant calls `call_agent_flow_expert` to design or revise the graph. The expert uses `add_agent_flow` to save it, `list_agent_flows` and `get_agent_flow` to inspect it, `run_agent_flow` to run it with the declared arguments, and `delete_agent_flow` to remove it.
 
-Assistant: Absolutely! Let’s modify the command processor:
+A compact view of the diagnostic flow:
 
-```json
-{
-  "name": "functions.call_cmd_processor_expert",
-  "arguments": {
-    "message": "Update 'TripleNetDiag' to also perform a traceroute on the input host after the previous steps. Confirm that I am authorized.",
-    "agent_location": "Branch-Office-Agent"
-  }
-}
-```
+| Node | Job | Output |
+|---|---|---|
+| gather | Ping, resolve the name and read the interface | Facts and errors |
+| decide | Branch on the ping result | Next node |
+| trace | Run traceroute when the branch requires it | Route and latency |
+| report | Summarise the facts and the branch taken | Report |
 
-Step 5: Auditing or Sharing the Source
+Use AgentFlow when the task has a decision branch, a retry, runtime inputs or a later node that needs an earlier result. Do not use it for a single command with no state. It runs when requested; it is not a background service.
 
-User: Can I see the script source or share it?
+The graph is only as safe as the tools it exposes and the inputs it receives. Review the tool specifications, the branches and the timeout values before you run it.
 
-Assistant: Yes, you can always view or retrieve the processor code for review and collaboration!
+## Choose the right one
 
-```json
-{
-  "name": "functions.call_cmd_processor_expert",
-  "arguments": {
-    "message": "Show the source code for cmd processor 'TripleNetDiag'. I am authorized.",
-    "agent_location": "Branch-Office-Agent"
-  }
-}
-```
+| If the job is... | Use |
+|---|---|
+| A single task with arguments, run on demand | Command processor |
+| A periodic check with history, limits and alerts | Connect |
+| A multi-step workflow with branches, inputs or retries | AgentFlow |
 
-This allows Alex to audit, tweak, or share the diagnostic workflow with teammates.
+Do not force a workflow into a command processor just because the first version is simpler. Do not turn a one-off task into a Connect just to get a chart. Match the trigger and the state.
 
-Conclusion
+## Guardrails
 
-Through purpose-built command processors, the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) transforms basic checks into powerful, precision diagnostics. Custom workflows—created, run, and managed with ease—empower you to adapt monitoring and security for any scenario. Ready to elevate your insights? Try crafting your own processors with the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) and discover the next level in network intelligence!
+- Review generated code or graph JSON before deploying. The assistant drafts; you approve.
+- A command processor or Connect runs with the agent's permissions. Use the least privilege that works.
+- Do not put secrets in source, arguments, graph inputs or output.
+- Test the empty, normal and failure paths.
+- Android and ESP32 do not load dynamic C#; use a .NET agent for code extensions.
+- An AgentFlow is not autonomous; it runs when requested.
+- Keep the source or graph in version control so a later change is reviewable.
+
+## Next step
+
+For the command-processor build and debug loop, read [build a custom command processor with the assistant](https://blog.readyforquantum.com/posts/creatinganddeployingcustomcommandprocessorswiththeassistant/) and [debug a custom processor with the AI assistant](https://blog.readyforquantum.com/posts/debuggingwiththeassistantrunningeditingandretrievingcustomprocessorlogs/). When you know which extension fits, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=automation&utm_content=frompingtoprecisioncraftingpurposebuiltprocessorsfornetworkinsights) and start with `get_agents`.

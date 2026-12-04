@@ -1,362 +1,92 @@
 ---
-title: Advanced Host Configuration Tuning Ports Timeouts And Endpoints Via The Assistant
+title: "Host configuration reference: ports, timeouts, endpoints"
 date: 2025-11-17T09:00:00
 image: /blogpics/apipicgen/advancedhostconfigurationtuningportstimeoutsandendpointsviatheassistant-Q4GTG4L8JG.jpg
 categories: ["Network Configuration", "Network Monitoring"]
 featured: false
 draft: false
 questions:
-  - "When do I need to include an auth_key in an edit_host request?"
-  - "Can I edit a host by address instead of remembering its ID?"
-  - "What is the difference between httphtml, httpfull, and sitehash endpoints?"
-  - "How can I verify that my monitor changes were applied successfully?"
-  - "What does hiding a host do compared with disabling it?"
+  - "When do I need auth_key?"
+  - "Can I edit by address?"
+  - "httphtml, httpfull or sitehash?"
+  - "How do I verify a change?"
+  - "Disable or hide?"
 answers:
-  - "You need to include auth_key when you are not logged in. The blog explains that get_user_info is used first to check login state. If logged_in is false, you use the auth_key returned by add_host for later edits. If logged_in is true, edits can rely on your authenticated account instead."
-  - "Yes. The post shows that edit_host can target a monitor using either id or address. Using address is helpful when you do not remember the host ID, such as when updating mail.example.com or staging.example.net."
-  - "httphtml performs faster HTML-only checks, which is useful for lightweight availability monitoring. httpfull loads the full site including JavaScript, which is better for front-end heavy applications. sitehash focuses on content integrity by hashing rendered content so you can detect changes, not just uptime."
-  - "The post recommends using get_host_list to confirm the saved configuration, such as endpoint, port, timeout, enabled state, and agent location. Then use get_host_data to inspect the latest monitoring result, including status, response time, and alert indicators."
-  - "Disabling a host stops checks and alerts temporarily while keeping the monitor active and configurable. Hiding a host is a soft-delete that removes it from active lists but retains its history for auditing and reference."
+  - "Include the `auth_key` when you are not logged in, because `edit_host` needs it to authorise the change. `add_host` returns the key. If you are logged in, your account authorises the edit and the key is not required. Never put it in a shared document."
+  - "Yes. `edit_host` accepts either `id` or `address`, so you can target the host without remembering the numeric id. Use the address for a quick edit; use the id when several hosts share an address with different arguments, because the address alone is ambiguous."
+  - "`httphtml` fetches and checks the HTML without running the page scripts, which is fast and light. `httpfull` loads the rendered page, including JavaScript, so it suits a front-end-heavy site. `sitehash` hashes rendered content against a baseline to detect change, not just availability."
+  - "Call `get_host_list` to confirm the saved endpoint, port, timeout, enabled state, limits and agent. Then call `get_host_data` for the latest status and response time. The list shows intent; the data shows the outcome. Check both before trusting a change. Record the change so you can explain it later."
+  - "Disabling with `enabled: false` pauses checks and alerts while keeping the monitor and its configuration. Hiding with `hidden: true` is the delete path: the host leaves active lists but its stored history remains. Use disable for maintenance, hide for retirement."
 ---
-If you’ve ever wished you could fine-tune your monitors without hunting through dashboards—think custom ports, timeouts, endpoints, credentials, and even which agent runs your checks—this walkthrough shows how to do it all inside a natural, chat-style flow with the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open). We’ll deep dive into advanced host configuration using the assistant’s EditHostGPTAuth capability (the edit_host API under the hood), and show how each property shapes the monitor. Along the way, we’ll simulate real assistant calls with JSON examples and describe how the results guide the next step.
+A monitor has a small set of properties, and each one changes a different thing. This is a reference for the common ones: endpoint, port, timeout, skip cycles, limits, agent, enabled and hidden. Change one at a time and verify both the configuration and the result.
 
-Scene: A DevOps engineer wants to harden and optimize monitors for several services (web, SMTP, quantum checks), and do it quickly via chat.
+**In Ready for Quantum**, `edit_host` changes the properties and `get_host_list` reads them back. Start with the [getting-started guide](https://readyforquantum.com/docs/getting-started/) and the [endpoint reference](https://readyforquantum.com/docs/endpoints/).
 
-Step 1: Confirm login state so we know whether we’ll need EditHostGPTAuth (auth_key)
-- Role of this step: If you’re not logged in, the assistant will include an auth_key (returned when a host is first added) with subsequent edits.
-- Function used: get_user_info (only to decide if we need auth_key on edits)
+## Identity and authorisation
 
-User: I want to tweak ports and timeouts for my host. Am I logged in?
-Assistant (function call):
-```json
-{
-  "name": "get_user_info",
-  "arguments": {
-    "detail_response": true
-  }
-}
-```
-How we use the response: If logged_in is false, we’ll rely on the auth_key provided when we add the host. If logged_in is true, we won’t send auth_key on edits, and your account email will be used automatically.
+| Field | Use |
+|---|---|
+| `id` | The stable identifier for the host |
+| `address` | The target; accepted by `edit_host` |
+| `auth_key` | Authorises edits when you are not logged in |
 
-Tip: You can explore this yourself at Quantum Network Monitor Assistant (readyforquantum.com/?assistant=open).
+Use `id` when several monitors share an address with different arguments. Use `address` for a quick edit when it is unique. Keep the auth key private.
 
-Step 2: Add a host so we have an ID and auth_key to edit
-- Role of this step: EditHostGPTAuth needs either the host id or address; unauthenticated edits require auth_key (returned on add_host).
-- Function used: add_host
+## Endpoint
 
-User: Add https monitoring for api.example.com and send alerts to ops@example.com.
-Assistant (function call):
-```json
-{
-  "name": "add_host",
-  "arguments": {
-    "detail_response": true,
-    "address": "api.example.com",
-    "endpoint": "https",
-    "email": "ops@example.com",
-    "timeout": 45000
-  }
-}
-```
-Interpreting the response: We note the new host id (e.g., id: 101) and the auth_key (e.g., "b3b2-1fa0-7e"), which we’ll use for edits if not logged in. The monitor begins with HTTPS checks on the default port 443 and a 45s timeout.
+| Endpoint | Answers |
+|---|---|
+| `icmp` | Is the host reachable? |
+| `rawconnect` | Is the TCP port open? |
+| `http` | Is the page responding? |
+| `https` | Is it responding with trusted, current TLS? |
+| `httphtml` | Fast HTML-only check |
+| `httpfull` | Rendered page, including JavaScript |
+| `sitehash` | Did the rendered content change? |
+| `dns` | Does the name resolve? |
+| `smtp` | Is the mail service answering? |
+| `nmap` | Which ports and services are exposed? |
+| `quantum` | Does it negotiate PQ key exchange? |
+| `quantumcert` | Does the certificate have the PQ property? |
+| `configintegrity` | Did a tracked Debian file change? |
 
-Step 3: Discover/choose an agent location
-- Role: You can pin a monitor to a specific location for realistic latency or policy reasons.
-- Function used: get_agents
+Changing the endpoint changes the question. Do not compare a certificate check with a port scan.
 
-User: Which agent locations can I choose from?
-Assistant (function call):
-```json
-{
-  "name": "get_agents",
-  "arguments": {
-    "detail_response": false
-  }
-}
-```
-How we use the response: We show you options like “Scanner - EU”, “Scanner - US”, or any local agents you’ve installed. You choose “Scanner - EU”.
+## Port and timeout
 
-Step 4: Deep dive into edit_host fields (EditHostGPTAuth) to tune ports, timeouts, endpoints, and more
-- Role of this step: Showcase every configurable property for advanced tuning.
-- Function used: edit_host
+The port defaults to the endpoint's standard. Set it only when the service uses a non-standard port.
 
-4.1 Change agent_location, endpoint, port, and timeout together
-User: Run full browser checks from the EU scanner on port 8443 with a 60s timeout.
-Assistant (function call):
-```json
-{
-  "name": "edit_host",
-  "arguments": {
-    "detail_response": true,
-    "id": 101,
-    "auth_key": "b3b2-1fa0-7e",
-    "endpoint": "httpfull",
-    "port": 8443,
-    "timeout": 60000,
-    "agent_location": "Scanner - EU"
-  }
-}
-```
-What this changes:
-- endpoint: "httpfull" loads full site content including JavaScript (good for front-end heavy apps).
-- port: 8443 overrides the default 443.
-- timeout: 60000 ms gives slow pages more headroom.
-- agent_location: Forces checks to run from the chosen region.
+Timeout is the **execution budget** for the check, not the polling interval and not an alert limit. A check that needs longer than the budget fails; it does not mean the service is down.
 
-4.2 Temporarily disable a host
-User: Pause this monitor while I deploy a change.
-Assistant (function call):
-```json
-{
-  "name": "edit_host",
-  "arguments": {
-    "id": 101,
-    "auth_key": "b3b2-1fa0-7e",
-    "enabled": false
-  }
-}
-```
-Effect: The host remains configured but stops generating checks and alerts until re-enabled.
+## Skip cycles and limits
 
-4.3 Switch to a “content integrity” strategy using sitehash
-User: I want to detect content changes, not just availability.
-Assistant (function call):
-```json
-{
-  "name": "edit_host",
-  "arguments": {
-    "id": 101,
-    "auth_key": "b3b2-1fa0-7e",
-    "endpoint": "sitehash",
-    "enabled": true
-  }
-}
-```
-Effect: sitehash fetches and hashes rendered content to detect even subtle site changes.
+- **Skip cycles** adjust the cadence. Actual cadence depends on the agent and endpoint scheduling.
+- **Low/high limits** are entered in the displayed unit. They apply to successful readings, not to failures.
+- Equality is not a breach. Blank disables a limit.
+- A failed reading does not become a physical-limit breach.
 
-4.4 Add credentials for an SMTP monitor
-User: Configure SMTP HELO checks on mail.example.com using STARTTLS (port 587) with a service identity.
-Assistant (function call):
-```json
-{
-  "name": "edit_host",
-  "arguments": {
-    "detail_response": true,
-    "address": "mail.example.com",
-    "auth_key": "b3b2-1fa0-7e",
-    "endpoint": "smtp",
-    "port": 587,
-    "username": "monitor@ex.example",
-    "password": "REDACTED-APP-PASSWORD",
-    "timeout": 30000
-  }
-}
-```
-Notes:
-- You can target by address or id. Address is convenient when you don’t remember the id.
-- username/password fields are optional and used when the endpoint benefits from credentials (e.g., SMTP identity or endpoints that require auth tokens).
-- For auth tokens, you can place them in password.
+## Enabled or hidden
 
-4.5 Run an Nmap service scan using args
-User: Add a service scan with a narrowed port range and version detection for staging.example.net.
-Assistant (function call):
-```json
-{
-  "name": "edit_host",
-  "arguments": {
-    "address": "staging.example.net",
-    "auth_key": "b3b2-1fa0-7e",
-    "endpoint": "nmap",
-    "args": "-sV -p 1-1024",
-    "timeout": 90000,
-    "agent_location": "Scanner - US"
-  }
-}
-```
-Effect:
-- endpoint "nmap" executes a scheduled service discovery scan.
-- args allows Nmap command-style flags passed through the monitor.
-- timeout bumped to allow scan completion.
+- `enabled: false` pauses checks and alerts. The monitor and its configuration remain, so you can resume it.
+- `hidden: true` is the delete path. The host leaves active lists; its history remains for reference.
 
-4.6 Run an Nmap vulnerability sweep (scripted)
-User: Turn on a scripted vulnerability scan for the same host, with a longer timeout.
-Assistant (function call):
-```json
-{
-  "name": "edit_host",
-  "arguments": {
-    "address": "staging.example.net",
-    "auth_key": "b3b2-1fa0-7e",
-    "endpoint": "nmapvuln",
-    "args": "--script vuln -T4 -p 1-1024",
-    "timeout": 180000
-  }
-}
-```
-Effect: The monitor will run vulnerability scripts on schedule. Use with care in production windows.
+Use disable for maintenance. Use hide when you are retiring the monitor.
 
-4.7 Quantum-readiness checks (quantum and quantumcert)
-User: I want quantum-safety coverage on secure.example.com.
-Assistant (function call):
-```json
-{
-  "name": "edit_host",
-  "arguments": {
-    "address": "secure.example.com",
-    "auth_key": "b3b2-1fa0-7e",
-    "endpoint": "quantumcert",
-    "timeout": 45000
-  }
-}
-```
-Then to expand:
-```json
-{
-  "name": "edit_host",
-  "arguments": {
-    "address": "secure.example.com",
-    "auth_key": "b3b2-1fa0-7e",
-    "endpoint": "quantum"
-  }
-}
-```
-Effect:
-- quantumcert validates post-quantum certificate usage and readiness.
-- quantum tests quantum-safe encryption/TLS KEM support paths.
+## Verify a change
 
-4.8 Low-level connectivity and DNS, as needed
-User: Add a raw TCP connect test on port 7000 and a DNS lookup.
-Assistant (function calls):
-```json
-{
-  "name": "edit_host",
-  "arguments": {
-    "address": "broker.example.internal",
-    "auth_key": "b3b2-1fa0-7e",
-    "endpoint": "rawconnect",
-    "port": 7000,
-    "timeout": 20000
-  }
-}
-```
-```json
-{
-  "name": "edit_host",
-  "arguments": {
-    "address": "api.example.com",
-    "auth_key": "b3b2-1fa0-7e",
-    "endpoint": "dns",
-    "timeout": 15000
-  }
-}
-```
-Effect: rawconnect is ideal for custom TCP checks; dns confirms name resolution health.
+1. `get_host_list` — confirm the endpoint, port, timeout, enabled state, limits and agent.
+2. `get_host_data` — read the latest status and response time.
 
-4.9 HTML-only vs full rendering
-User: Switch api.example.com from JS rendering to fast HTML-only checks.
-Assistant (function call):
-```json
-{
-  "name": "edit_host",
-  "arguments": {
-    "id": 101,
-    "auth_key": "b3b2-1fa0-7e",
-    "endpoint": "httphtml",
-    "timeout": 20000
-  }
-}
-```
-Effect: httphtml loads only HTML, reducing resource usage and improving frequency for quick up/down checks.
+If the result did not change, confirm the agent can reach the target and that the endpoint matches the service.
 
-4.10 Rename or retarget a host address
-User: I’m re-pointing the monitor to api2.example.com; keep all other settings.
-Assistant (function call):
-```json
-{
-  "name": "edit_host",
-  "arguments": {
-    "id": 101,
-    "auth_key": "b3b2-1fa0-7e",
-    "address": "api2.example.com"
-  }
-}
-```
-Note: Changing the address moves the monitor to a new target. Verify alert recipients and any assumptions (ports, creds) still apply.
+## Limits
 
-4.11 Toggle back to enabled after maintenance
-User: Re-enable the monitor now that the deploy is done.
-Assistant (function call):
-```json
-{
-  "name": "edit_host",
-  "arguments": {
-    "id": 101,
-    "auth_key": "b3b2-1fa0-7e",
-    "enabled": true
-  }
-}
-```
+- An edit affects future checks, not stored history.
+- The auth key is required only when you are not logged in.
+- A timeout is a budget, not a health verdict.
+- Limits apply to values, not to failed checks.
+- A single result is weak evidence; compare over a range.
 
-4.12 Soft-delete (hide) a host you no longer need
-User: Remove the old staging host from my list.
-Assistant (function call):
-```json
-{
-  "name": "edit_host",
-  "arguments": {
-    "address": "staging.example.net",
-    "auth_key": "b3b2-1fa0-7e",
-    "hidden": true
-  }
-}
-```
-Effect: The monitor is marked hidden (soft-deleted), keeping history available for audit while removing it from active lists.
+## Next step
 
-Step 5: Validate that edits took effect with get_host_list and get_host_data
-- Role: Confirm the configuration (get_host_list) and operational status/perf (get_host_data).
-
-5.1 Show final configuration
-Assistant (function call):
-```json
-{
-  "name": "get_host_list",
-  "arguments": {
-    "detail_response": true,
-    "id": 101
-  }
-}
-```
-Interpretation: We verify endpoint (httphtml), port (8443 if not changed elsewhere), enabled state, agent_location, timeout, and any credentials/args as applicable.
-
-5.2 Check latest monitoring result
-Assistant (function call):
-```json
-{
-  "name": "get_host_data",
-  "arguments": {
-    "detail_response": true,
-    "dataset_id": 0,
-    "id": 101
-  }
-}
-```
-Interpretation: We confirm last check status, response time, and any alert flags to ensure the new configuration is healthy.
-
-Quick reference: What EditHostGPTAuth (edit_host) can configure
-- id or address: Choose how to target the host you’re editing.
-- enabled: true/false to start/stop checks.
-- address: Change the monitored target.
-- endpoint: icmp, http, https, httphtml, httpfull, sitehash, dns, smtp, quantum, quantumcert, rawconnect, blebroadcast, blebroadcastlisten, nmap, nmapvuln, crawlsite, dailycrawl, dailyhugkeepalive, hugwake.
-- port: Override defaults (e.g., 8443 for HTTPS).
-- username/password: Use for endpoints that benefit from credentials or tokens.
-- args: Add command-style flags (e.g., for nmap/nmapvuln or specialized endpoints).
-- timeout: Milliseconds before a check times out.
-- agent_location: Pin checks to a chosen scanner region or your local agent.
-- hidden: true to soft-delete while retaining history.
-- detail_response: Ask the system to echo back all values on that edit.
-- auth_key: Required for unauthenticated users; store it after add_host.
-
-Wrap-up
-In just a few conversational turns, we tuned everything from endpoints and ports to timeouts, credentials, args, agent location, and enabled state—without leaving chat. EditHostGPTAuth makes advanced configuration fast and auditable: every change is explicit in a single edit_host call. To try these flows with your own hosts, open the Quantum Network Monitor Assistant (readyforquantum.com/?assistant=open), ask for help with “advanced host configuration,” and start tailoring your monitors to your exact needs.
-
-For an overview of monitor types and the initial setup flow, see [choosing a monitoring check](https://readyforquantum.com/docs/endpoints/) and [creating your first monitor](https://readyforquantum.com/docs/getting-started/).
+For the add/edit workflow, read [add and edit a host: the assistant workflow](https://blog.readyforquantum.com/posts/howtoaddandedithostswiththeassistant/). To tune a monitor, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=hosts&utm_content=advancedhostconfigurationtuningportstimeoutsandendpointsviatheassistant).

@@ -1,81 +1,64 @@
 ---
-title: Conducting Comprehensive Security Audits With AI Assistance
+title: "Security audits with the assistant: scope and evidence"
 date: 2024-12-07T03:53:51
 image: /blogpics/apipicgen/ConductingComprehensiveSecurityAuditsWithAIAssistance-7KA6XK45SU.jpg
-categories: ["Compliance and Governance"]
+categories: ["Compliance and Governance", "Cybersecurity"]
 featured: false
 draft: false
 questions:
-  - "What tools does the Quantum Network Monitor Assistant integrate for security audits?"
-  - "How can I perform a vulnerability scan using the Quantum Network Monitor Assistant?"
-  - "What kind of SSL/TLS issues can the assistant detect during configuration checks?"
-  - "How does the assistant help with penetration testing using Metasploit?"
-  - "What should I do after receiving the audit results from the Quantum Network Monitor Assistant?"
+  - "What is in a scoped audit?"
+  - "How do I start?"
+  - "How do I keep evidence?"
+  - "Does it certify anything?"
+  - "What are the limits?"
 answers:
-  - "The Quantum Network Monitor Assistant integrates advanced AI-driven tools such as Nmap for vulnerability scanning, OpenSSL for SSL/TLS configuration checks, and Metasploit for penetration testing."
-  - "You can initiate a vulnerability scan by asking the assistant to scan your network, providing the target IP address or domain name when prompted. The assistant will then run an Nmap scan and generate a report on any vulnerabilities found."
-  - "The assistant can identify weak points in your SSL/TLS setup, such as outdated protocols and insecure cipher suites, helping ensure your web servers follow best encryption practices."
-  - "The assistant simplifies penetration testing by asking for the target IP or domain and the type of test you want to perform. It then configures and runs the appropriate Metasploit modules, providing detailed results on open ports, exploits, and security weaknesses."
-  - "After reviewing the compiled audit report, prioritize addressing vulnerabilities based on their severity, starting with critical issues. This ensures that the most significant security risks are mitigated promptly."
+  - "An inventory of the targets, the checks that answer each control question, the results with agent and date, and a note of what was not tested. It is a technical record, not an audit opinion. Scope and exclusions matter as much as the findings."
+  - "List the hosts and services, choose the checks, confirm the agents and the authorisation, then run them. Use `https` for TLS, `nmap` for exposure, `configintegrity` for Debian file changes and a report for the summary. Then check that each one ran."
+  - "Keep the target, endpoint, agent, timestamp and result. Store the report with the control it supports, not only in a dashboard. Record a failed or missing check as part of the evidence, not as a gap to hide. That is the evidence chain."
+  - "No. It does not certify PCI DSS, HIPAA, ISO 27001 or any standard. It does not produce an audit opinion or a legal conclusion. A qualified assessor decides whether the evidence satisfies a control. Keep that boundary in the report."
+  - "Coverage is limited to the configured checks and the selected agents. A clean result is not proof that every control is met. Retention and access are your responsibility. A clean result is never a certificate or an opinion. Always say so in the report."
 ---
-In today's evolving digital landscape, conducting comprehensive security audits is crucial for safeguarding your network and systems. The [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) integrates advanced AI-driven tools, such as Nmap, OpenSSL, and Metasploit, to streamline your security audit process efficiently. Here, we will guide you through using the assistant to conduct a thorough security audit with ease.
+An audit is a scope plus evidence plus a conclusion. The platform can supply the middle part: scoped technical evidence. It cannot supply the conclusion. Keeping that boundary explicit is what makes the record useful.
 
-**Step 1: Performing Vulnerability Scans with Nmap**
+**In Ready for Quantum**, `https`, `nmap`, `configintegrity` and reports supply the evidence. Start with the [compliance guide](https://readyforquantum.com/docs/compliance/) and the [reports guide](https://readyforquantum.com/docs/reports/).
 
-Nmap is a powerful network scanning tool that helps identify vulnerabilities in your systems. To start, you can request a network scan using the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open). Here’s how to initiate a vulnerability scan:
+## Build the scope
 
-**User:** "Scan my network for vulnerabilities."
+| Element | Question |
+|---|---|
+| Targets | Which hosts and services? |
+| Controls | Which question does each check answer? |
+| Agents | Where does each check run? |
+| Period | Which window? |
+| Exclusions | What is not covered? |
 
-**Assistant:** "Please provide the target IP address or domain name for the vulnerability scan."
+## Run the checks
 
-**User:** "Scan 192.168.1.1."
+- `https` for certificate trust and expiry.
+- `nmap` for exposed ports and services.
+- `configintegrity` for tracked Debian files.
+- `dns` for resolution.
+- A report for the summary.
 
-The assistant will proceed to initiate the scan, typically employing instructions that resemble a standard Nmap command, generating a comprehensive report on any vulnerabilities it finds. By leveraging the assistant, you can keep track of the progress and get notifications about any critical findings.
+## Keep the evidence
 
----
+Record the target, endpoint, agent, timestamp and result. Store the report with the control. Note failures and exclusions. A clean summary without the raw results is weak evidence.
 
-**Step 2: Conducting SSL/TLS Configuration Checks with OpenSSL**
+## What it does not do
 
-Next, you can verify the security of your web servers using OpenSSL to conduct SSL/TLS configuration checks. This allows you to ensure that your systems follow best practices for encryption. Here’s how you can do it:
+- Certify a standard.
+- Replace an assessor.
+- Cover an untested control.
+- Prove that a host is uncompromised.
 
-**User:** "Check the SSL/TLS configuration for my web server."
+## Limits
 
-**Assistant:** "What is the domain name of the web server you'd like to check?"
+- Configured checks only.
+- Selected agents only.
+- A point-in-time result.
+- Retention and access are yours.
+- A clean result is not certification.
 
-**User:** "It's secure.example.com."
+## Next step
 
-The assistant will execute the necessary checks and provide you with a report indicating any weak points in your SSL/TLS setup, such as outdated protocols or cipher suites.
-
----
-
-**Step 3: Executing Penetration Testing with Metasploit**
-
-To assess how vulnerable your systems are from an attacker’s point of view, conducting penetration tests using Metasploit is essential. The [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) can simplify this process significantly.
-
-**User:** "Run a penetration test on my network."
-
-**Assistant:** "What is the target IP address or domain and what kind of test would you like to perform?"
-
-**User:** "Target 192.168.1.10 and perform a TCP port scan."
-
-The assistant will handle setting up the Metasploit modules appropriately, executing the penetration test, and supplying you with the results. You can receive detailed reports on open ports, exploits available, and security weaknesses.
-
----
-
-**Step 4: Interpreting Results and Taking Action**
-
-Once all scans and tests are completed, the assistant gathers the data from the vulnerability scan, SSL/TLS check, and penetration test. You can review the compiled report for insights into your network's security posture.
-
-**User:** "Show me the audit results."
-
-**Assistant:** "Here are the audit results: Vulnerabilities found: 3 critical, 5 high-risk; SSL/TLS issues: 2 outdated protocols; Penetration test result: 1 open port detected."
-
-With this detailed information, you're in a position to prioritize fixes based on severity, ensuring that the most critical vulnerabilities are addressed first.
-
----
-
-**Conclusion**
-
-Leveraging the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open)'s tools in combination allows you to conduct robust security audits that are both efficient and thorough. From network scanning with Nmap to SSL/TLS checks using OpenSSL and penetration testing with Metasploit, all these features work synergistically to enhance your security assessment capabilities. 
-
-For hands-on assistance with your security audit processes, consider utilizing the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) today. Click the assistant icon at the bottom right of the page to get started!
+For the control mapping, read [compliance monitoring: turning checks into evidence](https://blog.readyforquantum.com/posts/automatingcompliancecheckswithai/). To scope an audit, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=security&utm_content=conductingcomprehensivesecurityauditswithaiassistance).

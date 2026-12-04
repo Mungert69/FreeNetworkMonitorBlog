@@ -1,86 +1,79 @@
 ---
-title: Detecting Network Vulnerabilities With AI-Driven Nmap Scans
+title: "Nmap vulnerability scans: a practical guide"
 date: 2024-11-25T03:53:51
 image: /blogpics/apipicgen/DetectingNetworkVulnerabilitiesWithAIDrivenNmapScans-XO5399XEH9.jpg
-categories: ["Cybersecurity"]
+categories: ["Nmap and Network Scanning", "Cybersecurity"]
 featured: false
 draft: false
 questions:
-  - "What is the Quantum Network Monitor Assistant used for?"
-  - "How do I start a vulnerability scan using the Quantum Network Monitor Assistant?"
-  - "Can I check the status of an ongoing Nmap scan with the assistant?"
-  - "What kind of information does the assistant provide after completing a scan?"
-  - "What remediation steps does the assistant recommend for detected vulnerabilities?"
+  - "What does an Nmap vulnerability scan do?"
+  - "How do I run one?"
+  - "Can I check progress?"
+  - "What does the result mean?"
+  - "Can it run on ESP32?"
 answers:
-  - "The Quantum Network Monitor Assistant is used to perform AI-driven Nmap scans to detect vulnerabilities in your network, generate detailed reports, and guide remediation steps."
-  - "First, set up and configure an appropriate agent in your network. Then, specify the target IP address or domain you want to scan. Use the assistant to initiate the Nmap vulnerability scan by selecting the agent location to execute the scan."
-  - "Yes, you can ask the assistant if the Nmap scan is still running, and it will provide updates on the scan's progress."
-  - "After the scan is complete, the assistant generates a detailed report that includes open ports, detected vulnerabilities, and recommendations for remediation."
-  - "The assistant recommends updating vulnerable software versions, applying security patches, and considering additional network segmentation to reduce exposure."
+  - "It runs Nmap's NSE scripts against the services the scanner can reach. The scripts look for known patterns, versions and misconfigurations. A hit is a lead for validation, not a confirmed vulnerability. The scan only covers the target, ports and scripts it was given."
+  - "Ask the assistant to delegate to the Security expert with the target, ports and script option. The expert uses `run_nmap` with `scan_options` and `target`. Confirm authorization and choose a .NET agent with the scripts installed; ESP32 has no NSE. Check the returned target and agent."
+  - "The run may return a `message_id` for a longer job. Use `function_status_with_message_id` once, then wait for the delivered result. Do not poll repeatedly. If the window is closing, use `cancel_functions` with the same ID. If the result is partial, record it as partial."
+  - "Read the script name, the target, the port and the evidence. A CVE reference or version hit is a lead; check the patch level and configuration before calling it a vulnerability. A clean script run does not prove the absence of vulnerabilities."
+  - "No. ESP32 Nmap is a bounded TCP scan without NSE, UDP, raw SYN, OS fingerprinting or IPv6 CIDR. Use a capable .NET agent for a scripted vulnerability scan. The ESP32 can still do a focused port check within its limits."
 ---
-In today's digital landscape, identifying network vulnerabilities is crucial for maintaining robust security. The [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) provides a streamlined way to leverage AI-driven Nmap scans for detecting vulnerabilities in your network. Below, we’ll explore how to use the assistant to conduct service scans and vulnerability checks, as well as how to generate detailed reports.
+An Nmap vulnerability scan runs NSE scripts against the services it can reach. It produces leads, not a vulnerability certificate. Use it to find candidates, validate them and decide what to fix. The assistant delegates to the Security expert, which uses `run_nmap`.
 
-To get started, you first need to initiate a security assessment using Nmap through the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open). Here's a step-by-step guide to help you accomplish this task effectively.
+**In Ready for Quantum**, ask the assistant to delegate the scan with `call_security_expert`; the Security expert uses `run_nmap` with `scan_options` and `target`. For a recurring scripted scan, add a host with the `nmapvuln` endpoint. Start with the [diagnostics guide](https://readyforquantum.com/docs/diagnostics/) and the [endpoint reference](https://readyforquantum.com/docs/endpoints/).
 
-### Step 1: Set Up Your Environment
+## What the scan does and does not do
 
-Before you begin scanning your network, make sure you have an appropriate agent installed and configured. The agent is essential for executing the scans efficiently. You can do this by retrieving a list of available agents in your network:
+| It does | It does not |
+|---|---|
+| Runs the NSE scripts installed on the agent | Prove that every vulnerability is found |
+| Reports script output, versions and references | Confirm exploitability without validation |
+| Covers the target and ports you specify | Cover every port, protocol or application path |
+| Gives you a lead to investigate | Replace a manual review or a patch audit |
 
-**User:** "What agents are available for monitoring?"
+A script hit is evidence that a script matched a pattern. It is not a finding until you validate it.
 
-**Assistant:** "Let me fetch the list of agents for you."
+## Run it
 
-(At this point, the assistant will retrieve the agents and display them to the user.)
+1. **Authorize** the target and window.
+2. **Choose a .NET agent** with Nmap and the NSE scripts installed.
+3. **Pick a small port list** before a broad scan.
+4. **Ask for the script**, for example `--script vuln` or a specific script.
+5. **Read the output** and validate the top hits.
+6. **Decide** whether the check should recur.
 
-### Step 2: Choose Your Target
+A useful request:
 
-Identify the specific IP address or domain that you want to scan for vulnerabilities. Ensure that this target is authorized for assessment to comply with ethical hacking laws.
+> Using the selected .NET agent, run an authorized Nmap vulnerability scan on `192.0.2.10` with `-sV -p 22,80,443 --script vuln --reason`. Return the script names and output.
 
-**User:** "I would like to scan 192.168.1.10 for vulnerabilities."
+The expert uses `run_nmap`; a suggested command is not evidence that the scan ran.
 
-### Step 3: Perform Nmap Vulnerability Scan
+## Read the output
 
-Using the assistant, you can now request a vulnerability scan targeting the specified IP address. The assistant utilizes an AI-driven approach to determine the best parameters for an Nmap scan.
+| Output | What it means | What to check |
+|---|---|---|
+| Script name and target | The script ran against that service | The port and service are in scope |
+| Version or banner | The service identified itself | The actual patch level |
+| CVE or reference | A script matched a known pattern | The vendor advisory and configuration |
+| No output | The script did not apply or did not run | The agent, script and port |
+| Timeout | The scan exceeded its budget | A smaller port list or a longer timeout |
 
-**User:** "Scan 192.168.1.10 for vulnerabilities using Nmap."
+Validate a hit against the version, the configuration and the script's own caveats. A script can be wrong, outdated or too broad.
 
-**Assistant:** "Please confirm the agent location to execute the scan."
+## Make it recurring
 
-(User selects the agent location for scanning.)
+Add a host with the `nmapvuln` endpoint for a recurring `--script vuln` check on a capable .NET agent. Use `get_host_data` for the latest result and the chart for changes.
 
-**Assistant:** "The scan is underway. I’ll let you know once it’s completed."
+A recurring scan is still a scan. Keep it to approved targets, bound the ports and timeout, and review the output. Do not run a broad scripted scan continuously.
 
-### Step 4: Check on the Scan Status
+## Limits
 
-If your scan takes some time, you may want to check whether the scan is still in progress. The assistant can keep you updated on the status of the scan.
+- ESP32 has no NSE; its Nmap is a bounded TCP scan.
+- The script must be installed on the selected agent.
+- A clean run is not proof that no vulnerability exists.
+- A script hit is not proof of exploitability.
+- Authorization and the Acceptable Use Policy always apply.
 
-**User:** "Is the Nmap scan still running?"
+## Next step
 
-**Assistant:** "The scan has been running for 36 seconds. Would you like me to check again later?"
-
-### Step 5: Retrieve the Results
-
-Once the scan is complete, the assistant will generate a detailed report highlighting any vulnerabilities found during the assessment.
-
-**User:** "What were the results of the Nmap scan on 192.168.1.10?"
-
-**Assistant:** "Here are the details from the Nmap scan:"
-- **Open Ports:** 22 (SSH), 80 (HTTP), 443 (HTTPS)
-- **Vulnerabilities Detected:** 
-  - OpenSSH 7.2p2 is running on port 22, which has known vulnerabilities. Upgrade recommended.
-  - HTTP server on port 80 is outdated; consider applying security patches.
-
-### Step 6: Follow-up Actions
-
-After reviewing the scan results, you may want to take specific actions to remediate any vulnerabilities found. The assistant can guide you on what steps to take next based on the report.
-
-**User:** "What remediation steps should I take for the vulnerabilities detected?"
-
-**Assistant:** "Here are some recommended actions:"
-- Update OpenSSH to the latest version.
-- Apply security patches to the HTTP server.
-- Consider additional network segmentation to minimize exposure.
-
-By following these steps, you can effectively use the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) to conduct Nmap scans for detecting network vulnerabilities. The assistant not only simplifies the scanning process but also enhances your ability to manage and mitigate risks across your network infrastructure.
-
-For a more hands-on approach, I encourage you to explore the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) further! Click on the assistant icon at the bottom right of the page to start your journey in network vulnerability detection.
+For the broader Nmap workflow, read [how to run an Nmap scan through the AI assistant](https://blog.readyforquantum.com/posts/runningnmapscansthroughthequantumnetworkmonitorassistant/). When you have an authorized target and a .NET agent, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=nmap-scanning&utm_content=detectingnetworkvulnerabilitieswithaidrivennmapscans) and confirm the script before the run.

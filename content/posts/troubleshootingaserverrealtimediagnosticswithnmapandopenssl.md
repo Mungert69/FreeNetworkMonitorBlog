@@ -1,158 +1,94 @@
 ---
-title: Troubleshooting A Server Real-Time Diagnostics With Nmap And Openssl
+title: "Server troubleshooting: Nmap, OpenSSL and file integrity"
 date: 2025-01-16T23:52:00
 image: /blogpics/apipicgen/TroubleshootingAServerRealTimeDiagnosticsWithNmapAndOpenssl-HU6FIGVAM1.jpg
 categories: ["Troubleshooting", "Cybersecurity"]
 featured: false
 draft: false
 questions:
-  - "What is the purpose of using Nmap in the Quantum Network Monitor Assistant?"
-  - "How does the OpenSSL test help in troubleshooting server security?"
-  - "How long do the Nmap and OpenSSL scans typically take to complete?"
-  - "What do the scan results tell me about my server's security?"
-  - "Can I use the Quantum Network Monitor Assistant for ongoing server monitoring?"
+  - "What should I check first on a server?"
+  - "What does Nmap tell me?"
+  - "What does OpenSSL tell me?"
+  - "How do I detect file changes?"
+  - "Can I monitor continuously?"
 answers:
-  - "Nmap is used to scan the server for open ports and running services, helping to identify connectivity issues or unexpected services that might affect security."
-  - "The OpenSSL test checks the server's SSL/TLS configuration, including the protocol version and cipher suites, to ensure that the encryption is strong and secure against vulnerabilities."
-  - "Both the Nmap and OpenSSL scans usually take about a minute or so to complete, with status checks performed every 30 seconds."
-  - "The scan results show which ports are open and what services are running, as well as the SSL/TLS version and cipher suites used. This information helps confirm that the server is running expected services and has a secure encryption setup."
-  - "Yes, the Quantum Network Monitor Assistant allows you to run real-time diagnostics and visualize scan results, making it useful for continuous monitoring and maintenance of your server's connectivity and security."
+  - "Start with the symptom and the host data: which service, which agent and which result failed. Confirm the endpoint, port and timestamp before running a scan. A failed check is a result; a missing reading may be an offline agent or a disabled host."
+  - "Nmap shows which ports are open and which services responded. It is useful for finding an unexpected service, a closed port or a changed banner. It does not prove that a service is healthy or that no vulnerability exists. Use it with the service context."
+  - "OpenSSL shows the negotiated protocol, cipher, certificate chain and hostname match for the tested connection. It is a point-in-time TLS diagnostic, not a full configuration audit and not a vulnerability scan. Read the chain and diagnostic text before changing anything."
+  - "On a Debian host, the `configintegrity` endpoint (display name Configuration Integrity (local Debian)) reads a sanitized result from the `config-integrity` tool, which baselines tracked conffiles and explicit extra files. It reports CHANGED, NEW, REMOVED or RESTORED. It must run on the local agent."
+  - "Yes. Add an `nmap` host for service drift, an `https` host for certificate and availability, and a `configintegrity` host for the Debian file baseline. Use `get_host_data` for the latest result and the chart for history. Alerts latch; reset after verification."
 ---
-When troubleshooting a server, timely and accurate diagnostics can pinpoint issues that might affect connectivity and security. Today, we'll explore how to use the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) to perform Nmap scans and OpenSSL tests, enabling you to diagnose and resolve server problems in real-time.
+Server troubleshooting is a sequence, not a single scan. Start with the symptom, check the host and agent, then use Nmap for ports, OpenSSL for TLS and `configintegrity` for changes to tracked Debian files. The results are evidence; they do not prove the server is healthy.
 
----
+**In Ready for Quantum**, `get_host_data` shows the latest result, `call_security_expert` delegates Nmap/OpenSSL, and the `configintegrity` endpoint on the local Debian agent reads a local result. Start with the [diagnostics guide](https://readyforquantum.com/docs/diagnostics/) and the [endpoint reference](https://readyforquantum.com/docs/endpoints/).
 
-**User**: I'm having trouble with my server’s connectivity and security. Can you help me troubleshoot it?
+## Order of checks
 
-**Assistant**: Absolutely! We can use Nmap to scan your server for open ports and services, and OpenSSL to check the SSL/TLS configuration. First, I need to know your server's IP address or domain name so that we can set up the monitoring correctly.
+| Symptom | First check | Then |
+|---|---|---|
+| Site unreachable | `get_host_data`, chart, `icmp`/`rawconnect` | Nmap from another agent |
+| Port or service changed | `nmap` host | Compare the previous scan |
+| TLS warning or expiry | `https` expiry/trust | OpenSSL for protocol and chain |
+| Suspected configuration change | `configintegrity` | Review the changed path and package |
+| Slow response | Chart and agent | A targeted diagnostic, not a broad scan |
 
-**User**: The server's IP address is 192.168.1.100.
+Do not start with a full port scan when the question is a certificate. Match the check to the symptom.
 
-**Assistant**: Great! I'll start by checking which ports are open on your server using Nmap. Let's add a new host to monitor.
+## Nmap: ports and services
 
-```json
-{
-  "detail_response": false,
-  "address": "192.168.1.100",
-  "endpoint": "nmap",
-  "port": 0,
-  "timeout": 59000,
-  "email": "user@example.com",
-  "agent_location": "LocalAgent"
-}
-```
-```
+Use `run_nmap` through the Security expert for a one-off scan, or an `nmap` host for a recurring service check. Read open, closed and filtered states, then the service name. A banner is a lead, not a version audit.
 
-**Assistant**: The command has been set to add your server for monitoring using Nmap. Once that’s processed, we can retrieve the results.
+On ESP32, Nmap is a bounded TCP scan without NSE, UDP, raw SYN, OS fingerprinting or IPv6 CIDR. Use a .NET agent for a full scan.
 
-**User**: How long will that take?
+## OpenSSL: TLS detail
 
-**Assistant**: It usually takes a minute or so. Let me check if the Nmap function has completed.
+Use `run_openssl` through the Security expert for protocol, cipher, chain and hostname detail. Use the `https` endpoint for recurring trust and expiry; a certificate within seven days of expiry is treated as failed.
 
-```json
-\{
-  "message_id": "xyz123",
-  "auto_check_interval_seconds": 30
-\}
-```
-```
+OpenSSL covers the tested connection. It does not prove that every port or application is configured correctly.
 
-**Assistant**: I'm checking the status now. We’ll keep you updated on the results. 
+## File integrity on Debian
 
-**User**: Sounds good.
+`configintegrity` (display name **Configuration Integrity (local Debian)**) is a useful next check after a suspected configuration change. It reads a sanitized JSON result published by the `config-integrity` tool at `/run/config-integrity/result.json`. The tool uses `debsums -e` plus an explicit extra-files list to record a local SHA-256 baseline of Debian conffiles and user-managed files.
 
-**Assistant**: The Nmap scan is complete! Let’s retrieve the scan data to see what ports and services are running.
+It must run on the **local Debian agent** that can read the result. A remote service location cannot read the file.
 
-```json
-{
-  "detail_response": true,
-  "dataset_id": 0,
-  "id": 1,
-  "address": "192.168.1.100",
-  "email": "user@example.com",
-  "enabled": true,
-  "port": 0,
-  "endpoint": "nmap",
-  "alert_sent": false,
-  "alert_flag": false,
-  "date_start": "2023-10-01T00:00:00Z",
-  "date_end": "2023-10-31T23:59:59Z",
-  "page_size": 10,
-  "page_number": 1,
-  "agent_location": "LocalAgent"
-}
-```
-```
+Setup is server-side:
 
-**Assistant**: We’re retrieving the latest data from the Nmap scan. Please hold on a moment.
+1. Debian 13, `debsums`, Python 3.
+2. Install `config-integrity` and run `sudo config-integrity init`; review the trusted files.
+3. Add explicit non-dpkg paths to `/etc/config-integrity/extra-files` if needed.
+4. Install the systemd service and timer; the timer runs daily.
+5. Publish `/run/config-integrity/result.json` and give the processor read-only access.
+6. Add a host with the `configintegrity` endpoint on that local agent.
 
-**User**: I wonder what kind of results we’ll see.
+The result states are `UNCHANGED`, `CHANGED`, `NEW`, `REMOVED` and `RESTORED`. Exit codes are 0 clean, 1 differences and 2 operational error. The endpoint reports the result; it does not run `debsums`.
 
-**Assistant**: The output will show you the open ports and the services associated with them, which will help us identify if any unexpected services are running or if there are closed ports we expect to be open.
+When a change appears, review the path and package first. If it is expected, run `sudo config-integrity update`, confirm, then `sudo systemctl start config-integrity.service` to refresh the result. Confirm the endpoint reports clean before resetting the alert. The baseline is never updated automatically.
 
-**User**: Got it!
+This is a local baseline, not remote attestation. A privileged attacker can alter the tool or the baseline. It baselines file contents, not ownership, mode, ACLs or xattrs, and it inherits `debsums` coverage.
 
-**Assistant**: Here’s the data from the scan:
+## Read the result
 
-- Open Ports: 22 (SSH), 80 (HTTP), 443 (HTTPS)
-- Services: SSH (Port 22), HTTP (Port 80), HTTPS (Port 443)
+| Result | What it means | What it does not mean |
+|---|---|---|
+| Nmap open port | A TCP connection completed | The application is healthy |
+| OpenSSL protocol/cipher | The tested connection negotiated it | Every client or port supports it |
+| `https` pass | Trust and expiry are acceptable | The application is secure |
+| `configintegrity` CHANGED | A tracked file differs from the baseline | The change is malicious |
+| `configintegrity` clean | No tracked difference was found | The host is uncompromised |
 
-You can see that ports 80 and 443 are open, indicating web services are working. Now, let's proceed with an OpenSSL test to check if the server’s SSL/TLS configuration is secure.
+## Make it recurring
 
-**User**: Yes, let’s do that.
+Add the checks that answer the question: `nmap` for service drift, `https` for certificate and availability, and `configintegrity` for the Debian file baseline. Use `get_host_data` for the latest result and the chart for history.
 
-**Assistant**: We'll run an OpenSSL test against your server to check its SSL/TLS version and cipher suites.
+## Limits
 
-```json
-\{
-  "message": "Please perform an OpenSSL test on 192.168.1.100 using the latest protocol and ciphers.",
-  "agent_location": "LocalAgent"
-\}
-```
-```
+- A scan or TLS check covers the tested target and agent.
+- `configintegrity` is Debian-specific and needs the server-side setup.
+- It is not a general FIM, malware detector or remote attestation.
+- A clean result is not proof that the server is uncompromised.
+- Authorization and the Acceptable Use Policy always apply.
 
-**Assistant**: Let me initiate this OpenSSL check. 
+## Next step
 
-**User**: How long will this take?
-
-**Assistant**: Similar to the Nmap scan, it should only take a moment. I will check on the progress.
-
-```json
-{
-  "message_id": "abc456",
-  "auto_check_interval_seconds": 30
-}
-```
-```
-
-**Assistant**: I'm checking the status of the OpenSSL test now.
-
-**User**: Great!
-
-**Assistant**: The OpenSSL test is complete! Let’s retrieve the results.
-
-```json
-\{
-  "detaiь_response": true,
-  "message": "SSL/TLS check for 192.168.1.100",
-  "agent_location": "LocalAgent"
-\}
-```
-```
-
-**Assistant**: The results are in, showcasing the SSL/TLS version and cipher suites:
-
-- **SSL Version**: TLS 1.2
-- **Cipher Suite**: AES256-GCM-SHA384
-
-**User**: What do those results mean?
-
-**Assistant**: This indicates your server is using a strong encryption protocol, which is good for security. However, if there are any unexpected versions or weak ciphers, it could represent a security vulnerability.
-
-**User**: Everything looks good then?
-
-**Assistant**: Yes, based on our diagnostics, your server is responsive on the expected ports and has a secure SSL/TLS configuration. If you have any specific concerns or further tests in mind, just let me know!
-
----
-
-In conclusion, the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) has provided you with real-time diagnostics using Nmap and OpenSSL to troubleshoot your server's connectivity and security issues. You can visualize running scans and checks as needed, allowing for efficient oversight and maintenance of your network's health. Give it a try for your own server management needs!
+For the investigation workflow, read [investigating network anomalies: a practical workflow](https://blog.readyforquantum.com/posts/usingaitoinvestigatenetworkanomaliesandresolveissues/). When you have a symptom and an agent, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=troubleshooting&utm_content=troubleshootingaserverrealtimediagnosticswithnmapandopenssl) and start with the data.

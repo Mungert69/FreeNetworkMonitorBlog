@@ -1,61 +1,87 @@
 ---
-title: AI-Powered Web Data Extraction Revolutionizing Information Gathering
+title: "Web data extraction: crawl, compare and monitor"
 date: 2024-10-14T17:30:00
 image: /blogpics/apipicgen/AIPoweredWebDataExtractionRevolutionizingInformationGathering-TDREMRL97O.jpg
-categories: ["Websites and Web Data"]
+categories: ["Websites and Web Data", "AI and Automation"]
 featured: false
 draft: false
 questions:
-  - "What is the main purpose of the Network Monitor Assistant?"
-  - "How does the assistant help with crawling a webpage for data extraction?"
-  - "Can the Network Monitor Assistant search for specific information on the web?"
-  - "Is it possible to extract and compile data from multiple webpages using the assistant?"
-  - "How can users start using the Network Monitor Assistant?"
+  - "What can the assistant crawl?"
+  - "How is crawling different from monitoring?"
+  - "Can it compile multiple pages?"
+  - "What are the legal limits?"
+  - "How do I detect a page change?"
 answers:
-  - "The main purpose of the Network Monitor Assistant is to help users efficiently extract and analyze valuable information from the web using AI-powered tools."
-  - "The assistant can crawl a given webpage URL, extract important data such as summaries from news articles, product listings, or research papers, and present the information in an easy-to-access format."
-  - "Yes, the assistant can perform web searches based on user queries to find specific information, such as the latest trends or vulnerabilities, and provide a curated list of relevant articles with summaries."
-  - "Yes, the assistant can crawl multiple webpages provided by the user, gather data from each, and compile the information into a single consolidated report for easier analysis."
-  - "Users can start using the Network Monitor Assistant by clicking the assistant icon located at the bottom right of the interface."
+  - "It can fetch a public page and return its text and links. It is not a browser session that logs in, bypasses a paywall or defeats anti-bot controls. Keep the target public, authorized and small enough to review, and respect the site's terms and robots policy."
+  - "A crawl is a one-off fetch. Monitoring is a recurring check with history and alerts: `sitehash` compares rendered content with a saved baseline, and `crawlsite` or `dailycrawl` can repeat a crawl. Use the one-off crawl to learn the page; use the endpoint to watch it."
+  - "It can crawl one page at a time and the Search expert can search or read a page. It is not an arbitrary ETL platform. For multiple pages, crawl them individually or use a site crawl within scope, then combine the results yourself or in a report."
+  - "You need permission or a legitimate basis to fetch the page, and you must respect the site's terms, robots policy, rate limits and personal-data rules. Do not crawl behind a login, bypass access controls or collect personal data without a lawful basis."
+  - "Use `sitehash` for rendered content change, or `crawlsite`/`dailycrawl` for a recurring crawl. Compare against a baseline and read the change in context; a change is not automatically a compromise or an error. Keep the baseline and the date so a change can be reviewed."
 ---
-In today's digital age, the ability to gather and analyze data from the web is crucial for businesses, researchers, and individuals alike. With the advent of AI-powered tools, web data extraction has become more efficient and effective. The [Network Monitor Assistant](https://readyforquantum.com/?assistant=open) is one such tool that can help streamline the process of extracting valuable information from the web. Click the assistant icon at the bottom right to try it out!
+Web data extraction is a three-part job: fetch the page, extract the useful part, and decide whether the result should recur. Ready for Quantum's assistant can crawl and search on request; the monitoring endpoints can repeat a crawl or detect content change. This guide separates one-off extraction from a recurring check.
 
-### Use Case 1: Crawling a Webpage for Data Extraction
+**In Ready for Quantum**, the assistant delegates web work to the Search expert with `call_search_expert`; the expert uses `run_search_web` and `run_crawl_page`. For recurring checks, use the `crawlsite`, `dailycrawl` or `sitehash` endpoints. Start with the [endpoint reference](https://readyforquantum.com/docs/endpoints/) and the [assistant guide](https://readyforquantum.com/docs/assistant/).
 
-One of the primary functions of the Network Monitor Assistant is its ability to crawl webpages and extract relevant information. This can be particularly useful for gathering data from news articles, product listings, or research papers.
+## One-off or recurring?
 
-**Example Interaction:**
+| Need | Use | Output |
+|---|---|---|
+| Read one page now | `call_search_expert` → `run_crawl_page` | Page text and links |
+| Search the web for sources | `call_search_expert` → `run_search_web` | Result list and pages |
+| Detect a content change | `sitehash` endpoint | Change against the saved baseline |
+| Repeat a crawl on a schedule | `crawlsite` or `dailycrawl` endpoint | History and alerts |
 
-- **User:** "Crawl this webpage and extract the important data."
-- **Assistant:** "Please provide the URL of the webpage you want to crawl."
-- **User:** "https://example.com/news-article"
-- **Assistant:** "Crawling the page. Here’s what I found: [Summary of extracted data]."
+A one-off crawl does not create history or alerts. If the page matters over time, add the recurring endpoint.
 
-In this example, the assistant takes the URL provided by the user, crawls the webpage, and summarizes the important data, making it easy for the user to access the information they need without manually sifting through the content.
+## A safe extraction workflow
 
-### Use Case 2: Searching for Specific Information
+1. **Scope the page:** public URL, owner, purpose and the data you need.
+2. **Check the rules:** terms, robots policy, rate limits and personal-data constraints.
+3. **Fetch once:** ask the assistant to crawl the page and return the text and links.
+4. **Extract the useful part:** a price, a version, a changelog entry, a contact page.
+5. **Verify:** open the page yourself if the result will drive a decision.
+6. **Decide recurrence:** one-off answer, or a `sitehash`/`crawlsite` check.
+7. **Record:** URL, date, agent and what changed.
 
-The assistant can also perform web searches to find specific information related to a user's query. This is particularly useful for staying updated on trends, vulnerabilities, or new technologies in a specific field.
+The assistant returns text and links, not a guaranteed structured schema. Parse the result with care, and do not assume the page layout is stable.
 
-**Example Interaction:**
+## Where it is useful
 
-- **User:** "Search for the latest vulnerabilities in network security."
-- **Assistant:** "Searching for network security vulnerabilities... Here are the top articles: [List of articles with summaries]."
+- Product or price pages for a known competitor.
+- Documentation, changelogs and release notes.
+- Vulnerability advisories and vendor security pages.
+- Public tender, policy or status pages.
+- A page whose content should not change unexpectedly.
 
-Here, the assistant leverages its ability to search the web and provides the user with a curated list of articles, saving them time and effort in finding relevant information.
+It is less useful for pages behind a login, heavily interactive applications or data that requires a browser session. Use the right tool for those.
 
-### Use Case 3: Extracting Data from Multiple Sources
+## Turn it into a check
 
-For users who need to gather data from multiple sources, the assistant can be used to crawl several webpages and compile the information into a single report. This is particularly useful for market research or competitive analysis.
+When the page should be watched, add a recurring host:
 
-**Example Interaction:**
+- **`sitehash`** compares rendered content with a saved baseline. A change is a signal, not automatically a compromise.
+- **`crawlsite`** performs a recurring crawl of a site within the configured scope.
+- **`dailycrawl`** runs the daily crawl path where the plan and agent support it.
 
-- **User:** "Crawl these webpages and compile the data: https://example.com/product1, https://example.com/product2."
-- **Assistant:** "Crawling the pages. Please wait..."
-- **Assistant:** "Data compilation complete. Here’s the summary: [Combined data from both pages]."
+Use the chart and alerts to see changes over time. Keep the URL, the agent and the expected content in the record. If the page changes often, tune the check or pick a more stable page.
 
-In this scenario, the assistant efficiently gathers data from multiple sources and presents it in a consolidated format, making it easier for the user to analyze the information.
+## What not to do
 
-### Conclusion
+- Do not crawl behind a login or bypass access controls.
+- Do not collect personal data without a lawful basis.
+- Do not hammer a site with a high-rate crawl.
+- Do not treat a page change as a security incident without evidence.
+- Do not present a one-off crawl as continuous monitoring.
+- Do not assume the extracted text is complete or current.
 
-The Network Monitor Assistant is a powerful tool for AI-powered web data extraction, enabling users to gather and analyze information from the web with ease. Whether you need to crawl a single webpage, search for specific information, or compile data from multiple sources, the assistant can help streamline the process. Explore the various capabilities of the assistant and revolutionize your information-gathering efforts by clicking the assistant icon at the bottom right!
+## Limits
+
+- The assistant fetches public pages; it is not a full browser automation platform.
+- Rendered content depends on the page and the tool used.
+- A crawl covers the URL or site scope you configure.
+- A `sitehash` change is not proof of compromise.
+- Plan and agent limits apply; authorization and the Acceptable Use Policy always apply.
+
+## Next step
+
+For the website-monitoring side, read [website performance monitoring: what to measure and why](https://blog.readyforquantum.com/posts/optimizingwebsiteperformancethrougheffectivemonitoring/). When you have a public page and a reason to watch it, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=web-data&utm_content=aipoweredwebdataextractionrevolutionizinginformationgathering) and start with one crawl.

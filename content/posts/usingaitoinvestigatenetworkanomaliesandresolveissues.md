@@ -1,83 +1,86 @@
 ---
-title: Using AI To Investigate Network Anomalies And Resolve Issues
+title: "Investigating network anomalies: a practical workflow"
 date: 2024-12-03T03:53:51
 image: /blogpics/apipicgen/UsingAIToInvestigateNetworkAnomaliesAndResolveIssues-7O5AMJYVPW.jpg
-categories: ["Troubleshooting"]
+categories: ["Troubleshooting", "Network Monitoring"]
 featured: false
 draft: false
 questions:
-  - "What is the Quantum Network Monitor Assistant and how does it help with network anomalies?"
-  - "Which BusyBox commands are commonly used for network troubleshooting with the assistant?"
-  - "How do I run a ping command using the Quantum Network Monitor Assistant?"
-  - "What should I look for when analyzing the output from BusyBox commands?"
-  - "How does the AI component of the Quantum Network Monitor Assistant enhance network troubleshooting?"
+  - "How do I investigate an anomaly?"
+  - "Which BusyBox commands?"
+  - "How do I run ping?"
+  - "What should I look for?"
+  - "Does AI find the cause?"
 answers:
-  - "The Quantum Network Monitor Assistant is an AI-powered tool that helps analyze and resolve network issues by running diagnostic commands through BusyBox. It provides actionable insights and assists in troubleshooting network anomalies effectively."
-  - "Common BusyBox commands used for network troubleshooting include ping (to test host reachability), ifconfig (to display network interface configurations), and traceroute (to track the path packets take to a host)."
-  - "You can run a ping command by instructing the assistant, for example, 'Run a ping command to 8.8.8.8.' The assistant will then ask for the monitoring agent location and how many lines of output you want, before executing the command and providing the results."
-  - "When analyzing BusyBox command outputs, look for anomalies such as unexpected IP addresses, high packet loss, or unusual network conditions that could indicate problems with connectivity or configuration."
-  - "The AI component analyzes the diagnostic data collected from BusyBox commands to generate actionable insights, highlight potential security vulnerabilities or misconfigurations, and suggest appropriate measures to resolve network issues."
+  - "Confirm the host, endpoint and agent, then open the chart at the anomaly's time range. Compare with another agent and run the smallest diagnostic that separates DNS, reachability, TCP, TLS and the application. The assistant runs the tools; it does not decide the cause for you."
+  - "Common commands are `ping`, `traceroute`, `ip addr`, `netstat -r` and DNS lookups such as `nslookup` or `dig`, where the agent's BusyBox build provides them. Not every build includes every command, so confirm before relying on it. Use the help or a supported check to confirm."
+  - "Ask the assistant to call `run_busybox_command` with the command, the agent location and a line limit. For example: run `ping -c 4 8.8.8.8` from the selected agent and return 20 lines. Read the packet loss and latency, not only the final line."
+  - "Look for packet loss, a latency jump, an unexpected route, a DNS answer that differs by location, or a TCP reset. A single sample is weak evidence; compare it with the chart and with another agent before acting. Compare the same target from another agent."
+  - "No. The assistant can run a command and help interpret the output, but it does not prove the root cause. The engineer decides whether the pattern is a path, DNS, TLS or application problem, and what to change. Keep the raw output as the evidence."
 ---
-In today’s digital landscape, effectively managing network anomalies is crucial for ensuring the security and smooth operation of IT systems. The [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) offers robust capabilities, leveraging AI to analyze and resolve network issues through diagnostic tools like BusyBox. This blog will guide you through the process of investigating network anomalies and using the assistant's features for effective troubleshooting.
+An anomaly is a change from the baseline. Investigate in order: confirm the host and agent, read the chart, run the smallest diagnostic that separates the layers, then decide. The assistant executes the tools; it does not resolve the issue for you.
 
-When you encounter network issues, the first step is to gather diagnostic information. BusyBox, with its lightweight command line utilities, allows you to run a variety of commands for effective troubleshooting. Here’s how you can use the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) to execute these diagnostics.
+**In Ready for Quantum**, `get_host_data` shows the latest result, `run_busybox_command` runs supported local diagnostics, and `call_security_expert` delegates Nmap/OpenSSL. Start with the [diagnostics guide](https://readyforquantum.com/docs/diagnostics/) and the [chart guide](https://readyforquantum.com/docs/charts/).
 
-### Step 1: Choosing the Right BusyBox Command
+## Start with the data
 
-Depending on the specific network anomaly you are investigating, chose the appropriate BusyBox command. Common commands include:
-- **Ping** - To test the reachability of a host.
-- **Ifconfig** - To display the current network interface configuration.
-- **Traceroute** - To track the path packets take to a specific host.
+Ask for the latest result and the host configuration:
 
-### Step 2: Running a BusyBox Command
+> Show me `get_host_data` for the host with dataset 0, then `get_host_list` for its endpoint, port, timeout and agent.
 
-Let’s assume you want to run a ping command to check the connectivity to `8.8.8.8`, which is Google’s public DNS. Here’s how you would interact with the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open):
+Read the status, endpoint, agent, timestamp and error. A failed check is not the same as a missing reading. The chart shows failures and gaps separately.
 
-**User:** "Run a ping command to 8.8.8.8."
+## Separate the layers
 
-**Assistant:** "Please specify the location of the monitoring agent that will execute the command."
+| Layer | Question | Check |
+|---|---|---|
+| DNS | Does the name resolve? | `dns` endpoint or a supported DNS command |
+| Reachability | Does the host answer? | `icmp` or a BusyBox ping |
+| TCP | Is the port open? | `rawconnect` or `nmap` |
+| TLS | Is the certificate valid? | `https` or OpenSSL via the Security expert |
+| HTTP | Is the service responding? | `http` or `https` |
+| Application | Is the page usable? | `httpfull` or a manual check |
 
-**User:** "Use the local agent."
+Do not jump from a failed ping to "the server is down". ICMP is often blocked. Do not jump from a 500 response to "the network is down".
 
-**Assistant:** "How many lines of output would you like to return?" 
+## Run the smallest diagnostic
 
-**User:** "Return 5 lines."
+Ask for one command at a time:
 
-**Response:**
-The assistant would process this request and run the ping command, providing you with the response time and successful packet loss information, like this:
+> Using the selected agent, run `ping -c 4 8.8.8.8` and return 20 lines.
 
-**Assistant:** "Ping to 8.8.8.8 completed. Response time: 30ms, Packet Loss: 0%."
+The assistant calls `run_busybox_command` with `command`, `agent_location` and `number_lines`. Read the packet loss, latency and error. If the command is unavailable, use a check or a different agent rather than inventing a result.
 
-### Step 3: Additional Commands for Deeper Insights
+Useful commands include `ping`, `traceroute`, `ip addr`, `netstat -r` and `nslookup`/`dig` where the build supports them. Keep the output bounded.
 
-If further issues persist, you can leverage BusyBox to run additional commands. For instance, using `ifconfig` can help you examine your current network interfaces directly.
+## When to delegate
 
-**User:** "Run an ifconfig command."
+Use `call_security_expert` for Nmap or OpenSSL when you need port, service or TLS detail. Use the Penetration expert only for an authorized test, not for routine troubleshooting.
 
-**Assistant:** "Using the local agent again, how many lines would you like to see?"
+An on-demand diagnostic does not create history or alerts. If the check should recur, add a host with the matching endpoint.
 
-**User:** "Show me 10 lines."
+## Read the result
 
-**Response:**
-The assistant executes this command and displays the current network settings, which can help you diagnose issues related to incorrect IP configurations.
+Look for packet loss, a latency jump, an unexpected route, a DNS answer that differs by location, or a TCP reset. Compare the sample with the chart and another agent.
 
-### Step 4: Analyzing the Data
+A single sample is weak evidence. A pattern across two locations is stronger. A change in one location may be a path issue, not a service failure.
 
-After running the diagnostic commands, pay close attention to the output provided by BusyBox. Look for any anomalies, such as unexpected IP addresses, high packet loss, or unusual network conditions that could indicate a problem.
+## What not to do
 
-### Step 5: Documenting Issues and Recommendations
+- Do not reset an alert before verifying the condition.
+- Do not treat one failed check as an outage.
+- Do not run a broad scan to answer a DNS question.
+- Do not assume a BusyBox command exists on every agent.
+- Do not let the assistant's summary replace the raw output.
 
-If you've identified persistent anomalies, it's essential to document your findings. The insights gathered from the BusyBox commands can guide you in troubleshooting by suggesting appropriate measures, such as:
-- Restarting problematic network services.
-- Reconfiguring network devices.
-- Running further security assessments if suspicious activity is detected.
+## Limits
 
-### Utilizing AI for Issue Resolution
+- BusyBox command coverage depends on the agent build.
+- A diagnostic covers the tested target and agent.
+- A ping does not prove HTTP health.
+- A chart marker is not a historic alert log.
+- Authorization and the Acceptable Use Policy always apply.
 
-The [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) uses advanced AI algorithms to analyze the gathered data and generate actionable insights. Not only can you run diagnostic commands with BusyBox, but you can also leverage the AI features to highlight potential security vulnerabilities or misconfigurations.
+## Next step
 
-For agent-side connectivity checks that can help investigate an issue, see the [diagnostics guide](https://readyforquantum.com/docs/diagnostics/); [host charts](https://readyforquantum.com/docs/charts/) show monitoring measurements over time.
-
-### Conclusion
-
-Using the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) in conjunction with BusyBox diagnostics enables you to effectively investigate network anomalies and resolve issues. By running commands like ping, ifconfig, and traceroute, you can pinpoint problems and execute solutions swiftly. Don’t hesitate to explore the capabilities of the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) further by clicking the assistant icon at the bottom right of the page for more guidance and support.
+For the host-down workflow, read [host down: diagnose an outage with the AI assistant](https://blog.readyforquantum.com/posts/hostdowndiagnosingoutagesinrealtimewiththeassistant/). When you have an anomaly and an agent, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=troubleshooting&utm_content=usingaitoinvestigatenetworkanomaliesandresolveissues) and start with the data.

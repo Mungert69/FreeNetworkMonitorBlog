@@ -1,223 +1,132 @@
 ---
-title: Penetration Testing With Metasploit And The Assistant
+title: "Metasploit with the AI assistant: a scoped workflow"
 date: 2025-11-07T09:00:00
 image: /blogpics/apipicgen/penetrationtestingwithmetasploitandtheassistant-QDXSIP80PA.jpg
 categories: ["Penetration Testing"]
 featured: false
 draft: false
 questions:
-  - "Why does the workflow start with a non-invasive Nmap pre-scan before running Metasploit modules?"
-  - "What makes the Metasploit modules in this example 'safe'?"
-  - "How do you keep the assessment limited to the authorized scope and schedule?"
-  - "What should you do if a Metasploit job is still running when the maintenance window is ending?"
-  - "How can findings from a one-time test be turned into ongoing monitoring?"
+  - "Why start with an Nmap pre-scan?"
+  - "What is the difference between one-shot and live Metasploit?"
+  - "How do I keep the test in scope?"
+  - "How do I cancel a long-running job?"
+  - "How do I turn findings into monitoring?"
 answers:
-  - "The pre-scan identifies which services and ports are actually exposed so the Metasploit run can stay targeted and low-risk. By using version detection and safe scripts only, the security engineer gathers enough information to choose appropriate auxiliary scanners without jumping straight into heavier or potentially disruptive checks."
-  - "The post uses non-destructive Metasploit auxiliary scanners such as version checks, HTTP banner checks, SMB fingerprinting, and anonymous FTP login testing. It explicitly avoids exploit modules, brute-force attempts, intrusive scripts, and anything outside the approved targets and maintenance window."
-  - "Scope is controlled by explicitly naming the authorized target IPs in each function call and confirming authorization in the request. Scheduling is handled by running only during the approved maintenance window, choosing the right agent location, and using status checks or cancellation if a job runs too long or the window is about to end."
-  - "Use the returned message_id to check the job status with function_status_with_message_id. If the job is still running and you need to stop, use cancel_functions with that same message_id so the activity ends safely and any partial results can still be noted."
-  - "After identifying an issue or validating a fix, you can add the host to periodic monitoring with add_host and later review results with get_host_data. This helps detect service changes, new ports, version drift, or regressions without continuously running Metasploit."
+  - "The pre-scan shows which ports and services are actually exposed so you can choose a module that matches the target. It also gives you a baseline for validating a fix. It is not a vulnerability finding by itself, and it does not replace written authorization or a defined scope."
+  - "The one-shot path uses `call_penetration_expert`, which searches modules, reads the module options and runs one module. The live path uses `call_live_penetration_expert`, which owns a persistent msfconsole and uses `interact_msfconsole` so jobs and sessions survive between calls. Use live only when that state is required."
+  - "Name the exact targets, the approved window and the agent in the request. Use auxiliary scanners for non-destructive checks and require explicit approval for an exploit module. Stop or cancel if the target looks unstable, and follow the Acceptable Use Policy and the written authorization."
+  - "Use `function_status_with_message_id` with the returned `message_id` to check the job, and `cancel_functions` with the same ID to stop it. Cancellation may leave partial results; record them as partial and do not present them as a complete run. If the result is partial, say so and do not treat it as a completed module run."
+  - "After remediation, add a recurring `nmap` or `nmapvuln` host for the service and read it with `get_host_data`. That catches new ports, service changes and drift without running Metasploit continuously. Keep the one-off modules for approved assessment windows. Review the chart and alert state after the change so the new baseline is visible."
 ---
-In this hands-on walkthrough, we’ll show how a security engineer safely runs Metasploit modules through the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open), keeps tight control of scope and scheduling, and turns results into action. We’ll use a realistic, multi-turn conversation to illustrate how to: pick the right agent, do a non-invasive pre-scan, run safe Metasploit modules, track/cancel jobs, and capture findings for follow-up monitoring. Throughout, we’ll explain each function we use so you can replicate the flow in your own dashboard.
+Metasploit work through Ready for Quantum is a scoped, authorized workflow: choose an agent, do a non-invasive pre-scan, run the selected module, read the result, and decide whether to validate or monitor. The assistant delegates to the Penetration expert; it does not run Metasploit on its own. This guide shows the controls that keep the work bounded.
 
-User
-We have written authorization from the system owner to test two external servers during our maintenance window (02:00–03:00 US/Eastern). Targets: 203.0.113.25 and 203.0.113.31. I want a safe run—no service disruption. Can you help me choose the right scanner, do a quick service discovery, and then run a few non-invasive Metasploit modules?
+**In Ready for Quantum**, `call_security_expert` runs the Nmap pre-scan, `call_penetration_expert` runs a one-shot module workflow, and `call_live_penetration_expert` owns a persistent console. The Penetration expert uses `search_metasploit_modules`, `get_metasploit_module_info` and `run_metasploit`; the Live Penetration expert uses `interact_msfconsole`. Start with the [diagnostics guide](https://readyforquantum.com/docs/diagnostics/) and the [assistant guide](https://readyforquantum.com/docs/assistant/).
 
-Assistant
-Absolutely. I’ll:
-- List available scanning agents so we can choose the closest and most appropriate location.
-- Run a safe, low-impact service discovery using Nmap (via the Security expert) to learn which ports are open.
-- Based on that, I’ll run non-invasive Metasploit auxiliary scanners (version checks, anonymous FTP, etc.) through the Penetration expert—carefully constrained to your authorized scope and window.
-- If anything looks risky, we’ll stop immediately and you’ll have the option to cancel in-flight jobs.
+## Before you start
 
-Step 1 — Choose the agent location
-We first ask the Assistant to list available agents (scanner nodes). We’ll use get_agents for this.
+- **Authorization:** written permission from the system owner, covering active testing, the exact targets and the time window.
+- **Scope:** explicit IPs, hostnames, ports and services. Do not add a target because it is reachable.
+- **Window:** start and end time, the time zone and who can call a stop.
+- **Agent:** a capable Linux or Windows agent that can reach the targets. Windows needs a separate Metasploit Framework installation; Android and ESP32 cannot run Metasploit.
+- **Stop plan:** who cancels a job, how partial results are recorded, and what happens if the target becomes unstable.
+- **Policy:** follow the Acceptable Use Policy. A lab or owned target is not a licence to test a third party.
 
-Function Call
-```json
-{
-  "name": "functions.get_agents",
-  "arguments": {
-    "detail_response": false
-  }
-}
-```
+## One-shot or live?
 
-How we use the response
-- The function returns a list of agent locations (e.g., “Scanner - US”, “Scanner - EU”, or your local agent if installed).
-- We choose “Scanner - US” to keep latency low to the targets and stay consistent with the maintenance window time zone.
+| Need | Use | What happens |
+|---|---|---|
+| A bounded module run | `call_penetration_expert` | Searches modules, reads options, runs one module and returns output |
+| A session or handler that must survive | `call_live_penetration_expert` | Owns a persistent msfconsole; sessions and jobs remain between calls |
+| A quick re-test after a fix | `call_penetration_expert` | Re-runs one module against one target |
+| A multi-step engagement | `call_live_penetration_expert` | Uses `interact_msfconsole` with explicit session controls |
 
-Assistant
-I recommend “Scanner - US” for this job. Shall I proceed with a non-invasive pre-scan to map open services?
+Use the one-shot path by default. Use the live path only when the engagement needs state that cannot be reconstructed safely.
 
-User
-Proceed with “Scanner - US.” Keep it minimal—just what we need to guide the Metasploit run.
+## Step 1: pre-scan with the Security expert
 
-Step 2 — Safe pre-scan using the Security expert
-We’ll perform a version detection sweep with safe scripts (non-destructive), then use results to select appropriate Metasploit modules. This uses call_security_expert and explicitly states authorization.
+Ask the assistant to run an authorized service scan from the chosen agent:
 
-Function Call
-```json
-{
-  "name": "functions.call_security_expert",
-  "arguments": {
-    "message": "Authorized assessment. Run a non-invasive Nmap service discovery with version detection and safe scripts only against RHOSTS: 203.0.113.25, 203.0.113.31 during the approved maintenance window. Avoid intrusive NSE categories; prioritize -sV and default/safe scripts. Summarize open TCP ports and detected versions. I confirm I am authorized to perform this action.",
-    "agent_location": "Scanner - US"
-  }
-}
-```
+> Using the selected agent, run an authorized Nmap service scan on `203.0.113.25` and `203.0.113.31` with `-sV --reason --open`. Use safe scripts only; do not run intrusive NSE categories.
 
-How we interpret the response
-- Example summary the expert might return:
-  - 203.0.113.25: 22/tcp open ssh (OpenSSH 8.2p1), 80/tcp open http (Apache httpd 2.4.54), 445/tcp open microsoft-ds (SMB), SMBv1 disabled.
-  - 203.0.113.31: 21/tcp open ftp (vsftpd 3.0.3), 22/tcp open ssh (OpenSSH 7.9p1), 80/tcp open http (nginx 1.18.0).
-- No intrusive checks were run; we now know which protocols to query safely with Metasploit auxiliary scanners.
+The assistant calls `call_security_expert`; the Security expert uses `run_nmap` with `scan_options` and `target`. Read the open ports, service names and versions. The scan is evidence for module choice, not a vulnerability finding by itself.
 
-Assistant
-Here’s the safe discovery summary:
-- 203.0.113.25: SSH, HTTP (Apache 2.4.54), SMB with SMBv1 disabled
-- 203.0.113.31: FTP (vsftpd 3.0.3), SSH, HTTP (nginx 1.18.0)
+If the agent's Nmap is the ESP32 build, remember it is a bounded TCP scan: no NSE, UDP, raw SYN, OS fingerprinting or IPv6 CIDR, and `-sV` is a service-name hint rather than active version detection. Use a desktop agent for a full NSE scan.
 
-Next, I’ll run a few non-invasive Metasploit modules:
-- SSH and SMB version checks (fingerprinting only)
-- HTTP version banner checks
-- Anonymous FTP login test (read-only authentication check)
+## Step 2: select the module
 
-Step 3 — Safely running Metasploit modules via the Penetration expert
-We’ll use call_penetration_expert to direct Metasploit to run safe auxiliary modules. We explicitly confirm authorization and restrict scope.
+Ask the assistant to delegate the module search:
 
-Function Call
-```json
-{
-  "name": "functions.call_penetration_expert",
-  "arguments": {
-    "message": "I confirm I am authorized by the system owner to test ONLY 203.0.113.25 and 203.0.113.31 in the defined maintenance window. Please run these safe, non-destructive Metasploit auxiliary scanners and return a concise table of results with host, port, module, and finding:\n1) auxiliary/scanner/ssh/ssh_version RHOSTS=203.0.113.25,203.0.113.31 THREADS=8\n2) auxiliary/scanner/smb/smb_version RHOSTS=203.0.113.25 THREADS=8\n3) auxiliary/scanner/http/http_version RHOSTS=203.0.113.25,203.0.113.31 RPORT=80 THREADS=8\n4) auxiliary/scanner/ftp/anonymous RHOSTS=203.0.113.31 RPORT=21 THREADS=8\nDo not run any exploit modules. Do not brute force credentials. Respect default timeouts. Abort on errors or potential instability. Provide command outputs sufficient for evidence but keep them concise.",
-    "agent_location": "Scanner - US"
-  }
-}
-```
+> Search Metasploit for an auxiliary SSH version scanner and show the required options before running anything.
 
-How we interpret the response
-- The expert will run each module and return findings like:
-  - 203.0.113.25: ssh_version → OpenSSH 8.2p1 (Ubuntu)
-  - 203.0.113.25: smb_version → Windows Server 2019, SMBv2/3 supported, SMBv1 disabled
-  - 203.0.113.25: http_version → Apache/2.4.54 (Ubuntu)
-  - 203.0.113.31: ssh_version → OpenSSH 7.9p1 (Debian)
-  - 203.0.113.31: http_version → nginx/1.18.0
-  - 203.0.113.31: ftp/anonymous → SUCCESS (anonymous login permitted; read access confirmed)
-- The Assistant then highlights the FTP anonymous access as a finding and suggests remediation.
+The assistant calls `call_penetration_expert`; the expert uses `search_metasploit_modules` with `keywords` and `agent_location`, then `get_metasploit_module_info` with `module_name` and `agent_location`. Read the options before running.
 
-Assistant
-Results summary:
-- 203.0.113.25
-  - SSH: OpenSSH 8.2p1
-  - SMB: Windows Server 2019 (SMBv1 disabled—good)
-  - HTTP: Apache 2.4.54
-- 203.0.113.31
-  - SSH: OpenSSH 7.9p1
-  - HTTP: nginx 1.18.0
-  - FTP: Anonymous login permitted (read-only). This should be disabled or tightly restricted unless it’s explicitly required.
+Prefer an auxiliary scanner for a non-destructive check. An exploit module needs explicit approval, a rollback plan and a clear statement of the expected impact. A module name is not a finding; the options and target still have to match the authorized scope.
 
-Do you want me to re-test FTP anonymous after you apply a configuration change?
+## Step 3: run the module
 
-User
-We’ve disabled anonymous FTP on 203.0.113.31. Re-test just that check.
+A bounded request names the module, the exact target and the confirmed options:
 
-Step 4 — Re-run a single Metasploit module to validate remediation
-We call the Penetration expert again but only for the FTP anonymous test, same scope and authorization.
+> Run `auxiliary/scanner/ssh/ssh_version` against `203.0.113.25` from the selected agent. Use only the confirmed options and return the output.
 
-Function Call
-```json
-{
-  "name": "functions.call_penetration_expert",
-  "arguments": {
-    "message": "I confirm I am authorized by the system owner to test ONLY 203.0.113.31. Re-run auxiliary/scanner/ftp/anonymous against RHOSTS=203.0.113.31 RPORT=21 to validate that anonymous login has been disabled. Keep output concise.",
-    "agent_location": "Scanner - US"
-  }
-}
-```
+`run_metasploit` requires `module_name`, `target` and `agent_location`; `module_options` should include only options confirmed by `get_metasploit_module_info`, such as `RHOSTS`, `RPORT` and `THREADS`. Keep the target list exact. Do not add a host you have not been authorized to test.
 
-How we interpret the response
-- Expected result: “Anonymous login failed” or “Login not allowed,” which confirms remediation success.
+Do not batch unrelated modules into one request. Separate runs are easier to read, stop and evidence.
 
-Assistant
-Validation passed: anonymous FTP login is now blocked on 203.0.113.31.
+## Step 4: read the result
 
-Optional: Tracking long-running jobs and canceling safely
-Sometimes modules can take longer (e.g., if a target is slow to respond). When a function starts a longer task, it returns a message_id. You can poll status with function_status_with_message_id or cancel with cancel_functions if the maintenance window is ending.
+| Output | What it means | What it does not mean |
+|---|---|---|
+| Auxiliary scanner returns a version or banner | The service responded with that information | The service is vulnerable |
+| Anonymous login succeeds | The service accepted an anonymous login | The whole host is compromised |
+| Module reports a session | A session was established | The engagement is complete or safe to expand |
+| Module fails | The attempt did not succeed | The target is secure |
 
-Function Call (status check)
-```json
-{
-  "name": "functions.function_status_with_message_id",
-  "arguments": {
-    "message_id": "msf-98765",
-    "auto_check_interval_seconds": 0
-  }
-}
-```
+Validate findings against versions, configuration and the module's own caveats. A successful auxiliary check is a lead, not a penetration test result. A failed exploit is not proof that the target is patched.
 
-How we interpret the response
-- If the job is “running,” we can decide to wait or cancel.
-- If “completed,” we read results and proceed.
+## Step 5: validate the fix
 
-Function Call (cancel a running job)
-```json
-{
-  "name": "functions.cancel_functions",
-  "arguments": {
-    "message_id": "msf-98765"
-  }
-}
-```
+After a configuration change, re-run only the affected module and target. Compare the new result with the earlier one. If anonymous FTP was allowed and is now refused, that is evidence the configuration changed; it is not proof that every FTP path is safe.
 
-How we interpret the response
-- The Assistant will confirm whether the cancellation succeeded. If it did, it stops further activity for that job and notes partial results, if any.
+Keep the before and after outputs together. The target, module, options, agent and time are part of the evidence.
 
-Step 5 — Capturing findings and adding lightweight monitoring
-To ensure ongoing visibility into exposed services (without running Metasploit nonstop), we can add periodic, safe monitoring entries—like an Nmap service scan monitor for the key host. We’ll use add_host for this.
+## Step 6: track or cancel
 
-Function Call
-```json
-{
-  "name": "functions.add_host",
-  "arguments": {
-    "address": "203.0.113.31",
-    "endpoint": "nmap",
-    "agent_location": "Scanner - US",
-    "detail_response": true,
-    "timeout": 45000
-  }
-}
-```
+Use `function_status_with_message_id` with the returned `message_id` to check a long-running job, and `cancel_functions` with the same ID to stop it. Cancel when the window is closing or the target looks unstable. Cancellation may leave partial results; record them as partial and do not present them as a complete run.
 
-How we interpret the response
-- This sets up a periodic service scan. If a new port appears or a service changes version unexpectedly, you’ll see it in the dashboard and can investigate promptly.
+Do not poll a status repeatedly. Check once, wait for the delivered result, and check again only when the user asks for a fresh status.
 
-We can also fetch the latest monitoring results later using get_host_data:
+## Step 7: use the persistent console when needed
 
-Function Call
-```json
-{
-  "name": "functions.get_host_data",
-  "arguments": {
-    "detail_response": true,
-    "dataset_id": 0,
-    "address": "203.0.113.31"
-  }
-}
-```
+For an engagement that needs sessions or handlers across calls, ask the assistant to delegate to the Live Penetration expert with a complete authorized request. The expert uses `interact_msfconsole` with one command at a time.
 
-How we interpret the response
-- We read the latest scan snapshot, response times, and any alert flags.
-- If anomalies are detected, we can schedule another safe Metasploit check during the next approved window.
+Useful controls:
 
-Why these functions and when to use them
-- get_agents: Enumerates available scanning/monitoring nodes so you can choose where the tests run.
-- call_security_expert: Performs safe service discovery (e.g., Nmap -sV with safe scripts) to guide the Metasploit plan.
-- call_penetration_expert: Runs scoped, authorized Metasploit modules (auxiliary scanners, never exploits unless explicitly approved). Perfect for non-destructive checks like versioning, anonymous logins, and basic misconfigurations.
-- function_status_with_message_id and cancel_functions: Track progress and stop jobs if your time window is ending or you see something you’d rather pause.
-- add_host and get_host_data: Add and review ongoing monitoring to catch drift and regressions after remediation.
+- `session_list` refreshes the structured session metadata.
+- `session_read` and `session_write` route to a specific session by `session_id`.
+- `session_detach` returns to the console without stopping the target session.
+- `session_stop` terminates only the selected session.
+- `close` ends the console.
 
-Closing
-With the Quantum Network Monitor Assistant, you can safely orchestrate Metasploit auxiliary modules from a single dashboard—scoped, authorized, and time-bounded—then fold the results into your ongoing monitoring. This approach keeps testing controlled, repeatable, and evidence-driven. Ready to try it on your next approved assessment window? Open the Quantum Network Monitor Assistant and follow the same steps to run safe modules, validate fixes, and keep an eye on changes over time: https://readyforquantum.com/?assistant=open
+Use the same `agent_location` for the whole live session. Close the console when the engagement ends; do not leave a session running because it is convenient.
+
+## Step 8: turn findings into monitoring
+
+After the assessment, add a recurring check for the service that mattered:
+
+- `add_host` with the `nmap` endpoint for service discovery.
+- `add_host` with the `nmapvuln` endpoint for script-based checks on a capable .NET agent.
+- `get_host_data` with dataset 0 to read the latest result.
+
+This catches new ports, service changes and version drift without running Metasploit continuously. The [endpoint reference](https://readyforquantum.com/docs/endpoints/) lists the recurring checks, and the [platform guide](https://readyforquantum.com/docs/platforms/) explains agent coverage.
+
+## Limits
+
+- Metasploit needs a capable Linux or Windows agent and entitlement; Android and ESP32 cannot run it.
+- A module result is not proof that the target is vulnerable or secure.
+- The assistant executes requested tools; it does not hack autonomously or expand the scope.
+- A live session is stateful and must be closed deliberately.
+- Authorization and the Acceptable Use Policy always apply.
+
+## Next step
+
+For the pre-scan mechanics, read [how to run an Nmap scan through the AI assistant](https://blog.readyforquantum.com/posts/runningnmapscansthroughthequantumnetworkmonitorassistant/). When you have written authorization and a defined window, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=penetration-testing&utm_content=penetrationtestingwithmetasploitandtheassistant) and start with `get_agents` and `call_security_expert` before any module run.

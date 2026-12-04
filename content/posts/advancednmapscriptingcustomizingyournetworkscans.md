@@ -1,128 +1,63 @@
 ---
-title: Advanced Nmap Scripting Customizing Your Network Scans
+title: "Nmap scripting: NSE basics and safe use"
 date: 2024-10-08T17:30:00
 image: /blogpics/apipicgen/AdvancedNmapScriptingCustomizingYourNetworkScans-YHHOKXAWU4.jpg
-categories: ["Cybersecurity"]
+categories: ["Nmap and Network Scanning", "Cybersecurity"]
 featured: false
 draft: false
 questions:
-  - "What is the Nmap Scripting Engine (NSE) and what is it used for?"
-  - "How do I create a basic custom Nmap script?"
-  - "How can I run a custom Nmap script with specific arguments?"
-  - "Where can I find the default Nmap scripts and how do I view available scripts?"
-  - "What are some ways to enhance a custom Nmap script after creating a basic version?"
+  - "What is NSE?"
+  - "Which scripts are safe?"
+  - "How do I run one?"
+  - "Does the ESP32 support it?"
+  - "What are the limits?"
 answers:
-  - "The Nmap Scripting Engine (NSE) is a feature of Nmap that allows users to write scripts in Lua to automate a wide range of networking tasks such as service detection, vulnerability detection, network discovery, and brute force attacks."
-  - "To create a basic custom Nmap script, you need to write a Lua script with a header containing metadata, define the main action function that specifies the script's functionality, save the script in the Nmap scripts directory, and then run it using the Nmap command with the --script option."
-  - "You can run a custom Nmap script with specific arguments by using the --script-args option followed by the argument name and value. For example: nmap --script my_custom_script.nse --script-args my_custom_script.port=8080 -p 8080 <target_ip>."
-  - "The default Nmap scripts are located in the 'scripts' directory of your Nmap installation. You can view all available scripts and their descriptions by running the command: nmap --script-help."
-  - "After creating a basic script, you can enhance it by adding features such as argument parsing to accept user inputs, error handling to manage unexpected situations, and output formatting to make the results more user-friendly."
+  - "The Nmap Scripting Engine runs Lua scripts for discovery, version and vulnerability checks. It extends a port scan with targeted probes. It is powerful and easy to overuse: a script can be noisy, intrusive or slow. Read before you run."
+  - "Start with the `safe` and `discovery` categories, and use `vuln` only on an authorised target. A script name is not a guarantee. Read what it does before running it, and keep the target and port list small. A small list is easier to review."
+  - "Through the Security expert, ask for a scoped Nmap run with an explicit `--script` argument. State the target, ports and authorisation. Read the raw output and the script IDs, not just the summary. The raw output is the evidence, not the summary. Keep the command with it."
+  - "No. ESP32 Nmap is a bounded TCP connect scan without NSE, UDP, raw SYN, OS fingerprinting or IPv6 CIDR. Use a .NET agent with the full tool and scripts when you need NSE. The platform matters more than the script."
+  - "A script result can be a false positive or a version mismatch. It is not an exploit and not proof of compromise. A scan covers only the targets and ports you selected. Always verify a hit against the actual version."
 ---
-Nmap, short for Network Mapper, is a powerful open-source tool used for network discovery and security auditing. While its basic functionalities are widely known, the advanced capabilities of Nmap, particularly its scripting engine, allow users to customize and enhance their network scans significantly. This blog post will delve into advanced Nmap scripting, focusing on how to create and utilize custom scripts to tailor your network scans to your specific needs.
+NSE turns Nmap from a port scanner into a small scripting platform. That is useful and risky: the same engine can run a quiet discovery probe or an intrusive check that a service owner did not expect. Scope is the control.
 
-## Understanding Nmap Scripting Engine (NSE)
+**In Ready for Quantum**, `run_nmap` is delegated to the Security expert; the `nmap` and `nmapvuln` endpoints run recurring checks where the agent supports them. Start with the [Nmap guide](https://readyforquantum.com/docs/nmap/) and the [endpoint reference](https://readyforquantum.com/docs/endpoints/).
 
-The Nmap Scripting Engine (NSE) is a feature that allows users to write scripts to automate a wide range of networking tasks. NSE scripts are written in Lua, a lightweight programming language, and can be used to perform various functions, such as:
+## What NSE adds
 
-- **Service detection**: Identifying services running on open ports.
-- **Vulnerability detection**: Checking for known vulnerabilities in services.
-- **Network discovery**: Gathering information about devices on a network.
-- **Brute force attacks**: Attempting to gain unauthorized access to services.
+| Category | Typical use | Risk |
+|---|---|---|
+| `safe` | Banner and service detail | Low |
+| `discovery` | Host and service inventory | Low to medium |
+| `auth` | Credential checks | Needs accounts |
+| `vuln` | Known-issue probes | Can be intrusive |
+| `exploit` | Exploitation | Not routine |
 
-NSE scripts are categorized into several libraries, including `auth`, `discovery`, `exploit`, `intrusive`, and `vuln`, among others. This categorization helps users find the right scripts for their specific tasks.
+Read the script documentation before you run it. A category label is a guide, not a guarantee.
 
-## Installing Nmap and Accessing NSE Scripts
+## A scoped run
 
-Before diving into custom scripts, ensure you have Nmap installed on your system. You can download it from the [official Nmap website](https://nmap.org/download.html). Once installed, you can find the default scripts in the `scripts` directory of your Nmap installation.
+> I am authorised to scan `api.example.com`. Run Nmap on ports 80, 443 and 8443 with `--script ssl-cert,http-title` from the EU agent and return the raw output.
 
-To view the available scripts, you can use the following command:
+State the target, ports, script and agent. Keep it bounded.
 
-```bash
-nmap --script-help
-```
+## Read the result
 
-This command will list all the available scripts along with a brief description of their functionalities.
+- A script ID and its output, not just a colour.
+- A version hint, not a confirmed vulnerable version.
+- A false positive is possible; verify before acting.
+- A clean script does not prove the service is safe.
 
-## Creating Custom Nmap Scripts
+## Platform limits
 
-Creating a custom Nmap script involves writing a Lua script that defines the desired functionality. Here’s a step-by-step guide to creating a simple custom script.
+On ESP32, no NSE, UDP, raw SYN, OS fingerprinting or IPv6 CIDR. Use a .NET agent for a full scan. Android and browser-only setups have their own limits.
 
-### Step 1: Set Up Your Script Environment
+## Limits
 
-1. **Create a new script file**: Navigate to the Nmap scripts directory and create a new Lua file. For example, `my_custom_script.nse`.
+- Scripts can be noisy or intrusive.
+- Results can be wrong or version-specific.
+- A scan covers selected targets and ports.
+- Authorization and the Acceptable Use Policy always apply.
 
-2. **Define the script header**: Every Nmap script should start with a header that includes metadata about the script. Here’s an example:
+## Next step
 
-   ```lua
-   description = [[
-   This script checks for a specific service on a target host.
-   ]]
-
-   author = "Your Name"
-   license = "Same as Nmap"
-   categories = {"discovery"}
-   ```
-
-### Step 2: Define the Script Functionality
-
-Next, you need to define the main function that will execute when the script runs. Here’s a simple example that checks if a specific port is open:
-
-```lua
-local shortport = require "shortport"
-local stdnse = require "stdnse"
-
-action = function(host, port)
-    if shortport.port_or_service(port, "http") then
-        return "HTTP service is running on " .. host.ip
-    else
-        return "No HTTP service found on " .. host.ip
-    end
-end
-```
-
-### Step 3: Save and Test Your Script
-
-After writing your script, save the file and run it using Nmap. You can test your script against a target host as follows:
-
-```bash
-nmap --script my_custom_script.nse -p 80 <target_ip>
-```
-
-Replace `<target_ip>` with the IP address of the target you want to scan.
-
-## Enhancing Your Custom Scripts
-
-Once you have a basic script working, you can enhance its functionality by adding features such as:
-
-- **Argument parsing**: Allow users to pass arguments to your script for more flexibility.
-- **Error handling**: Implement error handling to manage unexpected situations gracefully.
-- **Output formatting**: Customize the output format to make it more user-friendly.
-
-Here’s an example of adding argument parsing to your script:
-
-```lua
-local stdnse = require "stdnse"
-local shortport = require "shortport"
-
-local my_port = stdnse.get_script_args("my_custom_script.port") or 80
-
-action = function(host, port)
-    if port.number == my_port then
-        return "Service is running on port " .. my_port
-    else
-        return "Service not found on port " .. my_port
-    end
-end
-```
-
-You can run this enhanced script with a custom port argument:
-
-```bash
-nmap --script my_custom_script.nse --script-args my_custom_script.port=8080 -p 8080 <target_ip>
-```
-
-## Conclusion
-
-Advanced Nmap scripting through the Nmap Scripting Engine opens up a world of possibilities for network scanning and security auditing. By creating custom scripts, you can tailor your scans to meet specific requirements, automate repetitive tasks, and enhance your overall network security posture. As you become more familiar with Lua and the Nmap scripting framework, you can develop increasingly sophisticated scripts that provide deeper insights into your network's security landscape. 
-
-Whether you are a network administrator, a security professional, or a curious enthusiast, mastering Nmap scripting can significantly enhance your ability to assess and secure your network. Happy scanning!
+For the assessment view, read [Nmap and vulnerability assessment: beyond port scanning](https://blog.readyforquantum.com/posts/nmapandvulnerabilityassessmentbeyondportscanning/). To run a scoped script, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=nmap&utm_content=advancednmasscriptingcustomizingyournetworkscans).

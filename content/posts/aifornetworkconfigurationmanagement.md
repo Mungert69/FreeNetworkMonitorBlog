@@ -1,130 +1,57 @@
 ---
-title: AI For Network Configuration Management
+title: "Network configuration management: monitoring's role"
 date: 2025-07-31T09:00:00
 image: /blogpics/apipicgen/aifornetworkconfigurationmanagement-RBKQ46EZM9.jpg
-categories: ["Network Configuration", "AI and Automation"]
+categories: ["Network Configuration", "Network Monitoring"]
 featured: false
 draft: false
 questions:
-  - "What is the main purpose of the Quantum Network Monitor Assistant?"
-  - "How does the assistant identify and gather information about devices in different locations?"
-  - "What kind of configuration inconsistencies can the assistant detect?"
-  - "Can the Quantum Network Monitor Assistant alert IT teams about configuration changes?"
-  - "Which functions does the assistant use to manage and monitor network configurations?"
+  - "Can it manage config?"
+  - "What drift can I detect?"
+  - "How do I check files?"
+  - "Where does change control fit?"
+  - "What are the limits?"
 answers:
-  - "The Quantum Network Monitor Assistant is designed to automate, monitor, and verify network configurations across diverse infrastructures, helping to maintain consistent DNS and security settings across multiple devices and global locations."
-  - "The assistant uses the get_host_list function filtered by agent location to retrieve detailed lists of devices such as routers, switches, and firewalls monitored at each site."
-  - "The assistant can detect differences in DNS server settings and security policies, such as missing access control list updates or use of different DNS servers across routers in various locations."
-  - "Yes, the assistant can set up monitoring and send alerts via email whenever there is a change or drift in DNS or security configurations, enabling proactive management."
-  - "The assistant uses get_host_list to discover devices, get_host_data to retrieve current configuration data, and edit_host to enable or update monitoring settings for configuration changes."
+  - "No. It does not push, template or roll back device configuration. It detects the effect of a change: a new port, a different certificate, a failed service or a changed tracked file. Management stays with your configuration tool. Keep the roles separate."
+  - "A new open port, a certificate that no longer matches, a service that stopped answering, or a DNS answer that moved. These are observable effects. They tell you something changed, not who changed it or why. They are effects, not intent."
+  - "On a Debian host, `configintegrity` reads a result from the `config-integrity` tool, which baselines tracked conffiles and explicit extra files. It reports CHANGED, NEW, REMOVED or RESTORED. Setup is server-side, so it is evidence, not a fix or a rollback, ever."
+  - "Change control decides what may change and who approves it. Monitoring verifies the result. Keep the ticket, the approval and the check together. A drift alert without a change record is a question, not a conclusion. That is the control."
+  - "A check covers one target from one agent. It cannot see every configuration item. A clean check is not proof that the configuration is correct. Always keep the claim narrow, the scope explicit and the date. `configintegrity` is Debian-specific and local."
 ---
-In today’s complex IT environments, keeping network configurations consistent across multiple devices and global locations is a core security and operational challenge. The [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) serves as an AI-powered ally, allowing users to automate, monitor, and verify network configurations across diverse infrastructures. Let’s walk through a realistic user-assistant conversation, showing exactly how these powerful features come together to solve this problem.
+Configuration management is about intent: what the device should run, who may change it and how it rolls back. Monitoring is about evidence: did the observable state move? The two are complementary, and neither replaces the other.
 
-—
+**In Ready for Quantum**, `nmap`, `https` and `configintegrity` detect drift effects. Start with the [endpoint reference](https://readyforquantum.com/docs/endpoints/) and the [diagnostics guide](https://readyforquantum.com/docs/diagnostics/).
 
-The user, managing a network with routers and switches across three continents, wants to ensure all devices are using the correct DNS settings and security configuration, without manual spot-checking or remote logins.
+## What drift looks like
 
-User: I want to make sure that all our routers at our London, New York, and Singapore sites are using the same DNS servers and have consistent security settings. Can you help automate this check?
+| Check | Drift signal |
+|---|---|
+| `nmap` | A new or closed port |
+| `https` | A changed certificate or trust failure |
+| `dns` | A different answer |
+| `configintegrity` | A changed tracked file |
+| `icmp` | A host that stopped answering |
 
-Assistant: Absolutely! Let’s start by pulling the current configurations from each location. First, we’ll identify the devices and their monitoring agents.
+## A drift workflow
 
-User: Can you show me all hosts currently monitored by our London agent?
+1. Detect the change.
+2. Find the change record.
+3. Confirm the intended state.
+4. Fix or accept.
+5. Update the baseline only after approval.
 
-The assistant uses the get_host_list function to filter for hosts assigned to London:
+## File integrity
 
-```json
-{
-  "name": "functions.get_host_list",
-  "arguments": {
-    "detail_response": true,
-    "agent_location": "London - UK"
-  }
-}
-```
+`configintegrity` is a local Debian check. It baselines tracked conffiles and explicit extra files, and reports the state. The endpoint reads the result; it does not run `debsums` or update the baseline automatically.
 
-This returns a list of London-based devices, showing their addresses, endpoints, and types (e.g., router, switch, firewall).
+## Limits
 
-Assistant: Here’s a summary of your monitored devices in London. Should I look for all routers or a specific set?
+- No configuration push or rollback.
+- No full CMDB coverage.
+- A clean check is not proof of correctness.
+- `configintegrity` is Debian-specific.
+- Authorization always applies.
 
-User: Check all routers, and also pull the same list for New York and Singapore.
+## Next step
 
-The assistant repeats the get_host_list call for each location:
-
-```json
-{
-  "name": "functions.get_host_list",
-  "arguments": {
-    "detail_response": true,
-    "agent_location": "New York - US"
-  }
-}
-```
-and
-```json
-{
-  "name": "functions.get_host_list",
-  "arguments": {
-    "detail_response": true,
-    "agent_location": "Singapore - SG"
-  }
-}
-```
-
-Assistant: I’ve gathered your routers from all three locations. Next, I’ll retrieve their latest monitoring data—this includes information like DNS configuration, endpoint type, and active policies.
-
-For each device identified, the assistant calls get_host_data:
-
-```json
-{
-  "name": "functions.get_host_data",
-  "arguments": {
-    "detail_response": true,
-    "address": "router-london-1.yourcompany.com",
-    "dataset_id": 0
-  }
-}
-```
-(And repeats for each device in each location.)
-
-Assistant: I’ve compared the DNS and security configuration across all your routers. Here’s what I found:
-
-- London and New York are both using 8.8.8.8 and 8.8.4.4 as DNS servers.
-- Singapore is using a local ISP DNS, which is different.
-- All routers have your defined security policies except router-newyork-2, which is missing the access control list update.
-
-User: Can you send me an alert anytime a change like this happens so we’re aware of configuration drift?
-
-Assistant: Great idea! I’ll set or update monitoring on these routers to flag any change in their DNS or security settings. Alerts will be sent to your email.
-
-To ensure consistent policy adherence, the assistant edits the monitoring configurations:
-
-```json
-{
-  "name": "functions.edit_host",
-  "arguments": {
-    "detail_response": false,
-    "id": 5,
-    "endpoint": "dns",
-    "enabled": true,
-    "timeout": 4000
-  }
-}
-```
-
-(Repeated with the relevant IDs for each router that requires strict DNS or security policy monitoring.)
-
-The assistant then confirms:
-
-Assistant: Alerts are now enabled for configuration changes across all your global routers. You’ll be notified of any drift within minutes, ensuring ongoing consistency.
-
-—
-
-This example showcases the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open)’s ability to:
-
-- Discover and categorize devices by location and type,
-- Retrieve and compare current configuration data at scale,
-- Automatically alert IT teams to any drift or unauthorized change.
-
-By weaving together get_host_list, get_host_data, and edit_host functions, configuration management becomes a proactive, AI-driven process rather than a reactive or manual task.
-
-Ready to bring real-time configuration management and drift detection to your networks? Try the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) with your environment—for continuous consistency, no matter how global or dynamic your infrastructure!
+For the file-integrity workflow, read [server troubleshooting: Nmap, OpenSSL and file integrity](https://blog.readyforquantum.com/posts/troubleshootingaserverrealtimediagnosticswithnmapandopenssl/). To detect drift, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=monitoring&utm_content=aifornetworkconfigurationmanagement).

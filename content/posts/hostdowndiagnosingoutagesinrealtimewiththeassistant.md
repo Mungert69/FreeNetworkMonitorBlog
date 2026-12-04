@@ -1,249 +1,125 @@
 ---
-title: Host Down Diagnosing Outages In Real-Time With The Assistant
+title: "Host down: diagnose an outage with the AI assistant"
 date: 2025-11-23T09:00:00
 image: /blogpics/apipicgen/hostdowndiagnosingoutagesinrealtimewiththeassistant-YDI8KHYXMT.jpg
 categories: ["Alerts and Incident Response", "Troubleshooting"]
 featured: false
 draft: false
 questions:
-  - "How does the assistant determine what kind of failure caused api.example.com to go down?"
-  - "Why does the workflow run diagnostics from more than one agent location?"
-  - "What checks can the assistant perform beyond simple uptime monitoring?"
-  - "How can the assistant help prevent similar outages from being missed in the future?"
-  - "What happens after the issue is fixed?"
+  - "How do I find out why a host is down?"
+  - "Why run diagnostics from more than one agent?"
+  - "What checks can the assistant run?"
+  - "How do I prevent the same outage?"
+  - "What happens after the fix?"
 answers:
-  - "It starts by pulling the latest host check data with get_host_data and reviewing details like availability status, endpoint type (such as HTTP, HTTPS, or ICMP), the agent location that observed the issue, and any error messages like timeouts, DNS failures, or TLS errors. That helps narrow the problem to network reachability, DNS, TLS, or the application/service itself."
-  - "Using multiple agents helps compare results from different vantage points. If one region fails while another succeeds, the issue may be regional or related to an upstream provider. If both fail in similar ways, the problem is more likely provider-side, host-side, or global rather than isolated to one path."
-  - "The assistant can run ping and traceroute for network diagnostics, query DNS records with dig, perform SSL/TLS analysis through the security expert, and schedule Nmap-based service checks. Together, these help identify whether the root cause is connectivity, name resolution, certificate issues, protocol mismatches, or port/service problems."
-  - "It can add targeted monitors, such as an HTTPS monitor on port 443 to detect certificate and TLS issues earlier, or an Nmap service check to catch filtered or closed ports and service drift. These extra monitors provide more specific alerts before a full outage occurs."
-  - "The assistant rechecks the affected endpoint, such as HTTPS, using fresh host data to confirm the service is healthy again. Once the recovery is verified, it can reset the active alerts so the dashboard clears and the incident is marked resolved."
+  - "Start with `get_host_data` for the host and dataset 0. Read the status, endpoint, agent location and error text, then check whether the configured failure threshold was actually exceeded. A single failed check is not an outage; it may be a path, DNS, TLS or application problem."
+  - "A second location separates a service failure from a network-path failure. `get_agents` lists the available locations, including your local agents. If one region fails and another succeeds, suspect routing, a CDN or an upstream provider; if both fail the same way, look at the service or host."
+  - "The assistant can call `run_busybox_command` for supported ping, traceroute and DNS utilities, `call_security_expert` for Nmap or OpenSSL checks, and `add_host` to turn a useful diagnostic into a recurring monitor. It runs these on request; it does not investigate autonomously. Check the returned target and agent."
+  - "Turn the repeated diagnostic into a recurring host. Add `https` for certificate and availability checks, `nmap` or `nmapvuln` for port and service drift, or `dns` for resolution. Set the failure threshold and measurement limits from a baseline, then review the chart and weekly report."
+  - "Re-read `get_host_data` to confirm the service is healthy, then use `reset_alerts` with `alert_type: monitor` or `predict`. Resetting allows another notification; it does not repair the target. If the condition persists, check the threshold and agent before resetting again, and verify the next reading."
 ---
-When a production host goes down, minutes matter. Here’s a realistic, step-by-step conversation showing how the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) can automatically pivot from an alert to root-cause diagnostics using built-in monitoring, security scans, and network tools—so you can restore service fast. You can follow along or try it yourself via the Quantum Network Monitor Assistant.
+A host-down alert is a starting point, not a diagnosis. Confirm which check failed, from which agent, then work down the layers: DNS, reachability, TCP, TLS, application. Ready for Quantum's assistant can run those checks on request; it does not investigate autonomously. This guide shows a practical order.
 
-User: I just got an alert that api.example.com is down. What happened?
+**In Ready for Quantum**, use `get_host_data` to read the alert, `get_agents` to compare locations, `run_busybox_command` for supported network utilities, and `call_security_expert` for Nmap or OpenSSL. Then use `add_host` to make the useful check recurring and `reset_alerts` after verification. Start with the [alert guide](https://readyforquantum.com/docs/alerts/) and the [diagnostics guide](https://readyforquantum.com/docs/diagnostics/).
 
-Assistant: I’ll confirm the alert, pull the most recent check, and identify which agent saw the failure.
+## Start with the alert, not the tool
 
-We use get_host_data to fetch the latest result for this host and see which checks failed.
+Ask for the latest data for the affected host:
 
-```json
-{
-  "name": "functions.get_host_data",
-  "arguments": {
-    "detail_response": true,
-    "dataset_id": 0,
-    "address": "api.example.com"
-  }
-}
-```
+> Show me `get_host_data` for `api.example.com` with dataset 0 and detail enabled.
 
-How we interpret the response: We look for status/availability, the agent_location that ran the check (e.g., “Scanner - US-East”), the endpoint (icmp/http/https), and any error details (timeout, DNS failure, TLS error). If the result shows, for example, “http 443 connect timeout” from “Scanner - US-East,” we know the failure is likely network path or service level—not just application logic.
+Read four things: the status, the endpoint, the agent location and the error text. Then check the host configuration with `get_host_list` to confirm the endpoint, port, timeout and failure threshold. A 30-second timeout and a five-failure threshold produce a different signal from a single ping.
 
-User: Can you test from a second vantage point too?
+An alert can be an availability failure, a measurement breach or a predictive flag. An availability alert means the configured number of checks failed; it does not prove that every user is affected. A measurement breach means a successful reading left the low/high range; it is not a failure. A predictive alert is a latency pattern, not a forecast.
 
-Assistant: Yes—first, I’ll list available agents so you can choose where to run diagnostics.
+## Work down the layers
 
-We use get_agents to see cloud and local agents.
+| Layer | Question | Check | What a result means |
+|---|---|---|---|
+| DNS | Does the name resolve? | `dns` endpoint or a supported `dig`/`nslookup` | Resolution from the selected agent, not global DNS |
+| Reachability | Does the host answer? | `icmp` or `run_busybox_command` ping | ICMP can be blocked while HTTP works |
+| TCP | Is the port open? | `rawconnect` or `nmap` | TCP reachability, not application health |
+| TLS | Is the certificate valid? | `https` or OpenSSL via the Security expert | Trust and expiry; separate from the application |
+| HTTP | Is the service responding? | `http` or `https` | A 4xx/5xx can still complete; read the status |
+| Application | Is the page usable? | `httpfull` or a manual check | Rendered page, not every user journey |
 
-```json
-{
-  "name": "functions.get_agents",
-  "arguments": {
-    "detail_response": false
-  }
-}
-```
+Do not jump from a failed ping to "the server is down". ICMP is often blocked. Do not jump from a 500 response to "the network is down". The order matters because each layer rules out a different cause.
 
-How we interpret the response: We surface options like “Scanner - US-East,” “Scanner - EU,” and any of your local agents (e.g., “ACME-NOC-Laptop - user@company.com”). This helps you decide where to run tests in parallel for path triangulation.
+## Compare agents
 
-User: Run quick network diagnostics (ping + traceroute) from US-East and from my laptop agent.
+Ask the assistant to list the available locations:
 
-Assistant: Great. Running a parallel ping and traceroute lets us see if loss is local to one region or global.
+> List the available agents with `get_agents`.
 
-We’ll use run_busybox_command from two agents in parallel.
+Run the same check from a second location. A service failure usually appears from both; a path or regional issue appears from one. A local agent is the right choice for a private address; a service location is usually enough for a public website.
 
-```json
-{
-  "name": "multi_tool_use.parallel",
-  "arguments": {
-    "tool_uses": [
-      {
-        "recipient_name": "functions.run_busybox_command",
-        "parameters": {
-          "command": "ping -c 4 api.example.com",
-          "agent_location": "Scanner - US-East",
-          "number_lines": 40
-        }
-      },
-      {
-        "recipient_name": "functions.run_busybox_command",
-        "parameters": {
-          "command": "traceroute api.example.com",
-          "agent_location": "Scanner - US-East",
-          "number_lines": 60
-        }
-      },
-      {
-        "recipient_name": "functions.run_busybox_command",
-        "parameters": {
-          "command": "ping -c 4 api.example.com",
-          "agent_location": "ACME-NOC-Laptop",
-          "number_lines": 40
-        }
-      },
-      {
-        "recipient_name": "functions.run_busybox_command",
-        "parameters": {
-          "command": "traceroute api.example.com",
-          "agent_location": "ACME-NOC-Laptop",
-          "number_lines": 60
-        }
-      }
-    ]
-  }
-}
-```
+The location is part of the result. If one agent sees a timeout and another sees a fast response, the difference is the finding. Compare the same endpoint and port, not an `icmp` check from one agent with an `https` check from another.
 
-How we interpret the response: If US-East ping times out and traceroute stalls at your edge provider, but your laptop’s traceroute reaches the host, that suggests a region-specific upstream issue. If both fail at the same hop, it’s likely provider-side or host-side. If both succeed, the earlier failure might be HTTP/TLS-specific rather than pure reachability.
+## Run diagnostics
 
-User: Maybe it’s DNS. Can you check name resolution from both locations?
+`run_busybox_command` runs supported BusyBox utilities on a capable agent. Useful commands include `ping`, `traceroute`, `ip addr`, `netstat -r` and DNS lookups such as `nslookup` or `dig`, where the agent's BusyBox build provides them. Pass the command, the agent location and an output line limit.
 
-Assistant: Absolutely. We’ll query DNS from both agents to rule out a bad or stale record.
+For port and service questions, ask the assistant to delegate to the Security expert:
 
-```json
-{
-  "name": "multi_tool_use.parallel",
-  "arguments": {
-    "tool_uses": [
-      {
-        "recipient_name": "functions.run_busybox_command",
-        "parameters": {
-          "command": "dig +short A api.example.com && dig +short AAAA api.example.com",
-          "agent_location": "Scanner - US-East",
-          "number_lines": 40
-        }
-      },
-      {
-        "recipient_name": "functions.run_busybox_command",
-        "parameters": {
-          "command": "dig +short A api.example.com && dig +short AAAA api.example.com",
-          "agent_location": "ACME-NOC-Laptop",
-          "number_lines": 40
-        }
-      }
-    ]
-  }
-}
-```
+> Using the selected agent, run an authorized Nmap service scan on `api.example.com` with `-sV -p 443 --reason --open`.
 
-How we interpret the response: If both locations resolve to the same IPs (e.g., 203.0.113.42) and v6 looks fine or absent by design, DNS likely isn’t the issue. If one location resolves differently or fails, we’ll suspect split-horizon DNS or resolver problems.
+The Security expert uses `run_nmap` with `scan_options` and `target`; the result should include the target and agent. For TLS, use `call_security_expert` with an OpenSSL request. Run these only on systems you own or have written permission to test.
 
-User: The site uses HTTPS—can you check if TLS is the culprit?
+On-demand diagnostics do not create history or alerts. If the check should recur, add a host with the matching endpoint.
 
-Assistant: Yes. I’ll run an SSL/TLS configuration check to see certificate status, SNI, protocol/cipher issues, and common misconfigurations.
+## Fix and verify
 
-We use call_security_expert to drive an OpenSSL/Nmap-style TLS analysis.
+After remediation, re-read `get_host_data` and confirm the status, response time and certificate state. Then reset the alert:
 
-```json
-{
-  "name": "functions.call_security_expert",
-  "arguments": {
-    "message": "I am authorized to run an SSL/TLS configuration check on api.example.com. Please perform an OpenSSL-based handshake and certificate review, confirm SNI handling for api.example.com on port 443, report protocol/cipher support, and highlight any certificate expiry or hostname mismatch issues.",
-    "agent_location": "Scanner - US-East"
-  }
-}
-```
+> Reset the monitor alert for `api.example.com` on the `https` endpoint from the selected agent.
 
-How we interpret the response: If the expert reports “certificate expired yesterday” or “hostname mismatch (CN=www.example.com)”, then HTTPS failures would match our monitor’s errors. If the cert is valid but the handshake shows protocol mismatches (e.g., server disabled TLS 1.2 while clients require it), we flag that. If TLS is clean, we return to connectivity/layer-4 analysis.
+`reset_alerts` accepts a host filter (`id`, `address`, `endpoint`, `port`, `agent_location`) and `alert_type` of `monitor` or `predict`. Monitor and predictive alerts reset separately. If you are not signed in, include the auth_key returned when the host was added.
 
-User: If it’s an expired certificate, add a dedicated HTTPS monitor so we catch that earlier next time.
+Resetting does not repair the target. It clears the latched state and allows another notification. If the next check still fails, the alert will fire again according to the threshold.
 
-Assistant: Done. We’ll add a targeted HTTPS monitor that alerts before expiry and tracks TLS health.
+## Prevent the next one
 
-We use add_host to create the HTTPS check. If you’re not logged in, the assistant will prompt for an email to send alerts.
+Turn the diagnosis into a recurring check:
 
-```json
-{
-  "name": "functions.add_host",
-  "arguments": {
-    "detail_response": true,
-    "address": "api.example.com",
-    "endpoint": "https",
-    "port": 443,
-    "timeout": 59000,
-    "agent_location": "Scanner - US-East"
-  }
-}
-```
+- Add `https` for certificate and availability coverage.
+- Add `nmap` or `nmapvuln` for port and service drift.
+- Add `dns` if resolution was the failing layer.
+- Set the availability threshold and measurement limits from a baseline.
+- Review the chart markers and the weekly report.
 
-How we interpret the response: We store the new host’s ID/auth_key (if returned) so we can update or delete it later, and confirm it’s enabled. Subsequent checks will generate early warnings (e.g., “certificate expires in 14 days”).
+The [endpoint reference](https://readyforquantum.com/docs/endpoints/) lists the recurring checks. The [platform guide](https://readyforquantum.com/docs/platforms/) shows which agents can run them.
 
-User: Can we also add a periodic Nmap service check for the API port to spot firewall or service drift?
+## What not to do
 
-Assistant: Yes. A lightweight service scan can catch closed/filtered states and banner changes.
+- Do not reset an alert before verifying the condition.
+- Do not treat one failed check as an outage.
+- Do not treat a ping failure as proof that HTTP is down.
+- Do not run Nmap, OpenSSL or Metasploit without authorization.
+- Do not assume a BusyBox command exists on every agent.
+- Do not describe the assistant as an autonomous incident-response system.
 
-```json
-{
-  "name": "functions.add_host",
-  "arguments": {
-    "detail_response": true,
-    "address": "api.example.com",
-    "endpoint": "nmap",
-    "args": "-Pn -p 443",
-    "agent_location": "Scanner - US-East"
-  }
-}
-```
+## A practical runbook
 
-How we interpret the response: The system will run scheduled Nmap checks and alert on service availability changes, giving you a clear signal if the port becomes filtered or the service is offline.
+| Step | Ask for | What to verify |
+|---|---|---|
+| 1 | `get_host_data` dataset 0 | Status, endpoint, agent and error |
+| 2 | `get_host_list` | Endpoint, port, timeout and threshold |
+| 3 | `get_agents` | A second location that can reach the target |
+| 4 | `run_busybox_command` | Ping, route or DNS result from each agent |
+| 5 | `call_security_expert` | Nmap/OpenSSL result with target and agent |
+| 6 | `add_host` | A recurring check for the layer that failed |
+| 7 | `reset_alerts` | The condition is fixed and the alert is cleared |
 
-User: I’ve renewed the certificate. Can you recheck and then clear the alert?
+## Limits
 
-Assistant: I’ll confirm the fix with a fresh HTTPS read and then reset the alert.
+- The assistant runs tools on request; it does not watch or act autonomously.
+- BusyBox commands depend on the agent's build and installed utilities.
+- Metasploit is not available on Android or ESP32; Nmap on ESP32 is a bounded TCP scan.
+- A diagnostic is not a packet capture and does not prove the absence of a fault.
+- A clean recheck confirms the tested endpoint from the tested agent, not every user path.
 
-First, retrieve the latest host data again:
+## Verify and next step
 
-```json
-{
-  "name": "functions.get_host_data",
-  "arguments": {
-    "detail_response": true,
-    "dataset_id": 0,
-    "address": "api.example.com",
-    "endpoint": "https"
-  }
-}
-```
+Confirm the host is enabled, the alert state is cleared and the next reading is healthy. If the outage was certificate-related, read [automated alerts: set up, pause and reset notifications](https://blog.readyforquantum.com/posts/automatedalertssettingupandresettingnotificationswiththeassistant/) for the alert lifecycle.
 
-How we interpret the response: If the status is now healthy (e.g., handshake OK, valid chain, expected protocols), the outage condition is resolved.
-
-Next, reset active alerts so your dashboard returns to green:
-
-```json
-{
-  "name": "functions.reset_alerts",
-  "arguments": {
-    "alert_type": "monitor",
-    "address": "api.example.com",
-    "endpoint": "https"
-  }
-}
-```
-
-How we interpret the response: The alert flag is cleared for that host/endpoint. If you’re not logged in and added the host earlier from a guest session, we’d include the auth_key that was issued on creation.
-
-User: If this happens again at 3 a.m., can the assistant automate these checks?
-
-Assistant: That’s exactly the point. Here’s the automated flow we’ve effectively built:
-- Alert fires on api.example.com (HTTP/HTTPS/ICMP/Nmap).
-- Assistant immediately pulls latest host data and identifies the failing layer.
-- Parallel reachability tests (ping/traceroute) run from multiple agents.
-- DNS is verified from multiple vantage points.
-- If HTTPS is implicated, the Security Expert runs an SSL/TLS assessment.
-- Findings are summarized, with a single, actionable root cause.
-- Optional: The assistant updates or adds monitors (e.g., HTTPS/Nmap) for earlier warnings next time.
-- After remediation, the assistant verifies status and resets alerts.
-
-You can replicate this workflow on your own infrastructure in minutes. From your first alert to verified root cause—without context switching between tools—the Quantum Network Monitor Assistant centralizes the entire troubleshooting path. Try it now via the Quantum Network Monitor Assistant and be ready for the next “Host Down?” moment.
-
-For configuring outage notifications and agent-side troubleshooting, see [monitoring alerts](https://readyforquantum.com/docs/alerts/) and the [diagnostics guide](https://readyforquantum.com/docs/diagnostics/).
+When the next alert arrives, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=troubleshooting&utm_content=hostdowndiagnosingoutagesinrealtimewiththeassistant) and start with `get_host_data` before changing anything.

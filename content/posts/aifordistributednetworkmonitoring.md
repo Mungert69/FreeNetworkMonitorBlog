@@ -1,138 +1,77 @@
 ---
-title: AI For Distributed Network Monitoring
+title: "Distributed monitoring: agents, regions and comparison"
 date: 2025-07-22T09:00:00
 image: /blogpics/apipicgen/AIForDistributedNetworkMonitoring-5N3BVYGS65.jpg
 categories: ["Network Monitoring", "AI and Automation"]
 featured: false
 draft: false
 questions:
-  - "What is the Quantum Network Monitor Assistant (QNMA) used for?"
-  - "How do I set up monitoring for hosts in different geographic locations using QNMA?"
-  - "Can QNMA provide real-time performance data such as latency and uptime for monitored hosts?"
-  - "Is it possible to add a new monitoring agent in a location where I open a new branch, such as Singapore?"
-  - "Do I need to provide an email address when setting up hosts for monitoring in QNMA?"
+  - "What is distributed monitoring?"
+  - "How do I monitor multiple regions?"
+  - "Can I see latency by region?"
+  - "How do I add a new region?"
+  - "Do I need an email?"
 answers:
-  - "QNMA is an AI-powered tool designed to monitor geographically dispersed network infrastructure, providing real-time insights, uptime, latency, and security monitoring across multiple regions."
-  - "First, list available network agents in the desired regions using the get_agents function. Then, add hosts to be monitored by specifying their address, monitoring endpoint (like HTTPS or ICMP), and the agent location corresponding to each region using the add_host function."
-  - "Yes, by using the get_host_data function, QNMA retrieves real-time details including response time, downtime history, and alert status for each monitored host, contextualized by the agent location."
-  - "Absolutely. You can install a QNMA agent in the new location and then add it as an agent in the system. After that, you can register hosts to be monitored from that new agent just like in other regions."
-  - "Yes, if you are not logged in, you need to provide your email address when adding hosts so that you can receive alerts related to the monitored hosts."
+  - "It runs the same check from more than one agent location, so you can see whether a problem is global or local. You choose an agent per host, and the result records which one ran the check. It is not distributed tracing or a global traffic map."
+  - "Call `get_agents` to see the available locations, then `add_host` with the address, endpoint and the agent for that region. For a private target, use a local agent that can reach it. A public target can use a service location. Use the same endpoint on each so the comparison is fair."
+  - "Yes. `get_host_data` returns the latest result with the agent, timestamp and response time. Add the same target from two agents to compare latency and failures by location. The chart shows each host's history separately, so keep the host names clear."
+  - "Install an agent on a host in the new region, register it, then add the hosts it should check. Capacity depends on the agent platform and the account. An ESP32 fits a fixed, low-power role; a Linux or Windows agent supports more tools."
+  - "A verified email is needed for alerts, and you must be able to identify the account. When you are not logged in, use the `auth_key` returned by `add_host` for later edits. Do not share it; it authorises changes to that host."
 ---
-In today’s interconnected world, organizations are rarely constrained by geography. Their digital assets span clouds, data centers, branch offices, and remote worksites—making network health, uptime, and security a distributed challenge. The [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) (QNMA) is designed to bring AI-powered clarity and effortless automation to monitoring such geographically dispersed infrastructure. In this blog, we’ll walk through, step-by-step, how you can use QNMA to monitor hosts around the globe, select the right network agent for each region, and get actionable insights in real time.
+Distributed monitoring answers one question well: is this problem everywhere, or only from here? You run the same check from two or more agents and compare. It is not distributed tracing and it does not draw a global traffic map.
 
-Let’s explore a typical workflow with QNMA for distributed network monitoring.
+**In Ready for Quantum**, `get_agents` lists locations, `add_host` binds a check to an agent, and `get_host_data` returns the result with its agent. Start with the [platform guide](https://readyforquantum.com/docs/platforms/) and the [endpoint reference](https://readyforquantum.com/docs/endpoints/).
 
----
+## Why location is part of the result
 
-User: I have offices in New York, London, and Tokyo. I want to monitor key hosts from each physical location to detect regional issues. How do I set this up?
+The same address can answer quickly from one network and time out from another. DNS may resolve differently, a path may be filtered, or a regional service may be degraded. The agent is not a label; it is the vantage point.
 
-Assistant: Great goal! QNMA allows you to deploy or select network agents in various regions, then assign hosts for monitoring at each site. Let’s start by listing available agents—which are essentially the monitoring points you can use.
+Keep the host name explicit, such as `site-eu` and `site-us`, so the chart and the host list stay readable.
 
-```json
-{
-  "name": "functions.get_agents",
-  "arguments": {
-    "detail_response": true
-  }
-}
-```
+## Set up two locations
 
-We’re querying all agent locations, which may include internet-based and location-specific agents. Once you see agents representing New York, London, and Tokyo, you can assign monitors accordingly.
+1. Ask for `get_agents` and note the locations.
+2. Add the public target once per agent.
+3. Use the same endpoint and port so the comparison is fair.
+4. Verify the alert email.
+5. Compare the first results before drawing a conclusion.
 
-Assistant: Here are your agents—let’s proceed to add sample hosts for each region.
+Example instruction:
 
-User: For New York, I want to monitor nyc-server.company.com via HTTPS, for London monitor lon-db.company.com with an ICMP (Ping), and for Tokyo check the public website www.company.jp using the 'http' endpoint.
+> Add `example.com` on `https` from the EU agent and from the US agent, with alerts to the verified address.
 
-Assistant: Perfect! I’ll set these up. For each, we’ll specify the host, monitoring method, and agent location. Since you’re not logged in, please provide your email to receive alerts.
+## Read a comparison
 
-```json
-{
-  "name": "functions.add_host",
-  "arguments": {
-    "detail_response": true,
-    "address": "nyc-server.company.com",
-    "endpoint": "https",
-    "agent_location": "New York - US",
-    "email": "your@email.com"
-  }
-}
-```
+| Pattern | Likely meaning |
+|---|---|
+| Both locations slow | The service or its upstream is slow |
+| One location slow | A path, resolver or regional issue |
+| One location fails, one passes | Filtering, DNS or a local outage |
+| Both fail | The service may be down, or both agents are blocked |
 
-```json
-{
-  "name": "functions.add_host",
-  "arguments": {
-    "detail_response": true,
-    "address": "lon-db.company.com",
-    "endpoint": "icmp",
-    "agent_location": "London - UK",
-    "email": "your@email.com"
-  }
-}
-```
+A single pair of readings is weak evidence. Compare over a range and check the chart for gaps.
 
-```json
-{
-  "name": "functions.add_host",
-  "arguments": {
-    "detail_response": true,
-    "address": "www.company.jp",
-    "endpoint": "http",
-    "agent_location": "Tokyo - JP",
-    "email": "your@email.com"
-  }
-}
-```
+## Add a region
 
-By calling add_host with the agent_location parameter, we’re instructing QNMA to monitor each system from the corresponding region. This allows you to distinguish network or service issues that may be site-specific (for example, Tokyo’s site loads fine from the US but is slow when monitored from within Japan? Now you’ll know!).
+Install an agent where you need the vantage point, register it, then add the hosts it should check. A private target needs an agent inside that network; a public target can use a service location.
 
-Assistant: Hosts are now monitored from their assigned agents! Want to review performance or check for downtime or regional latency?
+Agent capability matters. ESP32 has a fixed endpoint and command set; Linux, Windows and Docker agents support more diagnostics. Match the agent to the check, not the other way round.
 
-User: Yes! Show me latency and uptime stats for all three, please.
+## Compare, do not assume
 
-Assistant: I’ll pull the latest monitoring data for each one.
+- DNS can resolve differently by region.
+- A firewall can allow one agent and block another.
+- A CDN can serve different edges.
+- An agent that is offline produces a gap, not a failure.
 
-```json
-{
-  "name": "functions.get_host_data",
-  "arguments": {
-    "detail_response": true,
-    "address": "nyc-server.company.com",
-    "dataset_id": 0
-  }
-}
-```
+## Limits
 
-```json
-{
-  "name": "functions.get_host_data",
-  "arguments": {
-    "detail_response": true,
-    "address": "lon-db.company.com",
-    "dataset_id": 0
-  }
-}
-```
+- Each host is checked by one selected agent.
+- Multiple locations mean multiple hosts, not one distributed trace.
+- Public targets can use service locations; private targets need a local agent.
+- Capacity depends on the plan and the agent platform.
+- Authorization and the Acceptable Use Policy always apply.
 
-```json
-{
-  "name": "functions.get_host_data",
-  "arguments": {
-    "detail_response": true,
-    "address": "www.company.jp",
-    "dataset_id": 0
-  }
-}
-```
+## Next step
 
-This get_host_data function retrieves real-time details—such as response time, downtime history, and alert status—for each monitored host, contextualized by the agent location. With this, you can quickly visualize if any office is experiencing unique latency spikes or connectivity problems.
-
-User: If we open a new branch in Singapore, can I add a local agent there?
-
-Assistant: Absolutely! Simply install a QNMA agent in Singapore and repeat the above steps—add it as an agent, then register new or existing hosts to be checked from there as well.
-
----
-
-By leveraging the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open)’s distributed agent and endpoint monitoring, you can seamlessly track the health of infrastructure in every region you operate. With AI-driven alerts, flexible per-location monitoring, and simple workflows, global network oversight becomes routine instead of overwhelming.
-
-Ready to try? Deploy the QNMA Assistant, connect your regional agents, and experience proactive, location-aware monitoring—no matter where in the world your digital assets live.
+For the diagnosis sequence, read [investigating network anomalies: a practical workflow](https://blog.readyforquantum.com/posts/usingaitoinvestigatenetworkanomaliesandresolveissues/). To compare two regions, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=distributed&utm_content=aifordistributednetworkmonitoring).

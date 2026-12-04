@@ -1,119 +1,84 @@
 ---
-title: AI-Powered Network Mapping For Complex Environments
+title: "Network mapping with Nmap: discovery, ports and limits"
 date: 2025-05-14T09:00:00
 image: /blogpics/apipicgen/AIPoweredNetworkMappingForComplexEnvironments-Z276O9I8VT.jpg
 categories: ["Nmap and Network Scanning", "AI and Automation"]
 featured: false
 draft: false
 questions:
-  - "What is the Quantum Network Monitor Assistant and what does it do?"
-  - "How does the assistant discover devices in my network?"
-  - "Can the assistant generate visual network topology diagrams?"
-  - "How does the assistant keep the network documentation up-to-date?"
-  - "In what formats can I receive the network topology and documentation?"
+  - "How do I start a network map?"
+  - "What does a scan tell me?"
+  - "Can it draw a topology diagram?"
+  - "How do I track changes?"
+  - "What are the limits?"
 answers:
-  - "The Quantum Network Monitor Assistant is an AI-powered tool that automates the discovery, visualization, and documentation of network topologies, making it easier to map and understand complex network environments."
-  - "The assistant uses local monitoring agents installed within your network to scan specified IP ranges or subnets, discovering active hosts, device types, open ports, and their interconnections."
-  - "Yes, after performing a network discovery, the assistant automatically generates a detailed topology diagram illustrating devices, their connections, and network hierarchies."
-  - "With a monitoring agent continuously running, the assistant detects changes such as new devices joining or topology modifications and automatically updates the visualization and documentation accordingly."
-  - "You can receive the network topology diagram as downloadable files (e.g., PNG or PDF), have it embedded directly in your network documentation, or get it emailed to you along with a detailed written report."
+  - "Start with the agent and the scope. Nmap runs from a supported agent, so choose one that can reach the subnet, then confirm you are authorised to scan it. Write down the target range and the question: which hosts are up, which ports are open, or which services answer."
+  - "Host discovery reports which addresses respond; a port scan reports open, closed or filtered ports and often a service name. It does not draw a topology, infer device roles or map interconnections. Treat the output as scan evidence, not a diagram."
+  - "No. There is no automatic topology diagram, PNG/PDF export or documentation generator. You can use the scan output to update your own documentation. Recurring `nmap` hosts record change over time, but they do not produce a visual map or device inventory for you."
+  - "Use a scheduled `nmap` host for a known target and compare results, or run `run_nmap` through the Security expert for a one-off. A changed port or service is a lead. It is not proof of compromise, and a closed port is not proof of safety."
+  - "On ESP32, Nmap is a bounded TCP scan without NSE, UDP, raw SYN, OS fingerprinting or IPv6 CIDR. Use a .NET agent for a fuller scan. Scanning outside your authority is prohibited, and a scan covers only the targets and ports you selected."
 ---
-Mapping and understanding complex network environments can be daunting—especially when you’re dealing with sprawling infrastructures, multi-site deployments, or frequent changes. The [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) streamlines this typically challenging task by harnessing AI to automate the visualization and documentation of your network topology. This blog post walks you through a real-world scenario to illustrate how the assistant makes network mapping accessible, up-to-date, and collaborative.
+Network mapping starts with host discovery and a port scan, not with a diagram. Nmap tells you which addresses respond and which ports are open. It does not infer the topology, draw a map or document device roles. This guide shows what a scan supports and where the boundary is.
 
-Let’s dive in!
+**In Ready for Quantum**, `run_nmap` through the Security expert runs a one-off scan, and an `nmap` host records a recurring check. Start with the [Nmap guide](https://readyforquantum.com/docs/nmap/) and the [endpoint reference](https://readyforquantum.com/docs/endpoints/).
 
-Step 1: Initiating the Mapping Process
+## Scope before you scan
 
-User:  
-I want to map my company’s network. Can the assistant help visualize and document our topology?
+1. Choose an agent that can reach the target subnet.
+2. Confirm you are authorised to scan it.
+3. Write the target range and the question.
+4. Keep the port list and timing bounded.
 
-Assistant:  
-Absolutely! We'll start by discovering and listing all active hosts within your environment. I recommend using one of your local monitoring agents for accurate internal scanning. Do you have an agent running inside your network, or would you like instructions for setting one up?
+A broad scan on a production network is not a neutral act. State the scope and keep it small.
 
-Step 2: Listing Agents and Selecting a Location
+## What discovery shows
 
-To proceed, I’ll check for available monitoring agents (these agents can scan the local network and report topology information):
-```json
+| Output | Meaning |
+|---|---|
+| Host up | The address responded to discovery |
+| Port open | A TCP connection completed |
+| Port closed | The host answered and refused the connection |
+| Port filtered | No answer, often a firewall |
+| Service name | A banner or probe matched a known service |
 
+A service name is a lead. It is not a version audit and not proof that the service is healthy.
 
-{
-  "name": "get_agents",
-  "arguments": {
-    "detail_response": true
-  }
-}
-```
+## What it does not produce
 
-The assistant will parse the returned list of agents. It identifies, for example, that you have a local agent installed and ready in “HQ - New York”.
+- No automatic topology diagram.
+- No PNG or PDF export of a network map.
+- No inferred device roles or interconnections.
+- No continuous documentation that updates itself.
+- No vulnerability verdict from an open port.
 
-Assistant:  
-Great! Your “HQ - New York” agent is active. I’ll use this agent to perform a network discovery. Is there a particular IP range you want to focus on, or should I scan your whole local subnet?
+You can use the scan output to update your own documentation. The platform does not generate the diagram for you.
 
-Step 3: Performing an Initial Discovery
+## Track change over time
 
-User:  
-Let’s scan the entire 192.168.100.0/24 subnet.
+Add an `nmap` host for a known target to record a recurring scan, then compare results. A port that opens or a service that changes is worth investigating. A single scan is a snapshot; the comparison is the signal.
 
-Assistant:  
-Understood. I’ll start the topology discovery using your selected agent.
-```json
+Use `run_nmap` for a one-off question and `get_host_data` to read a stored result.
 
+## Read it carefully
 
-{
-  "name": "call_security_expert",
-  "arguments": {
-    "message": "Perform a comprehensive network scan of 192.168.100.0/24 to discover all active hosts and their interconnections. Please document device types, open ports, and communication links. Confirmed authorized.",
-    "agent_location": "HQ - New York"
-  }
-}
-```
+- An open port means a connection completed, not that the service is safe.
+- A filtered port may be a firewall, a routing issue or a host that is down.
+- A closed port is not proof that the host is hardened.
+- A missing host may be offline, filtered or out of scope.
+- A scan covers only the targets and ports you selected.
 
-The assistant coordinates the scan, gathering and analyzing data on connected devices, their roles, and relationships. Once the results are in:
+## Agent differences
 
-Assistant:  
-Discovery complete! Here’s a summary of your network topology:
-- 38 active devices found (6 servers, 4 printers, 25 workstations, 3 switches)
-- Core interconnections mapped
-- Identified critical paths and redundant links
+On ESP32, Nmap is a bounded TCP scan without NSE, UDP, raw SYN, OS fingerprinting or IPv6 CIDR. Use a .NET agent for a fuller scan. The agent's network position decides what it can see.
 
-Step 4: Automatic Visualization
+## Limits
 
-Now, the assistant automatically generates a visualization—typically a topology diagram—using its AI-powered mapping engine.
+- Nmap discovers hosts, ports and services; it does not map a topology.
+- A scan needs authorisation and a bounded scope.
+- A service banner is not a version audit.
+- A single scan is a point-in-time result.
+- Authorization and the Acceptable Use Policy always apply.
 
-Assistant:  
-I’ve generated a network topology diagram. Main segments and critical nodes are clearly illustrated, showing devices, their connections, and network hierarchies. Would you like the diagram emailed, downloaded as a file, or embedded directly in your network documentation?
+## Next step
 
-User:  
-Let’s get both a downloadable diagram and a written report.
-
-Step 5: Documentation and Ongoing Monitoring
-
-The assistant packages up an up-to-date document and the visual map.
-```json
-
-
-{
-  "name": "get_host_list",
-  "arguments": {
-    "detail_response": true,
-    "agent_location": "HQ - New York"
-  }
-}
-```
-
-Assistant:  
-Here’s your full network documentation, including:
-- Device inventory with roles and IPs
-- Topology diagram (PNG/PDF)
-- Open port and service summaries
-- Change detection: automatic alerts when new devices appear or topology changes
-
-Step 6: Continuous Updates
-
-With the monitoring agent in place, your network map stays current. Any time a device joins, leaves, or changes its connectivity, the assistant will update the visualization and documentation, keeping your records audit-ready.
-
-Closing Thoughts
-
-Through a series of intuitive interactions and a few well-placed function calls, the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) automates the discovery, visualization, and documentation of even the most complex network environments. This means less manual work, up-to-date records, and a clear view of your infrastructure’s health and structure at all times.
-
-Ready to see your network visualized automatically? Give the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) a try and experience smarter, AI-powered network mapping today!
+For the scan-to-diagnosis workflow, read [investigating network anomalies: a practical workflow](https://blog.readyforquantum.com/posts/usingaitoinvestigatenetworkanomaliesandresolveissues/). To scan an authorised target, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=nmap&utm_content=aipowerednetworkmappingforcomplexenvironments).

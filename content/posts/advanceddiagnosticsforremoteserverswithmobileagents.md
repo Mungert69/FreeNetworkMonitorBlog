@@ -1,99 +1,61 @@
 ---
-title: Advanced Diagnostics For Remote Servers With Mobile Agents
+title: Remote server diagnostics with a mobile agent
 date: 2025-01-20T00:01:00
 image: /blogpics/NetworkMonitoring/NetworkMonitoring_62H20WT1.jpeg
 categories: ["Agents and Edge Monitoring", "Troubleshooting"]
 featured: false
 draft: false
-questions: []
-answers: []
+questions:
+  - "When is a mobile agent useful?"
+  - "What can it check?"
+  - "What is unavailable?"
+  - "How do I keep it reliable?"
+  - "What are the limits?"
+answers:
+  - "When you need a check from a location where you cannot place a server, or a quick confirmation from a phone on the same network. It is a convenience and a second vantage point, not a replacement for a always-on server agent."
+  - "Core reachability and web checks, DNS, and BLE where permissions allow. You can add hosts and read results through the account. A mobile agent can confirm whether a service is reachable from that network. It is not a full server agent."
+  - "Browser automation endpoints and commands are disabled, Metasploit is unavailable, and background battery limits can delay polling. A mobile agent is not a full diagnostic host. Plan around those limits before you rely on it, and use a server agent for the rest."
+  - "Keep the app in the foreground for a critical check, allow the required permissions, and do not rely on it for continuous coverage. Use a server agent for that. Record the agent and the network it used in the result."
+  - "The device must be online and reachable. Battery and OS limits affect cadence. A mobile check covers one target at a time. Always keep the scope and the agent with the result, and do not treat a single run as a trend. Authorization and the Acceptable Use Policy always apply."
 ---
-In this guide, we'll walk through a real-life scenario using the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) to execute advanced diagnostics on remote servers—leveraging the powerful flexibility of Android-based mobile agents. Whether you’re in the field or simply want to monitor infrastructure from anywhere, you’ll see how seamlessly the assistant operates when deployed on Android devices.
+A mobile agent is a vantage point you can carry. It is useful for a quick check from a branch, a client site or a phone on the same Wi-Fi. It is not an always-on monitoring server, and it cannot run every tool.
 
-Let’s dive into a step-by-step conversation illustrating this process:
+**In Ready for Quantum**, a mobile agent is selected like any other location. Start with the [platform guide](https://readyforquantum.com/docs/platforms/) and the [getting-started guide](https://readyforquantum.com/docs/getting-started/).
 
----
+## What it is good for
 
-User: I’ve just deployed an Android-based agent at my branch office. I’d like to diagnose connectivity and service health on our main remote server (remoteserver.com). Where do I start?
+- Confirming reachability from a specific network.
+- Checking a web service from a phone.
+- Reading BLE advertisements where permissions allow.
+- A quick second opinion during an incident.
 
-Assistant: Great! First, we’ll want to ensure your Android agent is recognized and ready to execute commands. I’ll retrieve a list of available monitoring agents, including your Android device.
+## What it cannot do
 
-```json
-{
-  "name": "functions.get_agents",
-  "arguments": { "detail_response": true }
-}
-```
-Once you confirm the correct agent—say, "Android-BranchOffice"—we can begin diagnostics.
+| Capability | Mobile agent |
+|---|---|
+| Browser automation | Disabled |
+| Metasploit | Unavailable |
+| Continuous background polling | Limited |
+| Full Nmap/NSE | Not the same as a server agent |
 
-User: Yes, "Android-BranchOffice" is my agent. Let’s do a basic network probe first—maybe a ping and a traceroute.
+## Keep it reliable
 
-Assistant: Excellent! We’ll run these two BusyBox diagnostics directly from your mobile agent to assess latency and identify routing issues.
+- Keep the app in the foreground for a critical check.
+- Grant the permissions the check needs.
+- Use a server agent for continuous coverage.
+- Confirm the agent in the result.
 
-```json
-{
-  "name": "functions.run_busybox_command",
-  "arguments": {
-    "command": "ping -c 4 remoteserver.com",
-    "agent_location": "Android-BranchOffice",
-    "number_lines": 20
-  }
-}
-```
-This command verifies basic connectivity and round-trip times. For route tracing:
+## Read the result
 
-```json
-{
-  "name": "functions.run_busybox_command",
-  "arguments": {
-    "command": "traceroute remoteserver.com",
-    "agent_location": "Android-BranchOffice",
-    "number_lines": 20
-  }
-}
-```
-The assistant will present the results, helping you pinpoint delays or drops across the route—all from your handheld device.
+The agent is part of the evidence. A mobile check from a café network is not the same as a check from your data centre. Record the vantage point.
 
-User: That’s great! Now I want to check which key services are reachable from that location.
+## Limits
 
-Assistant: We can take advantage of advanced scanning with Nmap, launched from the same Android agent. Let’s run a service scan:
+- Device must be online.
+- Battery and OS limits affect cadence.
+- Coverage depends on the platform.
+- Authorization always applies.
 
-```json
-{
-  "name": "functions.add_host",
-  "arguments": {
-    "address": "remoteserver.com",
-    "endpoint": "nmap",
-    "agent_location": "Android-BranchOffice",
-    "detail_response": true
-  }
-}
-```
-This sets up monitoring using Nmap from your mobile deploy, so you can see which ports and services are accessible in just a few minutes.
+## Next step
 
-User: Can I also get a report on SSL/TLS security from the agent?
-
-Assistant: Absolutely! Let’s trigger an SSL assessment, again utilizing your Android remote presence:
-
-```json
-{
-  "name": "functions.add_host",
-  "arguments": {
-    "address": "remoteserver.com",
-    "endpoint": "https",
-    "agent_location": "Android-BranchOffice",
-    "detail_response": true
-  }
-}
-```
-This will periodically check SSL certificate health and notify you of problems, with full visibility on your mobile dashboard.
-
-User: What if I want to automate these checks for multiple servers while traveling?
-
-Assistant: The agent management tool allows you to register additional hosts with different endpoints—running pings, service scans, and SSL analysis in parallel from your Android device, wherever it’s connected.
-
----
-
-By showcasing diagnostics like ping, traceroute, port scans, and SSL checks—all initiated from a mobile agent—the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) demonstrates a truly flexible and portable approach to server monitoring and troubleshooting. Whether you’re on-site with your Android device or managing devices remotely, you can adapt, diagnose, and respond to network issues instantly.
-
-Ready to experience it? Set up your Android agent, connect it to the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open), and explore the power of mobility-driven network diagnostics today!
+For agent selection, read [self-hosted agents: monitoring from your own network](https://blog.readyforquantum.com/posts/enhancingnetworkmonitoringwithcustomagents/). To add a mobile check, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=diagnostics&utm_content=advanceddiagnosticsforremoteserverswithmobileagents).

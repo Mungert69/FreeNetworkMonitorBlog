@@ -1,82 +1,86 @@
 ---
-title: Quantum Key Distribution QKD What You Need To Monitor
+title: "QKD monitoring: the quantum channel vs the network layer"
 date: 2025-05-11T17:30:00
 image: /blogpics/apipicgen/QuantumKeyDistributionQKDWhatYouNeedToMonitor-JD9UBT6I8V.jpg
 categories: ["Post-Quantum Security", "Network Monitoring"]
 featured: false
 draft: false
 questions:
-  - "What is Quantum Bit Error Rate (QBER) and why is it important to monitor in QKD systems?"
-  - "How do photon detection rates affect the performance and security of a QKD system?"
-  - "Why is timing and synchronization critical in Quantum Key Distribution?"
-  - "What environmental factors should be monitored in QKD systems, and how do they impact system performance?"
-  - "What are some best practices for monitoring Quantum Key Distribution systems effectively?"
+  - "Does Ready for Quantum monitor QKD?"
+  - "What QKD metrics need specialist tools?"
+  - "What can Ready for Quantum monitor around QKD?"
+  - "Is QKD the same as PQC?"
+  - "What should a QKD operator monitor first?"
 answers:
-  - "QBER measures the error rate in the transmitted quantum bits, calculated as the ratio of incorrect bits to the total bits received. Monitoring QBER is crucial because a low QBER indicates a clean quantum channel and proper system functioning, while a high QBER can signal eavesdropping attempts, hardware malfunctions, or environmental noise, potentially compromising security."
-  - "Photon detection rates refer to how frequently photons are detected by the receiver's detectors. Fluctuations in these rates can indicate channel loss, detector inefficiencies, or tampering attempts. Monitoring these rates helps optimize system parameters, detect anomalies such as denial-of-service attacks, and maintain the overall reliability and security of the QKD system."
-  - "Precise timing alignment between the sender and receiver is essential to correctly interpret quantum states. Timing errors can increase the Quantum Bit Error Rate (QBER) and reduce the key generation rate. Therefore, monitoring timing jitter and delays using high-precision clocks and synchronization protocols is vital to maintain system performance and security."
-  - "Environmental factors such as temperature, vibration, and electromagnetic interference should be monitored because they can degrade the quantum channel and hardware performance. These factors may increase error rates and reduce the quality of key generation. Using environmental sensors and implementing shielding or stabilization mechanisms helps mitigate these impacts."
-  - "Best practices include implementing real-time monitoring dashboards, setting automated alarms for critical parameters like QBER and photon detection rates, scheduling regular calibration of detectors and synchronization systems, maintaining detailed data logs for analysis, using redundant hardware and channels for reliability, and conducting periodic security audits of the entire QKD system."
+  - "No. It does not measure the quantum channel, photon detectors or QBER. It monitors the classical services around a QKD deployment: management APIs, TLS endpoints, DNS, reachability and service inventory. The quantum-layer telemetry comes from the QKD vendor's equipment and specialist tooling."
+  - "QBER, photon detection rates, channel loss, timing and synchronisation, detector dark counts, afterpulsing and protocol parameters are quantum-layer metrics. They need the vendor's management interface, optical instruments or a dedicated QKD monitoring system. A TLS or ping check cannot measure them."
+  - "Use `https` for the management API and certificate, `quantum` and `quantumcert` for post-quantum TLS properties, `icmp` or `rawconnect` for reachability, `dns` for resolution and `nmap` for the service inventory. These checks tell you whether the classical control plane is reachable and correctly configured."
+  - "No. QKD distributes keys using quantum states over a dedicated channel; PQC replaces public-key algorithms with post-quantum cryptography. They solve different problems and use different infrastructure. A PQ TLS check is not a QKD measurement, and a QKD link does not make a website's TLS post-quantum ready."
+  - "Start with the vendor's quantum telemetry for QBER, loss and detector health, then add classical checks for the management API, TLS certificate, DNS and reachability. Keep the two alert streams separate so a quantum-layer alarm is not confused with a management-plane outage."
 ---
-Quantum Key Distribution (QKD) represents a groundbreaking advancement in secure communication, leveraging the principles of quantum mechanics to enable two parties to share encryption keys with theoretically unbreakable security. As organizations and researchers increasingly explore and deploy QKD systems, understanding what aspects to monitor becomes crucial to maintaining the integrity, performance, and security of these systems. This article delves into the key parameters and considerations you need to monitor when working with Quantum Key Distribution.
+QKD monitoring has two layers. The quantum channel needs QBER, detector, loss and timing telemetry from the QKD vendor. The classical control and management services need availability, TLS, DNS and API checks. Ready for Quantum monitors the second layer; it does not measure the quantum channel. This guide separates the two.
 
-## Understanding Quantum Key Distribution
+**In Ready for Quantum**, use `https` for the management API and certificate, `quantum` and `quantumcert` for post-quantum TLS properties, `icmp` or `rawconnect` for reachability, `dns` for resolution and `nmap` for service inventory. Start with the [quantum readiness guide](https://readyforquantum.com/docs/quantum/) and the [endpoint reference](https://readyforquantum.com/docs/endpoints/).
 
-Before diving into monitoring specifics, it’s important to briefly recap what QKD entails. Unlike classical key distribution methods, QKD uses quantum states—typically photons—to transmit encryption keys. The fundamental property that makes QKD secure is the quantum no-cloning theorem and the fact that measurement disturbs quantum states. Any eavesdropping attempt alters the quantum states, which can be detected by the communicating parties.
+## The quantum layer
 
-## Key Elements to Monitor in QKD Systems
+These are QKD-specific measurements. They come from the vendor's equipment, optical instruments or a dedicated QKD monitoring system.
 
-### 1. Quantum Bit Error Rate (QBER)
+| Metric | What it indicates | Typical source |
+|---|---|---|
+| QBER | Error rate in the transmitted quantum bits | QKD controller or vendor API |
+| Photon detection rate | Detector throughput and channel loss | Detector telemetry |
+| Channel loss | Optical attenuation on the fibre or free-space path | Optical power monitoring |
+| Timing and synchronisation | Alignment between sender and receiver | QKD controller |
+| Detector dark counts and afterpulsing | Detector noise and artefacts | Detector diagnostics |
+| Protocol parameters | Basis choice, privacy amplification, error correction | QKD management interface |
 
-- **What it is:** QBER measures the error rate in the transmitted quantum bits (qubits). It is the ratio of incorrect bits to the total number of bits received.
-- **Why monitor:** A low QBER indicates a clean quantum channel and proper system functioning. A high QBER can signal eavesdropping attempts, hardware malfunctions, or environmental noise.
-- **Typical thresholds:** Most QKD protocols tolerate QBER up to around 11% (e.g., BB84 protocol), beyond which secure key generation becomes impossible.
+A high QBER can indicate eavesdropping, hardware failure or environmental noise. A TLS check cannot see it. A ping cannot see it. Do not present a classical check as QKD monitoring.
 
-### 2. Photon Detection Rates
+## The classical layer
 
-- **What it is:** The rate at which photons are detected by the receiver’s detectors.
-- **Why monitor:** Fluctuations in detection rates can indicate channel loss, detector inefficiencies, or potential tampering.
-- **Considerations:** Monitoring helps optimize system parameters and detect anomalies such as denial-of-service attacks or hardware degradation.
+A QKD deployment also has servers, controllers, management APIs, databases, DNS and inter-site links. Those are ordinary network services, and they are where Ready for Quantum fits.
 
-### 3. Channel Loss and Attenuation
+| Service | Check | What it tells you |
+|---|---|---|
+| Management API | `https` | Availability, certificate trust, expiry |
+| Controller or KMS | `https` or `rawconnect` | Reachability and service response |
+| DNS | `dns` | Name resolution from the selected agent |
+| Inter-site link | `icmp` or `rawconnect` | Path reachability, not optical loss |
+| Service inventory | `nmap` | Open ports and service drift |
+| PQ TLS property | `quantum` / `quantumcert` | Tested PQ key exchange or certificate property |
 
-- **What it is:** Loss of photons as they travel through the quantum channel (fiber optic cables or free space).
-- **Why monitor:** High losses reduce the key generation rate and can mask eavesdropping attempts.
-- **How to monitor:** Use optical power meters and monitor signal strength continuously.
+These checks do not measure the quantum channel. They tell you whether the classical control plane is reachable and configured as expected.
 
-### 4. Timing and Synchronization
+## QKD is not PQC
 
-- **What it is:** Precise timing alignment between sender and receiver to correctly interpret quantum states.
-- **Why monitor:** Timing errors can increase QBER and reduce key rates.
-- **Tools:** Use high-precision clocks and synchronization protocols; monitor timing jitter and delays.
+QKD and post-quantum cryptography are different:
 
-### 5. Environmental Conditions
+- **QKD** distributes keys using quantum states over a dedicated channel and hardware.
+- **PQC** replaces RSA/ECC with post-quantum algorithms in software and protocols such as TLS.
 
-- **What it is:** Temperature, vibration, and electromagnetic interference affecting the quantum channel and hardware.
-- **Why monitor:** Environmental factors can degrade system performance and increase error rates.
-- **Approach:** Use environmental sensors and implement shielding or stabilization mechanisms.
+A QKD link does not make a website's TLS post-quantum ready. A `quantum` or `quantumcert` check does not measure a QKD link. Keep the terms separate in reports and dashboards.
 
-### 6. Security Parameters and Protocol Compliance
+## What to monitor first
 
-- **What it is:** Parameters specific to the QKD protocol in use, such as basis choice probabilities, privacy amplification rates, and error correction parameters.
-- **Why monitor:** Ensuring protocol compliance is essential for maintaining security guarantees.
-- **Implementation:** Automated monitoring and logging of protocol parameters help detect deviations or attacks.
+1. **Quantum layer:** QBER, channel loss, detector health and synchronisation, from the vendor's telemetry.
+2. **Management plane:** the QKD controller and management API with `https`.
+3. **Name resolution:** `dns` for the management hostnames.
+4. **Reachability:** `icmp` or `rawconnect` for the controller and inter-site path.
+5. **Service inventory:** `nmap` for the management hosts, on an approved schedule.
+6. **PQ TLS:** `quantum` and `quantumcert` for the services that should be PQ-ready, not for the QKD channel.
 
-### 7. Detector Dark Counts and Afterpulsing
+Keep the quantum alarms and the classical alerts separate. A management-plane outage is not a QBER event, and a QBER rise is not a TLS failure.
 
-- **What it is:** Dark counts are false detections caused by detector noise; afterpulsing is a detector artifact causing spurious counts after a genuine detection.
-- **Why monitor:** These noise sources increase QBER and reduce key quality.
-- **Mitigation:** Regular calibration and monitoring help maintain detector performance.
+## Limits
 
-## Best Practices for Monitoring QKD Systems
+- Ready for Quantum does not integrate with QKD optical equipment.
+- It does not measure QBER, photon detection, channel loss or detector health.
+- A `quantum` check tests a TLS connection, not a QKD channel.
+- A ping or TCP check does not measure optical attenuation.
+- Vendor telemetry and specialist tools remain necessary for the quantum layer.
+- Authorization and the vendor's operating limits always apply.
 
-- **Real-time Monitoring:** Implement continuous real-time monitoring dashboards to track key parameters and alert operators to anomalies.
-- **Automated Alarms:** Set thresholds for critical parameters like QBER and photon detection rates to trigger alarms.
-- **Regular Calibration:** Schedule routine calibration of detectors and synchronization systems.
-- **Data Logging:** Maintain detailed logs for post-analysis and forensic investigations.
-- **Redundancy:** Use redundant hardware and channels to ensure reliability.
-- **Security Audits:** Periodically audit the entire QKD system, including classical communication channels used for key reconciliation.
+## Next step
 
-## Conclusion
-
-Quantum Key Distribution offers unparalleled security potential, but its practical deployment requires vigilant monitoring of various system parameters. By keeping a close eye on QBER, photon detection rates, channel losses, timing, environmental factors, and protocol compliance, operators can ensure the robustness and security of their QKD implementations. As the technology matures, integrating advanced monitoring tools and best practices will be essential to harness the full power of quantum-secured communication.
+For the TLS property that Ready for Quantum does test, read [how to test post-quantum TLS on your website](https://blog.readyforquantum.com/posts/preparingforquantumcomputingthreats/). For the classical checks around a QKD deployment, review the [platform guide](https://readyforquantum.com/docs/platforms/) and [compare current plans](https://readyforquantum.com/subscription/?utm_source=blog&utm_medium=article&utm_campaign=quantum-readiness&utm_content=quantumkeydistributionqkdwhatyouneedtomonitor).

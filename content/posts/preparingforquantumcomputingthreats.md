@@ -1,104 +1,115 @@
 ---
-title: Preparing For Quantum Computing Threats
+title: How to test post-quantum TLS on your website
 date: 2025-07-13T09:00:00
 image: /blogpics/apipicgen/PreparingForQuantumComputingThreats-N8F68BP34B.jpg
 categories: ["Post-Quantum Security"]
 featured: false
 draft: false
 questions:
-  - "What is the first step in preparing my network for quantum-safe security?"
-  - "How can I identify which services on my network are vulnerable to quantum attacks?"
-  - "How do I test if my network endpoints support quantum-safe algorithms?"
-  - "What is a recommended approach to planning upgrade timelines for quantum security?"
-  - "How can I monitor my network after implementing quantum-safe upgrades?"
+  - "Does a successful quantum check mean my site is quantum-safe?"
+  - "Why did the key exchange pass but the certificate check fail?"
+  - "Which agent should run the check?"
+  - "Can I monitor quantum readiness continuously?"
+  - "Does the ESP32 support the same algorithms as my desktop agent?"
 answers:
-  - "The first step is to assess your current network security posture by retrieving a detailed list of all network hosts and services currently being monitored. This inventory helps you understand what assets you have and their configurations."
-  - "You can filter your monitored hosts to find those using encryption methods that are not quantum-resistant, such as standard HTTPS relying on classical algorithms. This helps prioritize which systems need quantum-safe upgrades."
-  - "You can schedule quantum security assessments by using tools like the Quantum Network Monitor Assistant to test critical endpoints for support of post-quantum algorithms such as Kyber512 and Dilithium2. The assistant provides reports indicating which hosts are secure or at risk."
-  - "After identifying vulnerable assets, create a timeline prioritizing critical endpoints with immediate risks first, followed by less critical systems. For example, set quarterly goals to update mission-critical servers first, then email systems, and so on. Use alerting functions to track progress and compliance."
-  - "Once services are migrated to quantum-safe protocols, you can add them to monitoring in quantum mode using the assistant’s add_host function. This ensures ongoing verification and alerts you if any endpoint falls back to insecure algorithms."
+  - "No. A successful check establishes the tested property for that service, port, agent and algorithm set. It does not certify every port, application or cryptographic dependency in your organisation. Treat the result as evidence about one tested connection, not as a blanket assurance for the whole estate."
+  - "They are different properties. `quantum` tests whether the connection can negotiate a post-quantum key exchange; `quantumcert` inspects the certificate for post-quantum or hybrid signature/key properties. A server can support one without the other, so a pass on one check is not evidence for the other. Run both when you need a complete picture."
+  - "Use an agent that can reach the service and has the required post-quantum libraries. A public website can use an available service location; a private service needs a local agent. The available algorithm set belongs to the agent, not just the website."
+  - "Yes. Add a host with the `quantum` endpoint for recurring key-exchange checks and another with `quantumcert` for certificate inspection. Use the chart and alerts to watch for changes. A one-off assistant test is a snapshot; recurring hosts give you history and a notification path when the tested property changes."
+  - "No. ESP32 uses a limited compiled set of key-exchange groups and bounded port scanning. Do not interpret its result as a complete desktop scan or a test of every cryptographic dependency. Use a desktop agent when you need the fuller algorithm set, and state which agent produced any result you share."
 ---
-As organizations become increasingly aware of the threats posed by quantum computing to traditional network security, it’s essential to establish a robust, step-by-step timeline for upgrading security measures. In this blog post, we’ll walk through a practical conversation with the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) to plan, prioritize, and begin monitoring your network for quantum-safe compliance—a crucial starting point for any organization getting ready for the quantum future.
+A post-quantum TLS check answers a narrow question: can this service, from this agent, negotiate the tested post-quantum key exchange? It does not answer “is my organisation quantum-safe?”. This guide shows how to run the check, how to read the result, and how to keep watching.
 
-Step 1: Assess Your Current Network Security Posture
+**In Ready for Quantum**, the `quantum` endpoint performs the recurring key-exchange check and `quantumcert` inspects certificate properties. The Quantum expert provides the on-demand equivalents. Start with the [quantum readiness guide](https://readyforquantum.com/docs/quantum/) for the two properties and how to interpret them.
 
-User: I need to know what assets are currently being monitored on my network.
+## What a post-quantum check actually tests
 
-Assistant: Absolutely! To get started, let’s retrieve a list of all the network hosts and services under monitoring. Here’s how I’d call the get_host_list function:
+Most of the current web security model depends on RSA and elliptic-curve cryptography. A sufficiently capable quantum computer running Shor’s algorithm could break those public-key schemes. Symmetric cryptography and hashes are less directly affected, but the migration still touches certificates, key exchange, libraries, hardware and procurement.
 
-```json
-{
-  "name": "functions.get_host_list",
-  "arguments": {
-    "detail_response": true
-  }
-}
-```
+“Harvest now, decrypt later” makes the risk present rather than theoretical for data that must stay confidential for years. An attacker can record encrypted traffic today and decrypt it later if the public-key exchange is broken.
 
-The function returns a detailed overview of your monitored endpoints, including their addresses, protocols, and configurations. This gives you a clear inventory of what you already have in place.
+A TLS connection uses two different cryptographic jobs:
 
-Step 2: Identify Vulnerable Services That Need Upgrades
+- **Key exchange** establishes a shared secret for the connection.
+- **Certificate signatures** authenticate the server’s public key and identity.
 
-User: Which of my hosts are using encryption methods that aren’t quantum-resistant?
+Post-quantum migration has to address both. A service can support a post-quantum key exchange while still presenting a classical certificate, or the reverse. That is why a single “quantum-safe” label is misleading.
 
-Assistant: Good question! Let’s filter your monitored hosts for those using standard HTTPS (which may rely on algorithms likely to be broken by quantum attacks).
+## Key exchange vs certificate: two separate results
 
-```json
-{
-  "name": "functions.get_host_list",
-  "arguments": {
-    "detail_response": true,
-    "endpoint": "https"
-  }
-}
-```
+| Check | What it tests | What a pass means | What it does not mean |
+|---|---|---|---|
+| `quantum` | Post-quantum key exchange for the tested connection | The service and agent negotiated the tested PQ/hybrid group | The certificate is PQ; every port or protocol supports it |
+| `quantumcert` | Certificate signature/key properties | The certificate uses the tested PQ/hybrid property | The connection negotiates a PQ key exchange; the service is fully migrated |
 
-This lets us pinpoint which systems need quantum-ready upgrades, so you can prioritize accordingly.
+Run both when you need a complete picture. Read the returned status and diagnostic text; a failed negotiation can reflect configuration, reachability or an unsupported algorithm rather than a single “insecure” verdict.
 
-Step 3: Schedule Quantum Security Assessments
+## Prerequisites
 
-User: I want to know which of these HTTPS hosts are already quantum-resistant or need urgent attention.
+- A Ready for Quantum account and a host you are authorised to test.
+- An agent that can reach the service and has the required post-quantum libraries/providers.
+- The service hostname and TLS port (usually 443).
+- For a private service, a local agent on that network.
 
-Assistant: We can test your critical endpoints for quantum-safe algorithm support. For example, to test if mydomain.com:443 supports quantum-safe protocols, I’ll use:
+The available algorithm set depends on the selected agent, its bundled libraries and configuration. Catalogue information explains an algorithm; it does not mean the agent or server can negotiate every listed algorithm.
 
-```json
-{
-  "name": "functions.call_quantum_expert",
-  "arguments": {
-    "message": "Test mydomain.com:443 for support of post-quantum algorithms such as Kyber512 and Dilithium2.",
-    "agent_location": "Scanner - EU"
-  }
-}
-```
+## Run the check
 
-Once the assessment is complete, I’ll provide a report indicating which hosts are secure, which are at risk, and what needs to change.
+### 1. Choose the agent
 
-Step 4: Plan Upgrade Timelines
+Use an agent that can reach the target. A public website can use an available service location; a private service needs a local agent. The same address can produce a different result from a different location.
 
-User: How do I create a timeline to address these vulnerabilities?
+If you are unsure which endpoints an agent supports, ask the assistant to discover them or check [the endpoint reference](https://readyforquantum.com/docs/endpoints/).
 
-Assistant: After reviewing the quantum expert’s report, you’ll know which assets to upgrade first. Let’s document critical endpoints with immediate risks, followed by less critical ones. You might set quarterly goals—updating mission-critical web servers in Q1, email systems in Q2, internal services in Q3, and so on.
+### 2. Add a recurring key-exchange check
 
-Tip: Use the monitor assistant’s alerting functions to track upgrade deadlines and monitor when endpoints are brought into compliance.
+Create a host with:
 
-Step 5: Implement and Monitor Upgrades
+- **Address:** your service hostname
+- **Endpoint:** `quantum`
+- **Port:** 443 (or your TLS port)
+- **Monitor location:** the agent you chose
 
-Once you start migrating services to quantum-safe protocols, you can use the add_host function to start monitoring them in quantum mode:
+Enable and save the host. The check will run on the agent’s schedule.
 
-```json
-{
-  "name": "functions.add_host",
-  "arguments": {
-    "detail_response": true,
-    "address": "secure.example.com",
-    "endpoint": "quantum",
-    "email": "your@email.com"
-  }
-}
-```
+### 3. Run an on-demand check
 
-This ensures ongoing verification and alerts you about any fallback to insecure algorithms.
+For an immediate investigation, ask the assistant to delegate to the Quantum expert with `call_quantum_expert` to test the service from the selected agent. A useful prompt is:
 
-Conclusion
+> Using my selected agent, test the post-quantum TLS key exchange on `example.com` port 443, then inspect the certificate. Explain the difference between the two results.
 
-Preparing your network for quantum threats is a process, not a one-time task. The [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) helps you take inventory, assess risk, engage quantum security experts, and set a clear timeline for upgrades—all in a collaborative, workflow-oriented way. Ready to secure your future? Start mapping your quantum upgrade journey with the assistant today!
+The assistant should return the function result, target and agent. A suggested command is not evidence that the check ran.
+
+### 4. Read the result
+
+- **Key exchange passes:** the tested connection negotiated the tested PQ/hybrid group.
+- **Key exchange fails:** the server, agent, library or network may not support the tested group. Read the diagnostic text before changing anything.
+- **Certificate passes:** the certificate uses the tested PQ/hybrid signature or key property.
+- **Certificate fails:** the certificate is still classical for the tested property, or the inspection could not complete.
+
+A failure is not automatically a vulnerability. It is a fact about the tested property.
+
+## Make it recurring
+
+A one-off check is a snapshot. Add both endpoints if you need ongoing coverage:
+
+- `quantum` for key-exchange checks.
+- `quantumcert` for certificate inspection.
+
+Use the host chart to watch status over time and configure alerts for failed checks. A certificate that is close to expiry is a separate condition from a PQ property; the `https` endpoint treats a certificate within seven days of expiry as a failed check, while `quantumcert` inspects the PQ property.
+
+## Limitations
+
+- The result applies to the tested service, port, agent and algorithm set. It is not an organisation-wide certification.
+- The agent’s available algorithms depend on its libraries and configuration. A desktop agent and an ESP32 do not have the same coverage.
+- ESP32 uses a bounded compiled set of key-exchange groups and port scanning. Do not treat its result as a full desktop scan.
+- A PQ key exchange does not make the certificate PQ, and a PQ certificate does not prove the connection negotiates a PQ group.
+- Other cryptographic dependencies — application code, stored data, VPNs, email, code signing — are outside this check.
+
+## Next step
+
+Read the [quantum readiness guide](https://readyforquantum.com/docs/quantum/) for the two properties and the interpretation rules, then compare [the available agents](https://readyforquantum.com/docs/platforms/) before choosing where the check runs.
+
+For the wider programme, see the [post-quantum cryptography implementation roadmap](https://blog.readyforquantum.com/posts/postquantumcryptographyimplementationroadmap/) to sequence inventory, testing and migration.
+
+Compare current plans and host allowances on the [subscription page](https://readyforquantum.com/subscription/?utm_source=blog&utm_medium=article&utm_campaign=quantum-readiness&utm_content=how-to-test-pq-tls).

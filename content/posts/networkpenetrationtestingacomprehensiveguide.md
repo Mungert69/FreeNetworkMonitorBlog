@@ -1,104 +1,115 @@
 ---
-title: Network Penetration Testing A Comprehensive Guide
+title: "Network penetration testing: a practical methodology"
 date: 2024-10-17T17:30:00
 image: /blogpics/apipicgen/NetworkPenetrationTestingAComprehensiveGuide-0UCASXHL2G.jpg
-categories: ["Cybersecurity"]
+categories: ["Penetration Testing"]
 featured: false
 draft: false
 questions:
-  - "What is the main goal of network penetration testing?"
-  - "What are the differences between black box, white box, and gray box penetration testing?"
-  - "What are the key phases involved in the penetration testing process?"
-  - "Which tools are commonly used for network penetration testing and what are their purposes?"
-  - "What are some best practices organizations should follow when conducting network penetration testing?"
+  - "What is network penetration testing?"
+  - "What is the difference between black, gray and white box?"
+  - "What are the main phases?"
+  - "Which tools fit which phase?"
+  - "What should the report contain?"
 answers:
-  - "The main goal of network penetration testing is to identify vulnerabilities in the network infrastructure, applications, and configurations by simulating attacks, so organizations can understand their security posture and fix weaknesses before malicious actors exploit them."
-  - "Black box testing involves no prior knowledge of the system and simulates an external attacker. White box testing provides the tester with full knowledge of the network, including architecture and source code, allowing a thorough examination. Gray box testing is a hybrid where the tester has partial knowledge, simulating an attack from a user with limited access."
-  - "The key phases are: 1) Planning and Preparation, 2) Information Gathering, 3) Vulnerability Assessment, 4) Exploitation, 5) Post-Exploitation, and 6) Reporting."
-  - "Common tools include Nmap for network scanning and discovery, Wireshark for analyzing network traffic, Metasploit for exploiting vulnerabilities, Burp Suite for web application security testing, and Nessus for vulnerability scanning."
-  - "Best practices include defining clear objectives, engaging qualified professionals with relevant certifications, conducting regular tests especially after network changes, promptly addressing identified vulnerabilities, and maintaining detailed documentation of the testing process and remediation efforts."
+  - "It is an authorized, time-bounded attempt to find and prove exploitable weaknesses in a network. The value is in the scope, evidence and remediation, not in running the largest tool. A test without written authorization and a defined target is not a penetration test."
+  - "Black box gives the tester little or no prior knowledge and simulates an external attacker. Gray box gives partial knowledge, such as a normal user account. White box gives architecture, configuration and sometimes source code. The choice changes the realism and the time required."
+  - "Scope and authorization, discovery, validation, controlled exploitation, post-exploitation, reporting, remediation and retest. Each phase has an exit condition. Do not move to exploitation before the scope and the evidence plan are agreed. The report and retest are part of the test, not an afterthought."
+  - "Use Nmap for discovery, OpenSSL for TLS and certificate checks, and Metasploit for module-based validation where the agent supports it. A web proxy such as Burp or ZAP and a packet capture tool complement them. Ready for Quantum is not a full penetration-testing platform."
+  - "An executive summary, the scope and window, the method, findings with reproduction steps, evidence, impact, affected assets, remediation and a retest plan. Keep the raw output and the target/agent/date. A finding without reproducible evidence is hard to remediate. Keep the executive summary short and the technical section reproducible."
 ---
-## Introduction to Network Penetration Testing
+A network penetration test is an authorized, time-bounded attempt to find and prove exploitable weaknesses. The value is in the scope, evidence and remediation, not in running the largest tool. This guide gives a practical methodology and shows where Nmap, OpenSSL and Metasploit fit.
 
-Network penetration testing, often referred to as pen testing, is a simulated cyber attack against your computer system to check for exploitable vulnerabilities. This process is crucial for organizations to understand their security posture and to identify weaknesses before malicious actors can exploit them. In this guide, we will explore the fundamentals of network penetration testing, its methodologies, tools, and best practices.
+**In Ready for Quantum**, the assistant delegates discovery and TLS checks to the Security expert and module-based validation to the Penetration expert. It can run Nmap, OpenSSL and Metasploit on a capable agent, but it is not a full penetration-testing platform. Start with the [diagnostics guide](https://readyforquantum.com/docs/diagnostics/) and the [assistant guide](https://readyforquantum.com/docs/assistant/).
 
-## What is Network Penetration Testing?
+## Before the test
 
-Network penetration testing involves assessing the security of a network by simulating an attack from malicious outsiders (black hat hackers) and insiders (employees with malicious intent). The goal is to identify vulnerabilities in the network infrastructure, applications, and configurations that could be exploited to gain unauthorized access or cause damage.
+- **Authorization:** written permission from the system owner, covering active testing, the exact targets and the window.
+- **Scope:** IPs, hostnames, ports, applications and excluded systems.
+- **Rules of engagement:** what is allowed, what is forbidden, who can stop the test and how.
+- **Window:** start and end time, time zone and change freeze.
+- **Data handling:** what evidence is collected, where it is stored and how it is destroyed.
+- **Contacts:** the technical owner, the escalation path and the emergency stop.
 
-### Types of Penetration Testing
+A test without those is a liability, not an assessment.
 
-1. **Black Box Testing**: The tester has no prior knowledge of the network or system. This simulates an external attack where the attacker has to gather information without any insider knowledge.
+## Black, gray and white box
 
-2. **White Box Testing**: The tester has full knowledge of the network, including architecture, source code, and configurations. This approach allows for a more thorough examination of the system.
+| Type | Tester knowledge | Simulates | Trade-off |
+|---|---|---|---|
+| Black box | Little or none | External attacker | Realistic; slower; may miss internal paths |
+| Gray box | Partial, such as a user account | Insider or limited attacker | Good balance for many engagements |
+| White box | Architecture, config, sometimes source | Deep review | Thorough; less realistic; more time |
 
-3. **Gray Box Testing**: This is a hybrid approach where the tester has partial knowledge of the system. It simulates an attack from a user with limited access, such as an employee.
+The choice changes the realism and the time required. It is not a maturity score.
 
-## The Penetration Testing Process
+## The phases
 
-The penetration testing process can be broken down into several key phases:
+| Phase | Output | Exit condition |
+|---|---|---|
+| Scope | Signed authorization and target list | Owner and tester agree |
+| Discovery | Open ports, services, versions | Enough to choose validation targets |
+| Validation | Confirmed weaknesses or false positives | Each candidate has evidence |
+| Exploitation | Controlled proof, if authorized | Impact is demonstrated without exceeding scope |
+| Post-exploitation | Access, privilege and data-flow evidence | The agreed objective is met |
+| Reporting | Findings, evidence, impact, remediation | The owner can act on it |
+| Remediation | Fixes and owners | Each finding has a decision |
+| Retest | Before/after evidence | The fix is verified or accepted |
 
-### 1. Planning and Preparation
+Do not skip validation and jump to exploitation. A scanner hit is a lead; a controlled proof is a finding.
 
-This initial phase involves defining the scope of the test, including the systems to be tested, the testing methods to be used, and the timeline. It’s essential to obtain proper authorization to avoid legal issues.
+## Which tools fit
 
-### 2. Information Gathering
+- **Nmap** for discovery and service detection. The `nmap` endpoint runs a recurring service scan; `run_nmap` is the on-demand equivalent.
+- **OpenSSL** for TLS and certificate checks. `https` covers trust and expiry; `run_openssl` gives protocol and chain detail.
+- **Metasploit** for module-based validation where the agent supports it. The one-shot path is `call_penetration_expert`; the persistent console is `call_live_penetration_expert`.
+- **A web proxy** such as Burp Suite or OWASP ZAP for application requests and manual testing. Metasploit is not a full web scanner.
+- **A packet capture tool** for protocol-level evidence when the engagement allows it.
 
-In this phase, the tester collects as much information as possible about the target network. This can include:
+The platform limits matter. Metasploit needs a capable Linux or Windows agent; Android and ESP32 cannot run it. ESP32 Nmap is a bounded TCP scan without NSE. State which agent produced each result.
 
-- **Network Mapping**: Identifying active devices, IP addresses, and services running on the network.
-- **OS Fingerprinting**: Determining the operating systems in use.
-- **Service Enumeration**: Identifying services and their versions running on the network.
+## Evidence
 
-### 3. Vulnerability Assessment
+For each finding, keep:
 
-Once sufficient information is gathered, the tester conducts a vulnerability assessment to identify potential weaknesses. This can be done using automated tools or manual techniques. Common vulnerabilities include:
+- the target, port and service;
+- the agent location and date;
+- the command or module and the options;
+- the raw output or a redacted excerpt;
+- the reproduction steps;
+- the impact and the affected data or access;
+- the remediation and the retest result.
 
-- Unpatched software
-- Misconfigured firewalls
-- Weak passwords
+A screenshot without the target and agent is weak evidence. A reproducible command with before/after output is stronger.
 
-### 4. Exploitation
+## Reporting
 
-In this phase, the tester attempts to exploit identified vulnerabilities to gain unauthorized access to the network. This step is critical as it demonstrates the potential impact of the vulnerabilities.
+A useful report has two layers:
 
-### 5. Post-Exploitation
+1. **Executive summary:** what was tested, the material risks, the decisions needed.
+2. **Technical findings:** reproduction, evidence, impact, remediation and retest.
 
-After gaining access, the tester assesses the extent of the compromise. This includes:
+Rank findings by impact and exploitability, not by tool output order. Separate confirmed findings from hypotheses. State what was not tested; a clean area is not the same as a tested area.
 
-- **Data Exfiltration**: Attempting to access and extract sensitive data.
-- **Privilege Escalation**: Trying to gain higher-level access within the network.
+## After the test
 
-### 6. Reporting
+- Assign an owner and a date to each finding.
+- Fix the highest-impact issues first.
+- Retest the fix, not just the scanner output.
+- Add a recurring check for the service that failed: `https` for TLS, `nmap` for service drift, `dns` for resolution.
+- Keep the report and the retest evidence together.
 
-The final phase involves documenting the findings in a comprehensive report. This report should include:
+The [endpoint reference](https://readyforquantum.com/docs/endpoints/) lists the recurring checks.
 
-- An executive summary for stakeholders
-- Detailed findings and evidence of vulnerabilities
-- Recommendations for remediation
+## Limits
 
-## Tools for Network Penetration Testing
+- A penetration test is a point-in-time sample, not a guarantee.
+- Authorization and the Acceptable Use Policy always apply.
+- Metasploit is not available on Android or ESP32; Nmap is bounded there.
+- A clean result does not prove the absence of vulnerabilities.
+- A test is not a compliance certification.
+- Ready for Quantum is not a full penetration-testing platform.
 
-Several tools are widely used in network penetration testing, each serving different purposes:
+## Next step
 
-- **Nmap**: A powerful network scanning tool used for network discovery and security auditing.
-- **Wireshark**: A network protocol analyzer that captures and displays data packets in real-time.
-- **Metasploit**: A penetration testing framework that allows testers to find and exploit vulnerabilities.
-- **Burp Suite**: A web application security testing tool that helps identify vulnerabilities in web applications.
-- **Nessus**: A vulnerability scanner that identifies vulnerabilities in systems and applications.
-
-## Best Practices for Network Penetration Testing
-
-1. **Define Clear Objectives**: Establish what you want to achieve with the penetration test, whether it’s compliance, risk assessment, or vulnerability identification.
-
-2. **Engage Qualified Professionals**: Ensure that the penetration testing team has the necessary skills and certifications, such as Certified Ethical Hacker (CEH) or Offensive Security Certified Professional (OSCP).
-
-3. **Regular Testing**: Conduct penetration tests regularly, especially after significant changes to the network or systems.
-
-4. **Remediation Follow-Up**: After the test, prioritize and address the identified vulnerabilities promptly.
-
-5. **Maintain Documentation**: Keep detailed records of the testing process, findings, and remediation efforts for future reference and compliance.
-
-## Conclusion
-
-Network penetration testing is an essential component of a robust cybersecurity strategy. By simulating real-world attacks, organizations can identify vulnerabilities and strengthen their defenses against potential threats. Following a structured approach and employing the right tools and practices will help ensure that your network remains secure in an ever-evolving threat landscape.
+For the Metasploit workflow, read [Metasploit with the AI assistant: a scoped workflow](https://blog.readyforquantum.com/posts/penetrationtestingwithmetasploitandtheassistant/). When you have written authorization and a defined scope, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=penetration-testing&utm_content=networkpenetrationtestingacomprehensiveguide) and start with the scope, not the scanner.

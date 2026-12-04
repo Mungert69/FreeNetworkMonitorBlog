@@ -1,62 +1,63 @@
 ---
-title: Implementing A Robust Incident Response Plan
+title: "Incident response: a practical plan for small teams"
 date: 2025-02-05T17:30:00
 image: /blogpics/apipicgen/ImplementingARobustIncidentResponsePlan-KAS3UYTPF4.jpg
-categories: ["Best Practices"]
+categories: ["Best Practices", "Compliance and Governance"]
 featured: false
 draft: false
 questions:
-  - "What is the primary purpose of an incident response plan (IRP)?"
-  - "Who should be included in the incident response team (IRT)?"
-  - "What are the key steps involved in the containment phase of an incident response plan?"
-  - "Why is the 'Lessons Learned' phase important in an incident response plan?"
-  - "How can organizations ensure their incident response plan remains effective over time?"
+  - "What are the phases?"
+  - "What does monitoring do?"
+  - "Who is on call?"
+  - "What evidence do I keep?"
+  - "What are the limits?"
 answers:
-  - "The primary purpose of an incident response plan is to outline the processes and procedures an organization should follow when a security incident occurs, ensuring a swift and effective response to minimize damage and recover operations."
-  - "The incident response team should include members from IT, security, legal, communications, and management, with clearly defined roles and responsibilities to ensure a coordinated response."
-  - "The containment phase involves short-term containment, such as isolating affected systems to prevent the spread of the incident, and long-term containment, which includes strategies to maintain business operations while addressing the incident."
-  - "The 'Lessons Learned' phase is important because it involves reviewing the incident and response process to identify successes and areas for improvement, documenting the incident thoroughly, and updating the IRP to adapt to evolving threats."
-  - "Organizations can ensure their IRP remains effective by regularly testing it through exercises and simulations, maintaining a clear communication strategy, integrating it with business continuity plans, and staying informed about the latest cybersecurity threats and trends."
+  - "Prepare, detect, contain, eradicate, recover and learn. A small team can run this with a one-page plan, a contact list and a decision log. The value is in the decisions made before the incident, not in a long document nobody reads."
+  - "It detects the service change that starts the investigation and stores the timeline. It does not contain or eradicate. Use alerts to trigger the plan, then use host, application and identity logs for the cause. It starts the response; it does not run it."
+  - "Name a primary and a backup, and a decision owner for containment. For a small team, the same person may wear several hats, but the names and the escalation path must be explicit. Test the contact list. The names matter more than the titles."
+  - "The alert, the timeline, the affected hosts, the actions taken, the evidence collected and the decisions. Keep it in one place. Do not copy personal data you do not need. Retain it for the agreed period. One place is better than five."
+  - "A plan does not replace tooling or judgement. Monitoring covers configured checks only. A containment action can cause its own outage. Legal, privacy and customer communication need their own owners. A plan is a decision aid, not a guarantee of safety."
 ---
-## Understanding the Importance of an Incident Response Plan
+A response plan is a set of decisions made before the pressure arrives. It does not need to be long. It needs named people, a contact path, a containment authority and a place to record what happened.
 
-In today's digital landscape, organizations face a myriad of threats ranging from cyberattacks to natural disasters. An incident response plan (IRP) is a crucial component of an organization's risk management strategy. It outlines the processes and procedures to follow when a security incident occurs, ensuring a swift and effective response to minimize damage and recover operations.
+**In Ready for Quantum**, alerts and host history start the timeline; the plan owns the response. Start with the [alerts guide](https://readyforquantum.com/docs/alerts/) and the [compliance guide](https://readyforquantum.com/docs/compliance/).
 
-### Key Components of an Incident Response Plan
+## The six phases
 
-1. **Preparation**
-   - **Risk Assessment**: Identify potential threats and vulnerabilities specific to your organization. This includes understanding the types of data you handle, the systems you use, and the potential impact of various incidents.
-   - **Team Formation**: Assemble an incident response team (IRT) comprising members from IT, security, legal, communications, and management. Clearly define roles and responsibilities to ensure a coordinated response.
-   - **Training and Awareness**: Conduct regular training sessions and simulations to prepare your team for real incidents. Ensure all employees are aware of the IRP and know how to report incidents.
+| Phase | Question | Output |
+|---|---|---|
+| Prepare | Who decides, who calls? | Contact list and authority |
+| Detect | What changed? | Alert and first timeline |
+| Contain | How do we limit it? | Decision and action log |
+| Eradicate | What is the cause? | Fix and verification |
+| Recover | Is it stable? | Service restored and watched |
+| Learn | What do we change? | Actions with owners |
 
-2. **Identification**
-   - **Detection Mechanisms**: Implement tools and technologies to monitor systems for unusual activity. This can include intrusion detection systems (IDS), security information and event management (SIEM) solutions, and regular audits.
-   - **Incident Classification**: Develop criteria for classifying incidents based on severity and impact. This helps prioritize responses and allocate resources effectively.
+## A one-page plan
 
-3. **Containment**
-   - **Short-term Containment**: Immediately isolate affected systems to prevent the spread of the incident. This may involve disconnecting devices from the network or disabling certain functionalities.
-   - **Long-term Containment**: Develop strategies to maintain business operations while addressing the incident. This could involve implementing temporary fixes or rerouting processes to unaffected systems.
+1. Name the incident owner and backup.
+2. List the escalation contacts.
+3. Define who can isolate or stop a service.
+4. Name the evidence location.
+5. Set the communication owner.
+6. Schedule a review after every incident.
 
-4. **Eradication**
-   - **Root Cause Analysis**: Investigate the incident to determine its origin and how it occurred. This step is crucial for preventing future incidents.
-   - **Removal of Threats**: Eliminate any malware, unauthorized access, or vulnerabilities that contributed to the incident. Ensure that all affected systems are cleaned and secured.
+## Where monitoring fits
 
-5. **Recovery**
-   - **System Restoration**: Restore systems to normal operations, ensuring that all vulnerabilities have been addressed. This may involve restoring data from backups or rebuilding systems.
-   - **Monitoring**: After recovery, closely monitor systems for any signs of residual threats or further incidents. This helps ensure that the incident has been fully resolved.
+It gives you the first signal and the service timeline. It does not tell you the cause inside the host. Use application, identity and network logs for that.
 
-6. **Lessons Learned**
-   - **Post-Incident Review**: Conduct a thorough review of the incident and the response process. Identify what worked well and what could be improved.
-   - **Documentation**: Maintain detailed records of the incident, including timelines, actions taken, and outcomes. This documentation is vital for compliance and future reference.
-   - **Plan Updates**: Use insights gained from the incident to update the IRP. Continuous improvement is essential to adapt to evolving threats.
+## Evidence
 
-### Best Practices for a Successful Incident Response Plan
+Keep the alert, the timeline, the affected hosts, the actions and the decisions. Minimise personal data. Store it securely and retain it for the agreed period.
 
-- **Regular Testing**: Conduct tabletop exercises and simulations to test the effectiveness of your IRP. This helps identify gaps and ensures that team members are familiar with their roles.
-- **Communication Strategy**: Develop a clear communication plan for internal and external stakeholders. This includes notifying affected parties, regulatory bodies, and the media if necessary.
-- **Integration with Business Continuity Plans**: Ensure that your IRP aligns with your organization's overall business continuity and disaster recovery plans. This holistic approach enhances resilience.
-- **Stay Informed**: Keep abreast of the latest threats and trends in cybersecurity. Regularly update your IRP to address new vulnerabilities and attack vectors.
+## Limits
 
-### Conclusion
+- A plan is not automation.
+- Monitoring covers configured checks.
+- Containment can cause an outage.
+- Legal and privacy need their own owners.
+- Authorization and the Acceptable Use Policy always apply.
 
-Implementing a robust incident response plan is not just a regulatory requirement; it is a strategic necessity for any organization. By preparing for incidents, responding effectively, and learning from experiences, organizations can significantly reduce the impact of security breaches and enhance their overall resilience. A well-crafted IRP not only protects assets but also builds trust with customers and stakeholders, ultimately contributing to the long-term success of the organization.
+## Next step
+
+For the detection boundary, read [threat detection and response: where monitoring fits](https://blog.readyforquantum.com/posts/deployingaifornetworkthreatdetectionandresponse/). To set up the first alert, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=security&utm_content=implementingarobustincidentresponseplan).

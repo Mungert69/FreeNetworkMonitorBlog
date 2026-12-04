@@ -1,81 +1,94 @@
 ---
-title: Real-Time Network Monitoring Detecting Anomalies Before They Become Threats
+title: "Real-time network monitoring: detect anomalies early"
 date: 2024-10-29T17:30:00
 image: /blogpics/apipicgen/RealTimeNetworkMonitoringDetectingAnomaliesBeforeTheyBecomeThreats-V06XVZTWDG.jpg
 categories: ["Network Monitoring"]
 featured: false
 draft: false
 questions:
-  - "What is real-time network monitoring and why is it important?"
-  - "What types of anomalies should organizations look for in real-time network monitoring?"
-  - "What tools are commonly used for real-time network monitoring?"
-  - "What strategies can organizations implement to improve anomaly detection in their networks?"
-  - "How does user behavior analytics (UBA) contribute to network security?"
+  - "What is real-time network monitoring?"
+  - "Which endpoint should I use to detect an anomaly?"
+  - "How do I stop one failed check from triggering an alert?"
+  - "Does Ready for Quantum predict outages?"
+  - "What does a gap in the chart mean?"
 answers:
-  - "Real-time network monitoring involves continuously observing network traffic and performance metrics to identify unusual patterns or behaviors that could indicate security threats or operational issues. It is important because it allows IT teams to detect anomalies early and respond swiftly, minimizing the risk of costly breaches, data loss, and reputational damage."
-  - "Organizations should monitor for unusual traffic patterns, unauthorized access attempts, changes in user behavior, device anomalies, and unauthorized configuration changes. These anomalies can indicate potential threats such as DDoS attacks, data exfiltration, compromised accounts, malware infections, or vulnerabilities."
-  - "Common tools include Intrusion Detection Systems (IDS), Security Information and Event Management (SIEM) solutions, network performance monitoring tools, User Behavior Analytics (UBA) solutions, and network traffic analysis tools. These tools help detect suspicious activity, analyze security data, and monitor network performance."
-  - "Organizations can establish baselines for normal network behavior, automate alerts for specific anomalies, regularly update monitoring tools with the latest threat intelligence, conduct periodic security audits, and train IT staff to recognize and respond to anomalies effectively."
-  - "User Behavior Analytics (UBA) analyzes user activity patterns to detect deviations from normal behavior, which can indicate compromised accounts or insider threats. By identifying unusual user actions, UBA helps organizations respond quickly to potential security incidents."
+  - "It is a set of recurring checks whose results become history, charts and alerts. Ready for Quantum runs each check from a selected agent and records the result. It is not continuous packet capture, an IDS or a SIEM. The cadence depends on the agent, endpoint and schedule, so treat real-time as near-real-time recurring observation."
+  - "Match the endpoint to the question. Use `icmp` for reachability, `http` or `https` for a web response, `httpfull` when rendering matters, `rawconnect` for a TCP port and `dns` for resolution. A check that answers the wrong question produces noise, not signal."
+  - "Availability alerts use the deployment's configured failure count, not a single missed poll. The default configuration requires five failed events (`DownCount > 4`), but it is configurable. Check the endpoint and monitor location first; a blocked probe or the wrong agent can look like an outage."
+  - "The predictive pipeline analyses latency windows with change and spike detectors and optional verification. It flags unusual latency behaviour; it does not guarantee a future outage and is not calibrated for BLE physical units. Treat it as a signal to investigate, not a forecast."
+  - "A gap can mean the agent was offline, the host was disabled, a check was skipped, or no usable reading was stored. Failures are shown separately from successful readings. A gap is not automatically an outage, and a flat line is not proof that the service was healthy for every user."
 ---
-In today’s digital landscape, where businesses rely heavily on interconnected systems and data flow, real-time network monitoring has become a critical component of cybersecurity. The ability to detect anomalies before they escalate into significant threats can save organizations from costly breaches, data loss, and reputational damage. This blog post delves into the importance of real-time network monitoring, the types of anomalies to look for, and the tools and strategies that can help organizations stay ahead of potential threats.
+Real-time network monitoring is not one continuous packet feed. It is a set of recurring checks whose results become history, charts and alerts. Ready for Quantum runs those checks from a chosen agent, records each result, and lets you tune the threshold so a transient failure does not become a false alarm. This guide shows which checks to use and how to read them.
 
-### Understanding Real-Time Network Monitoring
+**In Ready for Quantum**, you add a host with an address, an endpoint and a monitor location. The agent runs the check on its schedule; the dashboard keeps the readings, draws the chart and applies the alert rules. Start with the [endpoint reference](https://readyforquantum.com/docs/endpoints/) and the [chart guide](https://readyforquantum.com/docs/charts/) before you tune a production alert.
 
-Real-time network monitoring involves continuously observing network traffic and performance metrics to identify unusual patterns or behaviors that could indicate security threats or operational issues. This proactive approach allows IT teams to respond swiftly to potential problems, minimizing the risk of damage.
+## What real-time means here
 
-#### Key Components of Real-Time Network Monitoring
+A monitoring platform is not an IDS, a SIEM or a packet-capture appliance. Ready for Quantum does not inspect every packet, build a behavioural baseline of every user, or replace a security operations centre. It periodically asks a specific question from a specific place: is this service reachable, does it return the expected response, is the certificate valid, did the page content change, is the sensor reading in range?
 
-1. **Traffic Analysis**: Monitoring the flow of data across the network to identify unusual spikes or drops in traffic, which could indicate a DDoS attack or a data exfiltration attempt.
-   
-2. **Performance Metrics**: Keeping an eye on latency, bandwidth usage, and error rates to ensure that the network is functioning optimally and to detect any deviations from the norm.
+That distinction matters. A recurring check can tell you that a service failed five times in a row from one agent. It cannot tell you why without a diagnostic follow-up. It can show a latency pattern that looks unusual. It cannot prove that an outage will happen. Treat the platform as a visibility and alerting layer, not as a complete security analytics stack.
 
-3. **User Behavior Analytics (UBA)**: Analyzing user activity to identify anomalies that could suggest compromised accounts or insider threats.
+The cadence depends on the selected agent, the endpoint and the schedule. Timeout is the execution budget for a check, not the polling interval or a measurement limit. Skip cycles adjust how often a host runs; they do not change the meaning of a result.
 
-4. **Device Monitoring**: Tracking the status and performance of network devices such as routers, switches, and firewalls to ensure they are operating correctly and securely.
+## Choose the check that answers the question
 
-### Types of Anomalies to Detect
+| Question | Endpoint | What a result means | What it does not mean |
+|---|---|---|---|
+| Is the host reachable? | `icmp` | An echo reply was received | HTTP works; ICMP can be blocked |
+| Is the web service responding? | `http` / `https` | An HTTP response or TLS connection completed | The application is healthy for users |
+| Is the page rendering? | `httpfull` | A browser-capable agent loaded the page | Every user journey works |
+| Is the TCP port open? | `rawconnect` | A TCP connection was established | The application behind it is healthy |
+| Is DNS resolving? | `dns` | The selected agent resolved the name | Global DNS is healthy |
+| Is the certificate valid? | `https` | Trust and expiry were checked | The service is post-quantum ready |
+| Is a sensor reading in range? | `blebroadcast` | A supported advertisement was decoded | The device is online or healthy |
 
-Detecting anomalies is crucial for identifying potential threats. Here are some common types of anomalies that organizations should monitor:
+`http` can complete on a 4xx or 5xx response, so read the status and body rather than treating every response as success. `https` treats a certificate within seven days of expiry as a failed check. `httpfull` needs a browser-capable agent; Android restricts browser automation and ESP32 has no browser. Private addresses need a local agent, and one address can have several hosts with different endpoints, ports or arguments.
 
-1. **Unusual Traffic Patterns**: Sudden spikes in outbound traffic may indicate data exfiltration, while unexpected inbound traffic could suggest a DDoS attack.
+## An anomaly is a change in one of three signals
 
-2. **Unauthorized Access Attempts**: Multiple failed login attempts or logins from unusual locations can signal a brute-force attack or compromised credentials.
+| Signal | What changed | First thing to inspect |
+|---|---|---|
+| Availability | The configured number of checks failed | Endpoint, monitor location and failure threshold |
+| Measurement | A successful reading left the low/high range | The displayed unit and the limit values |
+| Latency pattern | The predictive pipeline saw an unusual change or spike | The chart, the agent and the service |
 
-3. **Changes in User Behavior**: If a user suddenly accesses sensitive data they typically do not interact with, it could indicate a compromised account.
+These are different conditions. A failed check is not a measurement breach; a measurement breach is not an outage; a predictive flag is not a forecast.
 
-4. **Device Anomalies**: Devices behaving erratically, such as sending excessive error messages or connecting to unauthorized networks, can be a sign of malware infection.
+## Set a baseline that produces useful alerts
 
-5. **Configuration Changes**: Unauthorized changes to network configurations can create vulnerabilities that attackers may exploit.
+An availability alert fires when the deployment's configured failure count is exceeded. The default processor configuration requires five failed events (`DownCount > 4`), but deployments can change it. If one missed poll emails you, the threshold is too tight for that check. Confirm the endpoint and the monitor location before raising the threshold; a blocked probe on the wrong network looks exactly like a failing service.
 
-### Tools for Real-Time Network Monitoring
+Measurement limits are optional low/high values in the displayed unit. Leave a field blank to disable it, keep low below high, and remember that equality is not a breach. A failed or missing reading is shown as unavailable, not as a physical value, so it does not become a limit breach by accident. A negative current or temperature can be a valid reading.
 
-To effectively monitor networks in real-time, organizations can leverage various tools and technologies:
+The predictive pipeline analyses latency windows with change and spike detectors, persistence and magnitude gates, and an optional verifier. It is not calibrated for BLE physical units and does not guarantee a future outage. Use it to decide where to look, not as a statement about what will happen. The [alert guide](https://readyforquantum.com/docs/alerts/) explains the three alert types and the reset behaviour.
 
-1. **Intrusion Detection Systems (IDS)**: These systems monitor network traffic for suspicious activity and can alert administrators to potential threats.
+## Read the chart without misreading it
 
-2. **Security Information and Event Management (SIEM)**: SIEM solutions aggregate and analyze security data from across the network, providing insights into potential threats and compliance issues.
+Charts support the last hour, 24 hours, 7 days, 30 days and custom ranges up to 90 days. Long ranges are reduced to 160 buckets with up to six retained samples per bucket, for a maximum of 960 points. Summaries use all available successful readings; failures are counted separately.
 
-3. **Network Performance Monitoring Tools**: These tools help track the performance of network devices and applications, ensuring that any performance-related anomalies are quickly identified.
+Failures appear as red downward arrows below the axis. Limit violations are coloured or outlined points and reference lines based on the **current** limits. They are not a historic log of which point sent an alert. If you edit a limit, old points can change colour because the current limit is applied to the whole range. Read the markers with the failure arrows and the gaps, not as a notification history.
 
-4. **User Behavior Analytics (UBA) Solutions**: UBA tools analyze user activity patterns to detect deviations that may indicate security incidents.
+## What this does not replace
 
-5. **Network Traffic Analysis Tools**: These tools provide deep insights into network traffic, helping to identify anomalies and potential security threats.
+- It is not packet capture, an IDS, a SIEM or user-behaviour analytics.
+- It does not build an autonomous model of every user and device, or act on its own.
+- It does not prove that no threat exists because a check passed.
+- Predictive alerts do not guarantee an outage and are not calibrated for BLE units.
+- Feature and cadence depend on the plan, selected agent and installed dependencies.
 
-### Strategies for Effective Anomaly Detection
+## A practical setup
 
-Implementing real-time network monitoring is not just about having the right tools; it also requires a strategic approach:
+1. Write down the question the host should answer, then choose the endpoint that answers it.
+2. Choose the monitor location; use a local agent for private addresses.
+3. Add the host, set the port or arguments, and enable it.
+4. Watch a baseline window before setting a threshold or limit.
+5. Set the availability threshold from observed behaviour, not a guess.
+6. Add low/high limits only for numeric readings whose units you know.
+7. Verify the account email and notification preferences.
+8. Review the chart and alert state after a week, then adjust one setting at a time.
 
-1. **Establish Baselines**: Understanding normal network behavior is crucial for identifying anomalies. Organizations should establish baselines for traffic patterns, user behavior, and device performance.
+## Verify and next step
 
-2. **Automate Alerts**: Set up automated alerts for specific anomalies to ensure that IT teams can respond quickly to potential threats.
+After a failure, check the chart for the failure arrows, confirm which endpoint and agent produced the result, and read the returned status before changing anything. If the alert is latched, reset it only after you have verified the condition; resetting does not repair the target.
 
-3. **Regularly Update Monitoring Tools**: Cyber threats are constantly evolving, so it’s essential to keep monitoring tools updated with the latest threat intelligence and capabilities.
-
-4. **Conduct Regular Audits**: Periodic audits of network security and monitoring practices can help identify gaps and improve overall security posture.
-
-5. **Train Staff**: Ensure that IT staff are trained in recognizing and responding to anomalies effectively. Regular training can help them stay updated on the latest threats and best practices.
-
-### Conclusion
-
-Real-time network monitoring is an essential practice for organizations looking to safeguard their digital assets. By detecting anomalies before they escalate into serious threats, businesses can protect themselves from potential breaches and maintain operational integrity. Investing in the right tools, establishing effective monitoring strategies, and fostering a culture of security awareness are all critical steps in building a robust defense against cyber threats. As the digital landscape continues to evolve, so too must the strategies employed to protect it.
+If the symptom is a host-down alert, read [how to diagnose host-down outages in real time](https://blog.readyforquantum.com/posts/hostdowndiagnosingoutagesinrealtimewiththeassistant/) for the diagnostic follow-up. For the wider monitoring model, compare the [available agents](https://readyforquantum.com/docs/platforms/) and then [compare current plans](https://readyforquantum.com/subscription/?utm_source=blog&utm_medium=article&utm_campaign=network-monitoring&utm_content=realtimenetworkmonitoringdetectinganomaliesbeforetheybecomethreats).

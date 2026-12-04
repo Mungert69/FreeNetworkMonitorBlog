@@ -1,65 +1,95 @@
 ---
-title: AI-Powered Penetration Testing Using Metasploit To Secure Your Network
+title: AI-assisted penetration testing with Metasploit
 date: 2024-11-29T03:53:51
 image: /blogpics/apipicgen/AIPoweredPenetrationTestingUsingMetasploitToSecureYourNetwork-PVZT4L6TTV.jpg
 categories: ["Penetration Testing"]
 featured: false
 draft: false
 questions:
-  - "What is the first step before performing a penetration test using the Quantum Network Monitor Assistant?"
-  - "How do you select the appropriate Metasploit module for a penetration test?"
-  - "How does the Quantum Network Monitor Assistant help in running penetration tests?"
-  - "What should you do after the penetration test results are provided by the assistant?"
-  - "How can I start using the Quantum Network Monitor Assistant for penetration testing?"
+  - "What does AI-powered penetration testing mean here?"
+  - "How do I choose a Metasploit module?"
+  - "Can the assistant run an exploit?"
+  - "How do I validate a fix?"
+  - "How do I start?"
 answers:
-  - "The first step is to identify your target system or network, such as a server, web application, or network device, and ensure you have the proper permissions to test it to avoid legal issues."
-  - "You choose a Metasploit module based on your testing objectives. For example, use exploit modules to exploit vulnerabilities, auxiliary modules for scanning and discovery, or post-exploitation modules for actions after gaining access."
-  - "The assistant integrates with Metasploit and guides you through the process, including selecting an agent location to run tests, executing specific modules with parameters, and providing updates and summaries of the test results."
-  - "After reviewing the vulnerabilities found, you should take follow-up actions such as patching the vulnerabilities and re-running penetration tests to confirm that the issues have been resolved."
-  - "You can start by clicking the assistant icon at the bottom right of the page, then follow the guided steps to identify your target, select Metasploit modules, run tests, and review results."
+  - "It means the assistant helps you search modules, read their options, run the selected module and interpret the output. It does not scan or exploit on its own. You still define the authorized target and window, confirm the options and validate the result. The engineer stays in control of scope and risk."
+  - "Start with an auxiliary scanner when you need discovery or a non-destructive check. Use an exploit module only with explicit approval, a rollback plan and a clear expected impact. Post-exploitation modules come after access, not before. Use `search_metasploit_modules` and `get_metasploit_module_info` to confirm the module and its options."
+  - "It can run an exploit module if you have written authorization, the target is in scope and the module is explicitly approved. The assistant delegates to the Penetration expert, which uses `run_metasploit`. It does not choose an exploit for you or expand the scope. Prefer an auxiliary check first, and state the risk before running an exploit."
+  - "Re-run the same module against the same target after the change and compare the output. A refused anonymous login or a changed version is evidence that the configuration changed. It is not proof that every path is safe. Keep the before and after outputs with the target, module, options and agent."
+  - "Get written authorization, name the targets and window, choose an agent with `get_agents`, run a non-invasive pre-scan with `call_security_expert`, then ask the assistant to delegate the module search and run with `call_penetration_expert`. Use `call_live_penetration_expert` only when a session or handler must survive between calls."
 ---
-In the realm of network security, penetration testing plays a crucial role in identifying vulnerabilities before malicious actors can exploit them. With the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open)'s integration of Metasploit, performing targeted penetration tests has never been easier. This post will guide you through the steps to leverage the assistant's capabilities for effective penetration testing.
+AI-assisted penetration testing means the assistant helps you choose, run and interpret a Metasploit module; it does not scan or exploit on its own. You still define the authorized target and window, confirm the module options and validate the result. This guide shows where the assistant helps and where the engineer stays in control.
 
-### Step 1: Identify Your Target
+**In Ready for Quantum**, `call_security_expert` runs the Nmap pre-scan, `call_penetration_expert` runs a one-shot module workflow, and `call_live_penetration_expert` owns a persistent console. The Penetration expert uses `search_metasploit_modules`, `get_metasploit_module_info` and `run_metasploit`; the Live Penetration expert uses `interact_msfconsole`. Start with the [diagnostics guide](https://readyforquantum.com/docs/diagnostics/) and the [assistant guide](https://readyforquantum.com/docs/assistant/).
 
-Before performing any penetration test, it's essential to identify the target system or network. This could be a server, web application, or network device that you want to assess for vulnerabilities. Make sure you have the right permissions to test the target to avoid legal issues.
+## What AI-powered does and does not mean
 
-### Step 2: Choose Your Metasploit Module
+The assistant is a workflow layer. It can translate a request into a module search, read the module's required options, run the module from a chosen agent and summarise the output. It can keep a live console for a stateful engagement.
 
-Metasploit offers various modules for different kinds of tests, such as exploit modules, auxiliary modules, and post-exploitation modules. Depending on your objectives, you'll need to specify which module to use. For example, if you're looking to discover vulnerabilities in a web application, you might choose an auxiliary scanner module.
+It does not decide that a target is vulnerable, choose an exploit without approval, expand the scope, brute force credentials or keep testing after the window closes. A module result is evidence about one attempt from one agent, not a certificate that the target is secure or compromised.
 
-### Step 3: Engage the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open)
+## Choose the module type
 
-Once you've determined your target and selected the appropriate Metasploit module, it's time to utilize the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open). The assistant can seamlessly engage the Metasploit framework. Here’s how to do it:
+| Module type | Use | Risk and control |
+|---|---|---|
+| Auxiliary | Discovery, version checks, banners, anonymous-login checks | Lower risk; still confirm the target and options |
+| Exploit | Attempt to use a specific vulnerability | Requires explicit approval, a rollback plan and a stated impact |
+| Post-exploitation | Actions after access | Only after a session exists and the engagement allows it |
 
-- **User:** "Run a TCP port scan on example.com using Metasploit."
+Start with an auxiliary scanner. Use an exploit module only when the objective, authorization and rollback are clear. A module name is not a finding; the options and target still have to match the scope.
 
-- **Assistant:** "Please select an agent location for executing the TCP port scan."
+## The workflow
 
-(At this point, the assistant will present the user with available agents for running the test. The user will choose one and proceed.)
+1. **Scope:** written authorization, exact targets, ports, window and stop owner.
+2. **Agent:** choose a capable Linux or Windows agent with `get_agents`; Android and ESP32 cannot run Metasploit.
+3. **Pre-scan:** ask the assistant to delegate an authorized service scan to the Security expert.
+4. **Search:** ask the Penetration expert to search modules with `search_metasploit_modules`.
+5. **Inspect:** read `get_metasploit_module_info` for the required options.
+6. **Run:** call `run_metasploit` with the module, exact target and confirmed options.
+7. **Read:** separate the module output from the interpretation.
+8. **Validate or monitor:** re-run the affected module after a fix, or add a recurring host.
 
-### Step 4: Running the Penetration Test
+The pre-scan is covered in [how to run an Nmap scan through the AI assistant](https://blog.readyforquantum.com/posts/runningnmapscansthroughthequantumnetworkmonitorassistant/). The full Metasploit control flow, including cancellation and the live console, is in [Metasploit with the AI assistant: a scoped workflow](https://blog.readyforquantum.com/posts/penetrationtestingwithmetasploitandtheassistant/).
 
-After selecting the appropriate agent location, you will need to provide an instruction set for the test. For example, if you are looking to run a specific exploit, provide the necessary parameters such as the target address and any options required for the module:
+## One-shot or live
 
-- **User:** "Run the `exploit/windows/smb/ms17_010_eternalblue` module on 192.168.1.10."
+Use the one-shot path (`call_penetration_expert`) for a bounded module run: search, inspect, run, read. Use the live path (`call_live_penetration_expert`) only when a session, handler or console state must survive between calls. The live path owns `interact_msfconsole`; close it when the engagement ends.
 
-- **Assistant:** "The penetration test using the EternalBlue exploit is in progress. I will update you once it's complete."
+## Read the result
 
-### Step 5: Review the Results
+| Output | What it means | What it does not mean |
+|---|---|---|
+| A version or banner | The service responded with that information | The service is vulnerable |
+| Anonymous login succeeds | The service accepted an anonymous login | The host is compromised |
+| A session is established | The module gained a session | The engagement is complete or safe to expand |
+| The module fails | The attempt did not succeed | The target is patched |
 
-Once the penetration test is completed, the assistant will summarize the findings and any vulnerabilities detected. This information is crucial for deciding on the next steps in your security strategy.
+Validate the finding against the version, configuration and the module's own caveats. A clean auxiliary check does not prove the absence of vulnerabilities. A failed exploit does not prove the target is secure.
 
-- **Assistant:** "The penetration test on 192.168.1.10 has been completed. Vulnerabilities found: MS17-010 - EternalBlue is applicable. Immediate action is recommended to mitigate these risks."
+## Capture evidence
 
-### Step 6: Follow-Up Actions
+Keep the target, module, options, agent, start and end time and the raw output together. A summary without the target and agent is weak evidence. If a job is cancelled, label the output partial. If a module is re-run after a fix, keep the before and after results side by side.
 
-With the identified vulnerabilities, you can take various actions:
-- **Remediation:** Patch the vulnerabilities found during the test.
-- **Re-testing:** After applying fixes, re-run penetration tests to ensure that all vulnerabilities have been resolved.
+## Guardrails
 
-By utilizing the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) integrated with Metasploit, you can conduct targeted penetration tests with ease and ensure the security of your network against potential threats.
+- Written authorization and the Acceptable Use Policy come first.
+- Keep the target list exact; do not add a reachable host because it is interesting.
+- Require explicit approval for an exploit module.
+- Do not brute force credentials unless that is separately authorized.
+- Use a capable Linux or Windows agent; Windows needs a separate Metasploit Framework install.
+- Close a live console when the engagement ends.
+- Do not describe the assistant as an autonomous hacker or a replacement for the engineer.
 
-### Explore Further
+## Turn findings into monitoring
 
-Integrating artificial intelligence into penetration testing enhances your ability to safeguard networks proactively. To try it out for yourself and explore further functionalities, don’t hesitate to click the assistant icon at the bottom right of the page. Happy testing!
+After remediation, add a recurring check for the service that mattered:
+
+- `add_host` with the `nmap` endpoint for service discovery.
+- `add_host` with the `nmapvuln` endpoint for script-based checks on a capable .NET agent.
+- `get_host_data` with dataset 0 to read the latest result.
+
+That catches new ports and service drift without running Metasploit continuously. The [endpoint reference](https://readyforquantum.com/docs/endpoints/) lists the recurring checks, and the platform documentation explains agent coverage.
+
+## Next step
+
+Read [Metasploit with the AI assistant: a scoped workflow](https://blog.readyforquantum.com/posts/penetrationtestingwithmetasploitandtheassistant/) for the detailed control flow, then [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=penetration-testing&utm_content=aipoweredpenetrationtestingusingmetasploittosecureyournetwork) with a written scope and a defined stop owner.

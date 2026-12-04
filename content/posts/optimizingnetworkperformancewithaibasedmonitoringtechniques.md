@@ -1,67 +1,68 @@
 ---
-title: Optimizing Network Performance With AI-Based Monitoring Techniques
+title: "Network performance monitoring: a practical method"
 date: 2024-11-16T17:30:00
 image: /blogpics/apipicgen/OptimizingNetworkPerformanceWithAIBasedMonitoringTechniques-DRFQGEQQO7.jpg
-categories: ["Network Monitoring"]
+categories: ["Performance and Capacity", "Network Monitoring"]
 featured: false
 draft: false
 questions:
-  - "What is the Network Monitor Assistant and how does it help optimize network performance?"
-  - "How can I add a new host for monitoring using the Network Monitor Assistant?"
-  - "What types of security assessments can the Network Monitor Assistant perform?"
-  - "How does conducting Nmap scans with the assistant help in network optimization?"
-  - "Where can I access the Network Monitor Assistant to try out its features?"
+  - "Where do I start?"
+  - "Which metrics matter?"
+  - "Is latency the same as bandwidth?"
+  - "When do I change the check?"
+  - "What are the limits?"
 answers:
-  - "The Network Monitor Assistant is an AI-based tool that helps network administrators enhance network efficiency and reliability by allowing them to add and monitor hosts, run security assessments, and conduct Nmap scans for open ports."
-  - "You can add a new host by instructing the assistant with a command like 'Add a new host with the address example.com using HTTP monitoring.' The assistant will then add the host and start monitoring it via the specified protocol."
-  - "The assistant can perform vulnerability scans by calling external tools to identify potential security threats on your network, helping you address vulnerabilities that could impact network performance."
-  - "Nmap scans identify open ports and services running on your network devices, which helps you manage bandwidth and resources more effectively by making informed decisions about resource allocation and network configuration."
-  - "You can access the Network Monitor Assistant by clicking the assistant icon located at the bottom right of the interface or webpage."
+  - "Add the service on `https` for response time, availability and certificate state, and on `icmp` for path latency. Use an agent near the users. Read the chart over 7, 30 or 90 days before drawing a conclusion from one reading."
+  - "Response time, failure rate, gaps and the spread between locations. A rising median is a trend; a single spike is an event. Certificate expiry is a separate signal. Together they tell you whether the service is getting slower or less reliable."
+  - "No. A check measures the time to a response, not the capacity of the link or the server. It can show that a service is slower without telling you whether the cause is bandwidth, CPU, a database or a downstream dependency."
+  - "Change one property at a time: timeout, port, endpoint or agent. Use `edit_host` and confirm with `get_host_list`. A longer timeout reduces false failures but delays a real one. Record the change so the next comparison is honest, and revert it if the evidence does not improve."
+  - "A check covers one target from one agent at a time. It does not measure every user, every route or internal resource use. Use it with host metrics and provider data when the question is capacity rather than availability, and keep that boundary explicit in the report."
 ---
-In today's fast-paced digital landscape, optimizing network performance is crucial for businesses and organizations. With the advent of AI-based monitoring techniques, network administrators can leverage advanced tools to enhance their network's efficiency and reliability. The [Network Monitor Assistant](https://readyforquantum.com/?assistant=open) is a powerful tool that can help you implement these techniques effectively. Click the assistant icon at the bottom right to try it out!
+Performance work starts with a baseline, not a tuning knob. Measure the service over a range, compare locations, then change one thing. Monitoring gives you response time, failures and gaps; it does not measure the link or the server internals.
 
-### Use Case 1: Adding and Monitoring Hosts
+**In Ready for Quantum**, `get_host_data` returns the reading, the chart shows the range, and `edit_host` changes the check. Start with the [chart guide](https://readyforquantum.com/docs/charts/) and the [monitoring guide](https://readyforquantum.com/docs/monitoring/).
 
-One of the first steps in optimizing network performance is to monitor the hosts within your network. The Network Monitor Assistant allows you to easily add new hosts and set up monitoring parameters.
+## The signals
 
-**Example Interaction:**
+| Signal | What it suggests |
+|---|---|
+| Rising median response time | The service or path is getting slower |
+| Growing failure rate | Reliability is degrading |
+| Gaps | The agent or host is unstable |
+| Wide location spread | A regional path or edge issue |
+| Certificate near expiry | A future outage with a known date |
 
-- **User:** "Add a new host with the address example.com using HTTP monitoring."
-- **Assistant:** "Host example.com has been added and is now being monitored via HTTP."
+Use the median and the failure count together. A fast response with occasional timeouts is a different problem from a uniformly slow service.
 
-Once the host is added, you can retrieve monitoring data to analyze its performance.
+## A method
 
-**Example Interaction:**
+1. Pick the window that matches the question.
+2. Record the baseline: median, failures and gaps.
+3. Change one property.
+4. Wait for enough readings.
+5. Compare the same window and the same agent.
 
-- **User:** "Show me the latest data for the host example.com."
-- **Assistant:** "Here is the latest monitoring data for example.com: Response time 120ms, status: active."
+Do not compare a reading taken during a deploy with one from a quiet week and call it a trend.
 
-This data can help you identify any performance issues early on.
+## What to tune
 
-### Use Case 2: Running Security Assessments
+- **Timeout** is the execution budget. Raise it for a slow but healthy endpoint; lower it when a slow response is itself the failure.
+- **Skip cycles** adjust cadence, not sensitivity.
+- **Limits** apply to measurements, not to failed checks.
+- **Agent** changes the vantage point.
 
-To ensure optimal network performance, it's essential to conduct regular security assessments. The Network Monitor Assistant can call external tools to perform vulnerability scans, helping you identify potential threats that could impact performance.
+## What it cannot tell you
 
-**Example Interaction:**
+Bandwidth utilisation, CPU, memory, disk, queue depth and database time are outside the check. A slower response is a symptom; the resource is elsewhere.
 
-- **User:** "Can you scan the domain example.com for vulnerabilities?"
-- **Assistant:** "Running a vulnerability scan on example.com. Please wait..."
-- **Assistant:** "Scan complete: No critical vulnerabilities found."
+## Limits
 
-By addressing vulnerabilities, you can prevent potential disruptions in network performance.
+- One target, one agent, one check.
+- Predictive alerts flag latency patterns; they do not forecast capacity.
+- A quiet period is not proof of headroom.
+- A single sample is weak evidence.
+- Authorization and the Acceptable Use Policy always apply.
 
-### Use Case 3: Conducting Nmap Scans for Open Ports
+## Next step
 
-Another effective technique for optimizing network performance is to conduct Nmap scans to identify open ports and services running on your network. This information can help you manage bandwidth and resources more effectively.
-
-**Example Interaction:**
-
-- **User:** "Scan my network 192.168.0.0/24 for open ports."
-- **Assistant:** "Running an Nmap scan on the network 192.168.0.0/24. Please wait..."
-- **Assistant:** "Scan complete: Found open ports on 3 devices."
-
-With this information, you can make informed decisions about resource allocation and network configuration.
-
-### Conclusion
-
-The Network Monitor Assistant provides a comprehensive suite of tools to optimize network performance through AI-based monitoring techniques. From adding and monitoring hosts to conducting security assessments and Nmap scans, the assistant empowers you to maintain a robust and efficient network. Explore the various functionalities of the assistant and discover how it can enhance your network security and monitoring needs by clicking the assistant icon at the bottom right!
+For the capacity question, read [capacity planning from monitoring data: signals and limits](https://blog.readyforquantum.com/posts/aiassistedcapacityplanning/). To start a baseline, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=monitoring&utm_content=optimizingnetworkperformancewithaibasedmonitoringtechniques).

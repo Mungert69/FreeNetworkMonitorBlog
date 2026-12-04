@@ -1,190 +1,121 @@
 ---
-title: Creating And Deploying Custom Command Processors With The Assistant
+title: Build a custom command processor with the assistant
 date: 2025-11-19T09:00:00
 image: /blogpics/apipicgen/creatinganddeployingcustomcommandprocessorswiththeassistant-BUZWYB04ON.jpg
 categories: ["Custom Development", "DevOps"]
 featured: false
 draft: false
 questions:
-  - "Why did the walkthrough first call get_agents before creating the processor?"
-  - "What arguments does the DiskSpaceCheck processor support?"
-  - "How can I tell whether the processor found a warning or an error?"
-  - "Can I retrieve the processor source code after deploying it?"
-  - "Is it possible to modify or remove the processor later?"
+  - "Why call get_agents first?"
+  - "What does the processor class need?"
+  - "How do I run and read it?"
+  - "Can I retrieve, update or delete the source?"
+  - "Where does it run?"
 answers:
-  - "Because the processor has to be created on a specific agent. The get_agents call lists available machines and environments so the user can choose the right target, such as the Windows server used for the disk space check."
-  - "It supports --path to choose the drive or directory to inspect and --warn to set the warning threshold percentage. If not provided, it defaults to the system drive and a 10% warning threshold."
-  - "The processor uses exit codes and output content. Exit code 0 means OK, exit code 2 means a warning threshold was triggered, and exit code 1 means an error occurred. In the updated version, stdout also returns JSON with fields like Status and Message to make parsing easier."
-  - "Yes. The walkthrough shows a call to retrieve the current source for the DiskSpaceCheck processor from the agent, which lets you review it and store it in version control."
-  - "Yes. The post demonstrates both updating the processor with new C# source and deleting it entirely. That means you can iterate on functionality over time and remove the processor when it is no longer needed."
+  - "The processor is compiled and run on a specific agent, so first choose an agent that supports dynamic .NET command processors. `get_agents` lists the locations; a cloud agent, a local Windows server and a Linux host have different capabilities. Android and ESP32 cannot load dynamic C#."
+  - "The class name must be `<Type>CmdProcessor` and it must inherit `CmdProcessor`. Include a constructor, override `RunCommand(string arguments, CancellationToken, ProcessorScanDataObj?)` and override `GetCommandHelp()`. Include the required using statements and keep the source complete, because the agent compiles it. The agent rejects a source that does not match the required shape."
+  - "The assistant delegates to `call_cmd_processor_expert`; the expert uses `run_cmd_processor` with `cmd_processor_type`, `arguments` and `agent_location`. Read stdout, stderr and the exit code. Structured JSON output is easier to parse, but it does not replace a clear exit code and a help string."
+  - "Yes. `get_cmd_processor_list` shows what exists, `get_cmd_processor_source_code` returns the deployed source, `add_cmd_processor` adds or updates it, and `delete_cmd_processor` removes it. Store the source in version control so a later update is reviewable. Keep the retrieved source with the deployment date so you can compare the next version."
+  - "It runs on a capable .NET agent with the agent's permissions. Android and ESP32 do not load dynamic C#; ESP32 has a fixed set of 9 bounded commands. Review the code before deploying, avoid secrets in output, and do not run a destructive command without explicit approval."
 ---
-In this walkthrough, we’ll show how a user and the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) collaborate to create, upload, and test a custom .NET command processor for advanced automation—end to end. Along the way, we’ll demonstrate the relevant function calls, how to interpret responses, and how each step informs the next action. If you want to try these steps yourself, open the Quantum Network Monitor Assistant at https://readyforquantum.com/?assistant=open.
+A command processor is a one-off .NET task that runs on a capable agent. The assistant can list, create, run, inspect and delete one through the Command Processor expert; it does not compile code on the ESP32 or run dynamic C# on Android. This guide shows the lifecycle and the guardrails.
 
-User: I need a custom .NET processor that checks disk space on a Windows server and returns a warning if free space drops below a threshold. Can we build it, upload it, and test it?
+**In Ready for Quantum**, the primary assistant calls `call_cmd_processor_expert` with a message and an `agent_location`. The expert uses `get_cmd_processor_list`, `get_cmd_processor_help`, `get_cmd_processor_source_code`, `add_cmd_processor`, `run_cmd_processor` and `delete_cmd_processor`. Start with the [automation guide](https://readyforquantum.com/docs/automation/) and the [assistant guide](https://readyforquantum.com/docs/assistant/).
 
-Assistant: Great idea. First, let’s find an agent to host and run your processor. We’ll list your available agents so you can choose a target machine.
+## Command processor, Connect or AgentFlow?
 
-Function call we’d use:
-```json
+| Need | Use | Runs |
+|---|---|---|
+| A one-off task with arguments | Command processor | On request |
+| A periodic check with history and alerts | Connect | On the monitoring schedule |
+| A saved multi-step workflow | AgentFlow | When you run the flow |
+
+A command processor is not a monitoring endpoint. It does not create history or alerts by itself. If the task should recur, build a Connect or add a host with the matching endpoint.
+
+## Before you build
+
+- Choose a capable .NET agent with `get_agents`; confirm it can load dynamic command processors.
+- Check what already exists with `get_cmd_processor_list`; do not duplicate a built-in command.
+- Define the inputs, the exit codes and the output format.
+- Decide what the command must never do: delete data, restart a service, change a firewall or print a secret.
+- Plan how you will review the source and who approves a deployment.
+
+## The lifecycle
+
+1. **Choose the agent:** `get_agents`.
+2. **List:** `get_cmd_processor_list` on that agent.
+3. **Create or update:** `add_cmd_processor` with `cmd_processor_type`, `source_code` and `agent_location`.
+4. **Confirm the contract:** `get_cmd_processor_help` for usage and options.
+5. **Run:** `run_cmd_processor` with `cmd_processor_type`, `arguments` and `agent_location`.
+6. **Read:** stdout, stderr and the exit code.
+7. **Inspect:** `get_cmd_processor_source_code` for review and version control.
+8. **Delete:** `delete_cmd_processor` when it is no longer needed.
+
+The assistant should return the function result, the agent and the command output. A description of what the expert would do is not evidence that the processor was created or run.
+
+## The class contract
+
+The source must be a command processor, not a standalone console program. A standalone `Main` will not compile into the framework.
+
+```csharp
+public class DiskSpaceCheckCmdProcessor : CmdProcessor
 {
-  "name": "functions.get_agents",
-  "arguments": {
-    "detail_response": false
-  }
+    public DiskSpaceCheckCmdProcessor(
+        ILogger logger,
+        ILocalCmdProcessorStates states,
+        IRabbitRepo rabbitRepo,
+        NetConnectConfig netConfig)
+        : base(logger, states, rabbitRepo, netConfig) { }
+
+    public override Task<ResultObj> RunCommand(
+        string arguments,
+        CancellationToken cancellationToken,
+        ProcessorScanDataObj? scan = null)
+    {
+        // parse arguments, run the check, return ResultObj
+    }
+
+    public override string GetCommandHelp()
+        => "Usage: DiskSpaceCheck --path C:\\ --warn 10";
 }
 ```
-How we interpret the response: The system returns a short list of agent locations and capabilities, e.g.:
-- Scanner - EU (cloud)
-- Home Office - Mac mini
-- Branch Office - Windows Server
 
-We’ll target “Branch Office - Windows Server” for a Windows-based disk check.
+Use the required using statements, keep the class name aligned with `cmd_processor_type`, and make the source complete. The agent compiles it, so a missing using directive or a helper class outside the submitted source is a deployment failure.
 
-Assistant: I’ll check what command processors you already have on that Windows agent.
+## Run and read the result
 
-Function call we’d use:
-```json
-{
-  "name": "functions.call_cmd_processor_expert",
-  "arguments": {
-    "agent_location": "Branch Office - Windows Server",
-    "message": "List available cmd processors on this agent. I am authorized to perform this action."
-  }
-}
-```
-How we interpret the response: The expert typically returns a list like:
-- NetDiag
-- ServiceRestarter
-- (none related to disk checks yet)
-That tells us we’re clear to add a new one.
+Ask the assistant to run the processor with exact arguments:
 
-Assistant: Let’s create a new .NET command processor named “DiskSpaceCheck” with two arguments:
-- --path (optional): drive or directory to inspect; defaults to system drive
-- --warn (optional): warn if free percentage is below this value; defaults to 10
+> Run `DiskSpaceCheck` on the selected agent with `--path C:\ --warn 15` and return stdout, stderr and the exit code.
 
-We’ll provide the full source code in our creation request so the expert can compile and install it on the chosen agent.
+The expert uses `run_cmd_processor`. A useful convention is exit code `0` for OK, `2` for a warning and `1` for an error, with structured JSON on stdout. That makes automation easier, but the exit code and help text still matter. Do not parse a human-readable string if the processor can emit JSON.
 
-Function call we’d use:
-```json
-{
-  "name": "functions.call_cmd_processor_expert",
-  "arguments": {
-    "agent_location": "Branch Office - Windows Server",
-    "message": "Create a new cmd processor named 'DiskSpaceCheck'. I am authorized to perform this action. Source code (C# .NET):\n\nBEGIN SOURCE\nusing System;\nusing System.IO;\n\npublic class DiskSpaceCheck\n{\n    public static int Main(string[] args)\n    {\n        string path = Environment.GetFolderPath(Environment.SpecialFolder.System);\n        long warnPercent = 10; // default warn threshold\n\n        for (int i = 0; i < args.Length; i++)\n        {\n            if (args[i] == \"--path\" && i + 1 < args.Length) path = args[++i];\n            else if (args[i] == \"--warn\" && i + 1 < args.Length) warnPercent = long.Parse(args[++i]);\n            else if (args[i] == \"-h\" || args[i] == \"--help\")\n            {\n                Console.WriteLine(\"Usage: DiskSpaceCheck --path C:\\\\ --warn 10\");\n                Console.WriteLine(\"Checks free space percentage and returns exit code 2 if below warn.\");\n                return 0;\n            }\n        }\n\n        try\n        {\n            string root = Path.GetPathRoot(path) ?? path;\n            var di = new DriveInfo(root);\n            long free = di.AvailableFreeSpace;\n            long total = di.TotalSize;\n            double pct = total > 0 ? (free * 100.0 / total) : 0.0;\n\n            Console.WriteLine($\"OK: {pct:F1}% free on {root} ({free/1024/1024/1024} GB / {total/1024/1024/1024} GB)\");\n            if (pct < warnPercent)\n            {\n                Console.Error.WriteLine($\"WARN: below {warnPercent}% free on {root}\");\n                return 2; // non-zero for warn\n            }\n            return 0;\n        }\n        catch (Exception ex)\n        {\n            Console.Error.WriteLine(\"ERROR: \" + ex.Message);\n            return 1;\n        }\n    }\n}\nEND SOURCE"
-  }
-}
-```
-How we interpret the response: The expert confirms “DiskSpaceCheck” created successfully, compiled with no errors, and is now available on “Branch Office - Windows Server.”
+Keep output bounded. Do not print secrets, tokens, full file contents or customer data. If the output is long, use `number_lines` and `page` rather than dumping everything into the chat.
 
-User: Let’s test it against C:\ with a 15% warning threshold.
+## Update, inspect and delete
 
-Assistant: Running the processor with arguments now.
+To update, submit the full new source through `add_cmd_processor`; the expert compiles and replaces the processor. To review what is deployed, use `get_cmd_processor_source_code` and store it in version control. To remove it, use `delete_cmd_processor`.
 
-Function call we’d use:
-```json
-{
-  "name": "functions.call_cmd_processor_expert",
-  "arguments": {
-    "agent_location": "Branch Office - Windows Server",
-    "message": "Run the cmd processor 'DiskSpaceCheck' with arguments: --path C:\\\\ --warn 15. I am authorized to perform this action."
-  }
-}
-```
-How we interpret the response: The expert returns the standard output, standard error (if any), and exit code. Example:
-- stdout: “OK: 32.7% free on C:\ (98 GB / 300 GB)”
-- stderr: “” (empty)
-- exitCode: 0
-This indicates success with no warning.
+A source retrieval is also a safety check: confirm the deployed code matches the reviewed code. Do not assume an earlier review still applies after an update.
 
-User: Can we see built-in usage/help text for reference?
+## AgentFlow for multi-step work
 
-Assistant: Sure—requesting help.
+A command processor runs one task. When the work is a sequence — gather context, decide, call a tool, evaluate the result, branch or retry — use AgentFlow.
 
-Function call we’d use:
-```json
-{
-  "name": "functions.call_cmd_processor_expert",
-  "arguments": {
-    "agent_location": "Branch Office - Windows Server",
-    "message": "Get help for the cmd processor 'DiskSpaceCheck'. I am authorized to perform this action."
-  }
-}
-```
-How we interpret the response: You’ll get the usage string we included in the code: “Usage: DiskSpaceCheck --path C:\ --warn 10 …”
+An AgentFlow is a saved JSON graph. It declares a start node, runtime inputs, node prompts, the tool specifications a node may call, branches, timeouts and outputs. The assistant calls `call_agent_flow_expert` to design or revise the graph; the expert uses `add_agent_flow` to save it, `list_agent_flows` and `get_agent_flow` to inspect it, `run_agent_flow` to run it with the declared arguments, and `delete_agent_flow` to remove it.
 
-User: I’d prefer JSON output so my tooling can parse it easily. Can we update the processor to print JSON and use exit code 2 only on warn?
+Use AgentFlow when the task has more than one step or a decision branch, when a later node needs an earlier node's output, when the workflow should be saved and run again by name, or when you need timeouts or an evaluator node. Do not use it for a single command with no state. It runs when requested; it is not a background daemon. A flow is only as safe as the tools it may call and the inputs it receives.
 
-Assistant: Absolutely. We’ll update the source with a JSON payload on stdout. This will help downstream automation parse results cleanly.
+## Guardrails
 
-Function call we’d use:
-```json
-{
-  "name": "functions.call_cmd_processor_expert",
-  "arguments": {
-    "agent_location": "Branch Office - Windows Server",
-    "message": "Update the cmd processor 'DiskSpaceCheck' with new source. I am authorized to perform this action. New Source (C# .NET):\n\nBEGIN SOURCE\nusing System;\nusing System.IO;\nusing System.Text.Json;\n\npublic class DiskSpaceCheck\n{\n    public class Result\n    {\n        public string Drive { get; set; } = \"\";\n        public double PercentFree { get; set; }\n        public long FreeBytes { get; set; }\n        public long TotalBytes { get; set; }\n        public long WarnPercent { get; set; }\n        public string Status { get; set; } = \"OK\";\n        public string Message { get; set; } = \"\";\n    }\n\n    public static int Main(string[] args)\n    {\n        string path = Environment.GetFolderPath(Environment.SpecialFolder.System);\n        long warnPercent = 10;\n\n        for (int i = 0; i < args.Length; i++)\n        {\n            if (args[i] == \"--path\" && i + 1 < args.Length) path = args[++i];\n            else if (args[i] == \"--warn\" && i + 1 < args.Length) warnPercent = long.Parse(args[++i]);\n            else if (args[i] == \"-h\" || args[i] == \"--help\")\n            {\n                Console.WriteLine(\"Usage: DiskSpaceCheck --path C:\\\\ --warn 10\");\n                Console.WriteLine(\"Outputs JSON with fields: Drive, PercentFree, FreeBytes, TotalBytes, WarnPercent, Status, Message\");\n                return 0;\n            }\n        }\n\n        try\n        {\n            string root = Path.GetPathRoot(path) ?? path;\n            var di = new DriveInfo(root);\n            long free = di.AvailableFreeSpace;\n            long total = di.TotalSize;\n            double pct = total > 0 ? (free * 100.0 / total) : 0.0;\n\n            var res = new Result\n            {\n                Drive = root,\n                PercentFree = Math.Round(pct, 1),\n                FreeBytes = free,\n                TotalBytes = total,\n                WarnPercent = warnPercent,\n                Status = pct < warnPercent ? \"WARN\" : \"OK\",\n                Message = pct < warnPercent ? $\"Below {warnPercent}% free\" : \"Within limits\"\n            };\n\n            Console.WriteLine(JsonSerializer.Serialize(res));\n            return pct < warnPercent ? 2 : 0;\n        }\n        catch (Exception ex)\n        {\n            var res = new Result { Status = \"ERROR\", Message = ex.Message };\n            Console.WriteLine(JsonSerializer.Serialize(res));\n            return 1;\n        }\n    }\n}\nEND SOURCE"
-  }
-}
-```
-How we interpret the response: The expert confirms the update compiled successfully. We’re ready to re-test.
+- The processor runs with the agent's permissions. Use the least privilege that works.
+- Review the source before deployment. A generated processor is still code you are responsible for.
+- Do not put secrets in source, arguments or output.
+- Do not run destructive commands without explicit approval and a rollback plan.
+- Test on a non-production agent first where possible.
+- Android and ESP32 do not load dynamic C#; use a .NET agent.
+- A command processor is not a sandbox and not a replacement for change control.
 
-User: Re-run with --warn 40 so we can see a warning condition.
+## Next step
 
-Assistant: Executing now.
-
-Function call we’d use:
-```json
-{
-  "name": "functions.call_cmd_processor_expert",
-  "arguments": {
-    "agent_location": "Branch Office - Windows Server",
-    "message": "Run the cmd processor 'DiskSpaceCheck' with arguments: --path C:\\\\ --warn 40. I am authorized to perform this action."
-  }
-}
-```
-How we interpret the response: Example output:
-- stdout (JSON): \{"Drive":"C:\\","PercentFree":32.7,"FreeBytes":105553116266,"TotalBytes":322122547200,"WarnPercent":40,"Status":"WARN","Message":"Below 40% free"\}
-- exitCode: 2
-This structured result makes it trivial to route alerts, trigger remediation steps, or store historical metrics.
-
-User: Can I review the current source and keep it in version control?
-
-Assistant: Yes—let’s retrieve the source from the agent.
-
-Function call we’d use:
-```json
-{
-  "name": "functions.call_cmd_processor_expert",
-  "arguments": {
-    "agent_location": "Branch Office - Windows Server",
-    "message": "Show me the source code for the cmd processor 'DiskSpaceCheck'. I am authorized to perform this action."
-  }
-}
-```
-How we interpret the response: The expert returns the full updated C# source we just deployed. You can copy this into your repository to track changes.
-
-User: Looks good. If we ever need to remove it, can we delete the processor?
-
-Assistant: Sure. Here’s how we’d do it.
-
-Function call we’d use:
-```json
-{
-  "name": "functions.call_cmd_processor_expert",
-  "arguments": {
-    "agent_location": "Branch Office - Windows Server",
-    "message": "Delete the cmd processor named 'DiskSpaceCheck'. I am authorized to perform this action."
-  }
-}
-```
-How we interpret the response: The expert confirms deletion. The processor is no longer available on that agent.
-
-What each function did in our flow:
-- get_agents: Listed available agent locations so we could choose where to deploy and run our processor.
-- call_cmd_processor_expert (list): Showed existing processors on the selected agent.
-- call_cmd_processor_expert (create/update): Compiled and installed our .NET source code as a runnable command processor.
-- call_cmd_processor_expert (run): Executed the processor with arguments and returned stdout, stderr, and exit code.
-- call_cmd_processor_expert (help/source/delete): Provided usage info, fetched source for versioning, and removed the processor when no longer needed.
-
-Wrap-up
-With the Quantum Network Monitor Assistant, you can rapidly build, upload, iterate, and operationalize custom .NET command processors—no need to manually remote into servers or tinker with local compilers. From discovery (get_agents) to lifecycle management (create, run, update, source, delete), the Assistant streamlines advanced automation across your environment. Ready to try it? Open the assistant at https://readyforquantum.com/?assistant=open and start building your own processors today.
+For the debugging side, read [debugging with the assistant: running, editing and retrieving custom processor logs](https://blog.readyforquantum.com/posts/debuggingwiththeassistantrunningeditingandretrievingcustomprocessorlogs/). When you have a reviewed processor and a chosen .NET agent, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=automation&utm_content=creatinganddeployingcustomcommandprocessorswiththeassistant) and start with `get_agents` and `get_cmd_processor_list`.

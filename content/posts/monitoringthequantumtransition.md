@@ -1,100 +1,92 @@
 ---
-title: Monitoring The Quantum Transition
+title: "Monitoring the quantum transition: TLS checks that help"
 date: 2025-08-03T09:00:00
 image: /blogpics/apipicgen/monitoringthequantumtransition-P0F0821OOV.jpg
 categories: ["Post-Quantum Security", "TLS and Encryption"]
 featured: false
 draft: false
 questions:
-  - "What is the purpose of the Quantum Network Monitor Assistant?"
-  - "How can I add a website or service for quantum-safe monitoring using the assistant?"
-  - "How do I check which of my monitored hosts are still using classical cryptography versus quantum-resistant algorithms?"
-  - "Can I update the monitoring profile of a host if its cryptography status changes?"
-  - "Is it possible to get a report of hosts that have not yet transitioned to quantum-safe encryption?"
+  - "What can a quantum check show?"
+  - "How do I add a PQ check?"
+  - "How do I read the result?"
+  - "How do I update a host?"
+  - "Can I report the estate?"
 answers:
-  - "The Quantum Network Monitor Assistant helps users track and monitor the transition of their digital assets from classical cryptography to quantum-resistant algorithms, ensuring their infrastructure is quantum-safe."
-  - "You can add a host by using the add_host function with parameters including the host address, the 'quantum' endpoint to specify quantum-safe monitoring, and your email for alerts. For example: {\"detail_response\": true, \"address\": \"example.com\", \"endpoint\": \"quantum\", \"email\": \"user@example.com\"}."
-  - "You can retrieve a detailed list of your monitored hosts using the get_host_list function with your email. The returned list includes an 'endpoint' field indicating whether each host uses classical protocols like HTTPS or quantum-resistant endpoints labeled 'quantum'."
-  - "Yes, you can update a host's monitoring configuration using the edit_host function by specifying the host's ID, changing the endpoint to 'quantum' or another appropriate value, and including your email. This keeps the monitoring data current."
-  - "Yes, by requesting monitoring data with an alert_flag set to true, the assistant can provide a report highlighting hosts that triggered alerts due to lack of quantum-resistance, helping prioritize upgrades."
+  - "You can check whether a service negotiates a post-quantum key exchange and whether its certificate presents the tested PQ property. That is evidence for a TLS migration, not a measure of the whole organisation. Inventory, prioritisation and rollback still decide the transition."
+  - "Add a host with the `quantum` endpoint for recurring key-exchange checks, or `quantumcert` for the certificate. Choose an agent whose library set can offer PQ algorithms. The check records what that agent negotiated with that service at that time. Use the same target and port on the comparison."
+  - "Read the negotiation outcome for the tested connection. A classical result means no PQ key exchange was negotiated with that agent. It does not prove the server lacks PQ support, and it says nothing about data at rest or other ports."
+  - "Edit the host to the endpoint that matches the new question, change the agent if the client library set changed, or add a second host so you keep the old history. Confirm with `get_host_data`. A change in the client can change the result."
+  - "Use `get_host_list` to see which hosts use `quantum` or `quantumcert`, and `get_host_data` with the alert flag for failures. That is an inventory of checks, not a full cryptographic inventory of every service, certificate or key. It does not prove unrelated services are ready."
 ---
-Transitioning to a quantum-safe infrastructure is a vital priority for organizations seeking resilience in the face of advancing quantum computing technologies. In this blog post, we’ll walk through how a user can leverage the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) to track and monitor the shift from classical cryptography to quantum-resistant algorithms across their digital assets—a process we’ll refer to as “Monitoring the Quantum Transition”.
+The quantum transition is a migration, not a switch. You inventory services, decide which need PQ protection first, test what each one negotiates, and keep a rollback path. Monitoring supports that with two TLS checks and a clear boundary.
 
-Let’s follow a realistic conversation as a user interacts with the assistant to achieve this goal, highlighting how the assistant’s specialized function calls can help.
+**In Ready for Quantum**, `quantum` tests PQ key exchange and `quantumcert` inspects certificate properties. Add a host with the endpoint, or use the Quantum expert for a one-off. Start with the [quantum guide](https://readyforquantum.com/docs/quantum/) and the [endpoint reference](https://readyforquantum.com/docs/endpoints/).
 
----
+## Current standards
 
-User: I want to monitor which of my websites and services are already using quantum-resistant algorithms and which still rely on classical cryptography. How should I start?
+| Standard | Role |
+|---|---|
+| ML-KEM (FIPS 203) | Key encapsulation |
+| ML-DSA (FIPS 204) | Digital signature |
+| SLH-DSA (FIPS 205) | Stateless hash-based signature |
+| HQC | Selected backup KEM |
 
-Assistant: That’s a smart and proactive step! To begin, you can use the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) to add your websites and services for ongoing monitoring. By selecting the “quantum” endpoint, the Assistant tests for deployment of quantum-safe encryption. Let’s start by adding one of your hosts—say, example.com—for monitoring using the quantum check.
+Old candidate names such as Kyber, Dilithium, Rainbow and SIKE are not current guidance. Use the standardised names.
 
-We’ll use the add_host function for this purpose:
+## Key exchange and certificate are different
 
-```json
-{
-  "detail_response": true,
-  "address": "example.com",
-  "endpoint": "quantum",
-  "email": "user@example.com"
-}
-```
+- **PQ key exchange** protects how the connection agrees a shared secret.
+- **PQ certificate** uses a PQ or hybrid signature or key property.
+- A server can support one without the other.
 
-This command will set up quantum-safety monitoring for the specified host and ensure you’re alerted by email about its cryptographic status.
+That is why there are two endpoints. Test the property you actually care about.
 
----
+## Add the check
 
-User: Can I see which services still use classical cryptography and a list of my monitored hosts?
+> Add `example.com` on the `quantum` endpoint from the EU agent, with alerts to the verified address.
 
-Assistant: Absolutely. To help you track your transition, let’s get a detailed list of all your currently monitored hosts and filter those using either classical (e.g., HTTPS/TLS) or quantum-resistant endpoints.
+Use `quantumcert` for the certificate question. Choose an agent whose library set can offer PQ algorithms; the result is what that client negotiated, not a theoretical capability.
 
-Here’s how the assistant retrieves your host list—including endpoint types—using get_host_list:
+## Read the result
 
-```json
-{
-  "detail_response": true,
-  "email": "user@example.com"
-}
-```
+| Result | Meaning | What it does not mean |
+|---|---|---|
+| PQ key exchange negotiated | The tested connection used a PQ or hybrid exchange | Every port or client will |
+| Classical exchange | No PQ exchange with this agent | The server cannot support PQ |
+| Certificate property present | The tested certificate has the property | All certificates in the estate do |
+| Check failed | The connection or inspection failed | The service is insecure |
 
-By reviewing the endpoint field in the returned list, you can distinguish which hosts are monitored for quantum safety (“quantum” endpoint) and which are on legacy protocols (“https”, “smtp”, etc.).
+Keep the agent and the date with the result. A client library update can change the outcome.
 
----
+## Migrate in order
 
-User: I just learned we upgraded our mail server to quantum-safe encryption. Can I update its monitoring profile to reflect this?
+1. Inventory the services that carry sensitive or long-lived data.
+2. Prioritise by exposure and data lifetime.
+3. Test key exchange and certificate separately.
+4. Prefer hybrid where the stack supports it, and keep a classical fallback.
+5. Record the result, the agent and the date.
+6. Re-test after a library or configuration change.
 
-Assistant: You sure can! Simply update the monitoring configuration for your mail server, changing its endpoint to “quantum”. Here’s how the assistant would do it:
+Crypto agility matters as much as the algorithm: you need to inventory, prioritise and roll back.
 
-```json
-{
-  "detail_response": true,
-  "id": 42,
-  "endpoint": "quantum",
-  "email": "user@example.com"
-}
-```
+## What it does not cover
 
-(Here, id: 42 is a placeholder for your actual mail server’s host ID, which you would find in your host list.)
+- QKD optics, QBER, photon detection or optical loss.
+- Data at rest or key storage.
+- Every service, port or certificate in the estate.
+- A guarantee that the organisation is "quantum-safe".
+- A migration plan or a compliance opinion.
 
-This switch keeps your monitoring current with your infrastructure’s cryptography status.
+The checks test TLS. They do not monitor QKD.
 
----
+## Limits
 
-User: I’d like a report showing which hosts have transitioned and which haven’t—can the assistant help?
+- A result depends on the selected agent and its algorithm set.
+- Key exchange and certificate are separate properties.
+- A single check covers one target and port.
+- A classical result is not proof that PQ is unavailable.
+- Standards and library support change; re-test.
 
-Assistant: Definitely! You can request monitoring data, including alerts on which hosts have successfully made the quantum leap and which are pending. For example, to see hosts that triggered an alert due to lack of quantum-resistance:
+## Next step
 
-```json
-{
-  "detail_response": true,
-  "alert_flag": true,
-  "email": "user@example.com"
-}
-```
-
-Reviewing these results helps you prioritize upgrades and coordinate with teams managing lagging services.
-
----
-
-To summarize: By adding, listing, editing, and retrieving the monitoring status of your assets, the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) offers a hands-on approach to tracking your organization’s progress from classical to quantum-resilient infrastructure. Each function—like add_host for registering assets, get_host_list and get_host_data for visibility and reporting, and edit_host for updating status—empowers you to manage and accelerate your quantum transition with ease.
-
-Ready to start your transition journey? Try the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) today and make quantum resilience a reality for your organization!
+For the endpoint choice, read [add and edit a host: the assistant workflow](https://blog.readyforquantum.com/posts/howtoaddandedithostswiththeassistant/). To test a service, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=quantum&utm_content=monitoringthequantumtransition).

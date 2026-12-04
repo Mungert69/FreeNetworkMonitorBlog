@@ -1,92 +1,81 @@
 ---
-title: Using AI To Generate Insights From Network Monitoring Logs
+title: "Network monitoring insights: charts and reports"
 date: 2024-12-27T03:53:51
 image: /blogpics/apipicgen/NetworkBehaviorAnalysisIdentifyingThreatsThroughPatterns-4KZY01IUYS.jpg
-categories: ["Reports and Data Analysis"]
+categories: ["Reports and Data Analysis", "Network Monitoring"]
 featured: false
 draft: false
 questions:
-  - "What is the Quantum Network Monitor Assistant used for?"
-  - "How does the assistant retrieve the network monitoring data?"
-  - "What types of insights can the AI analysis provide from the network logs?"
-  - "What actionable recommendations does the assistant provide for security vulnerabilities?"
-  - "How can users improve network performance based on the assistant's analysis?"
+  - "What insights can I get from monitoring data?"
+  - "Does it analyze application logs?"
+  - "What is in the weekly report?"
+  - "Can the assistant find the root cause?"
+  - "How do I review a period?"
 answers:
-  - "The Quantum Network Monitor Assistant is used to analyze network monitoring logs using artificial intelligence to identify potential security vulnerabilities and performance issues, providing actionable recommendations to improve network performance and security."
-  - "The assistant retrieves the network monitoring data by requesting the user's email address to fetch the relevant logs associated with their account."
-  - "The AI analysis can identify security threats such as unusual login attempts and unauthorized access attempts on specific ports, as well as performance issues like network latency during peak hours and traffic bottlenecks."
-  - "The assistant recommends implementing IP whitelisting for known devices, blocking suspicious IP addresses, and enabling two-factor authentication for all user accounts to enhance security."
-  - "Users can improve network performance by scheduling bandwidth upgrades to handle peak traffic better and analyzing and optimizing server connection settings to reduce latency during high-traffic periods."
+  - "You can see availability, response time or a metric over time, failures and gaps, current limit breaches, and the difference between locations. The value is in the trend and the comparison, not in a single reading. Use the chart and the report together."
+  - "No. It stores the results of configured checks, not application logs, packet payloads or SIEM events. It does not ingest a log stream or run full-text search over logs. Use a log platform for that and this platform for the check and the history."
+  - "A weekly HTML report summarises the host, the graphs and the configured limits, with optional AI analysis using the actual measurements. Host/report JSON contains actual values and units. The full account archive is an encoded stored-record backup, not a like-for-like export."
+  - "No. The assistant can read the data, compare periods and explain a chart, but it does not prove the root cause. The engineer decides whether the pattern is a path, DNS, TLS or application problem. Keep the raw result as the evidence."
+  - "Pick the range, read the failures and gaps, compare with the previous baseline and another location, then check the weekly report and the incident record. Decide one action and schedule the next review. Do not tune a threshold from a single point."
 ---
-In this blog post, we will explore how to leverage the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) to generate actionable insights from network monitoring logs using artificial intelligence. By following a simple process, users can harness the power of AI to analyze their network data and obtain valuable recommendations for improving network performance and security.
+Network monitoring insights come from three places: the chart, the report and the assistant's explanation. The platform stores checks, not application logs; it does not ingest SIEM data. This guide shows what to read and where the boundary is.
 
-Let's dive into a hypothetical scenario where a user wants to analyze their network monitoring logs to identify potential security vulnerabilities and performance bottlenecks. We'll walk through the steps to achieve this.
+**In Ready for Quantum**, `get_host_data` returns the latest or historical result, the chart draws the range, and the weekly report summarises the period. The assistant can help explain the data. Start with the [chart guide](https://readyforquantum.com/docs/charts/) and the [reports guide](https://readyforquantum.com/docs/reports/).
 
----
+## What the chart shows
 
-**User**: Hi Assistant, I’d like to analyze my network monitoring logs to find insights about potential vulnerabilities and performance issues.
+| Element | What it means |
+|---|---|
+| Successful readings | The check completed and stored a value |
+| Failure arrows | The check failed at that point |
+| Gaps | The agent was offline, the host was disabled or no reading was stored |
+| Limit markers | The reading is outside the **current** low/high limit |
+| Range | Last hour, 24 hours, 7 days, 30 days or a custom window up to 90 days |
 
-**Assistant**: Great! I can help you interpret your logs using our AI capabilities. First, let's retrieve the monitoring data you have set up. Could you provide me with your email address to fetch the relevant logs associated with your account?
+Long ranges are reduced to 160 buckets with up to six retained samples per bucket, for a maximum of 960 points. Summaries use all available successful readings; failures are counted separately.
 
-**User**: Sure, my email is user@example.com.
+## What the report shows
 
-**Assistant**: Thanks for that! I will now retrieve the monitoring data associated with your account.
+A weekly HTML report can summarise availability, response time and certificate state, with optional AI analysis using the actual measurements and configured limits. Host/report JSON contains actual values and units.
 
-```json
-{
-  "detail_response": false,
-  "email": "user@example.com",
-  "enabled": true,
-  "page_size": 10,
-  "page_number": 1
-}
-```
-```
+The full account archive is a stored-record backup and currently preserves encoded readings. It is not the same contract as the host/report JSON.
 
-**Assistant**: I’ve pulled up the monitoring data for your network. Now, let's analyze this data to look for potential vulnerabilities or performance issues. Since we want actionable insights, I’ll craft a message to our AI analysis tool requesting a thorough interpretation of the logs.
+## What the assistant can explain
 
-```json
-\{
-  "message": "Analyze the monitoring logs for user@example.com. Identify any potential security vulnerabilities and performance issues, and provide actionable recommendations based on the findings.",
-  "agent_location": "local"
-\}
-```
-```
+- Summarise the status, endpoint, agent and error.
+- Compare a period with a baseline.
+- Point to the chart, the report or a diagnostic.
+- Suggest the next check.
 
-**Assistant**: I've just sent that analysis request, and while we wait for the response, let’s review the types of insights we can expect. The AI will look for patterns that indicate security threats, such as unusual login attempts or traffic spikes, and will also identify performance issues, like latency problems or frequent disconnections.
+It cannot prove the root cause or replace a log/SIEM investigation.
 
-**User**: Sounds good! How long will it take to get the analysis?
+## What it does not do
 
-**Assistant**: The response usually comes back within a minute, but it could vary depending on the amount of data being processed. Let’s check in shortly.
+- It does not ingest application or system logs.
+- It does not inspect packet payloads.
+- It does not build a user-behaviour baseline.
+- It does not replace a SIEM, APM or log search.
+- It does not guarantee that a quiet period was healthy.
 
-(After a moment…)
+## A practical review
 
-**Assistant**: I've received the analysis! Here are the key insights generated from your monitoring logs:
+1. Choose the range that matches the question.
+2. Read the failures and gaps first, then the successful trend.
+3. Compare with the previous period and another location.
+4. Check the current limit markers.
+5. Open the weekly report for the summary.
+6. Record one action and the next review date.
 
-1. **Security Vulnerabilities:**
-   - Unusual failed login attempts were detected from an IP address that is not typically associated with your network.
-   - Specific ports were found to have increased attempts at unauthorized access.
+Do not tune a threshold from a single point. A pattern across a range and a location is stronger.
 
-2. **Performance Issues:**
-   - There are signs of latency in the network during peak hours, especially related to the main server connection.
-   - Traffic analysis suggests potential bottlenecks at specific times, affecting overall performance.
+## Limits
 
-**User**: Those findings sound serious! What actionable recommendations do you have?
+- The chart is not a historic alert-event log.
+- The report is a summary, not a raw export of every point.
+- The archive is encoded, not a physical-value export.
+- The assistant explains; it does not prove causation.
+- Plan and retention limits apply.
 
-**Assistant**: Based on the analysis, here are the recommendations:
+## Next step
 
-1. **For Security:**
-   - Implement IP whitelisting for known devices and block the suspicious IP address.
-   - Consider enabling two-factor authentication for all user accounts to enhance security.
-
-2. **For Performance:**
-   - Schedule an upgrade for your bandwidth to accommodate peak traffic times better.
-   - Analyze and optimize the server connection settings to minimize latency during high-traffic periods.
-
-**User**: That’s very helpful! Thank you for the insights.
-
-**Assistant**: You’re welcome! By using the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) this way, you can continuously monitor your network and generate insights that help maintain security and performance. I encourage you to explore these features with your logs to ensure your network operates smoothly and securely.
-
----
-
-By following this guide and utilizing the capabilities of the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open), users can effectively turn their network monitoring logs into meaningful, actionable insights. Don't hesitate to try it out and see the benefits for your network!
+For the monitoring model, read [real-time network monitoring: detect anomalies early](https://blog.readyforquantum.com/posts/realtimenetworkmonitoringdetectinganomaliesbeforetheybecomethreats/). When you have a period to review, [compare current plans](https://readyforquantum.com/subscription/?utm_source=blog&utm_medium=article&utm_campaign=monitoring-insights&utm_content=usingaitogenerateinsightsfromnetworkmonitoringlogs).

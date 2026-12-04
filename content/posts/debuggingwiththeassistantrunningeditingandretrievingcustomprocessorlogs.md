@@ -1,251 +1,113 @@
 ---
-title: Debugging With The Assistant Running Editing And Retrieving Custom Processor Logs
+title: Debug a custom processor with the AI assistant
 date: 2025-11-21T09:00:00
 image: /blogpics/apipicgen/debuggingwiththeassistantrunningeditingandretrievingcustomprocessorlogs-2EQ5GBNLKD.jpg
 categories: ["Troubleshooting", "Custom Development"]
 featured: false
 draft: false
 questions:
-  - "What is the safest way to test a custom processor like LogShip before doing a real send?"
-  - "Why does the post start by calling get_agents?"
-  - "How can I figure out why a processor failed?"
-  - "What code change fixed the empty-file bug in LogShip?"
-  - "After applying a patch, how do I verify that the fix worked?"
+  - "What is the safest way to test a processor?"
+  - "Why call get_agents first?"
+  - "How do I find why it failed?"
+  - "How do I patch it?"
+  - "How do I verify the fix?"
 answers:
-  - "Use the processor in --dry-run mode, ideally with --verbose enabled. This lets you reproduce behavior, inspect stdout/stderr, and confirm whether errors occur without actually sending data or changing external systems."
-  - "get_agents is used to identify which agent has the target processor installed. Since processor actions like listing, running, viewing source, and patching happen on a specific agent, choosing the correct location is the first step."
-  - "The workflow shown is to first run the processor and capture stdout, stderr, and exit code, then retrieve recent execution logs for stack traces and context. If needed, you can inspect the source code to find the exact cause and patch it."
-  - "The fix added a guard in ShipBatchAsync to return early when batch is null, batch.Lines is null, or the line count is zero. It also added clearer logging so empty batches are reported as a normal skip instead of causing a NullReferenceException."
-  - "Re-run the processor with the same arguments in --dry-run mode and confirm that stderr is empty and the exit code is 0. Then optionally run it without --dry-run to confirm real behavior, and pull the latest logs to verify successful execution and timing."
+  - "Use a dry-run or test mode with verbose output, a small input and no external side effects. Read stdout, stderr and the exit code before changing anything. If the processor can write data, keep the first run non-destructive and use a known test file or target."
+  - "The processor is installed on a specific agent, so first choose that agent with `get_agents`. The same processor name can exist on another agent with different code, permissions or files. All list, help, run, source and update operations need the correct agent location."
+  - "Start with the run result: stdout, stderr and the exit code. Then use `get_cmd_processor_help` for the expected arguments and `get_cmd_processor_source_code` to inspect the deployed code. If the processor writes a log file, read it with a supported command; there is no separate log-retrieval tool in the current surface."
+  - "Retrieve the source with `get_cmd_processor_source_code`, make the smallest fix and submit the complete source through `add_cmd_processor`. Confirm the build diagnostics, then re-run the same test. Keep the before and after source under version control so the change is reviewable. Keep the before and after results together so the fix is auditable."
+  - "Re-run the same arguments in the safe mode and confirm the exit code is 0 with empty stderr. Then run the real path if appropriate and compare the output. Check the log file or output for the expected success message, and confirm the bug case no longer throws."
 ---
-If you’ve built custom .NET command processors to automate network checks or data handling, the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) can help you test runs, pull logs, and even hot‑patch your code—without leaving chat. Below is a realistic, step‑by‑step conversation that shows how to use the Assistant’s API-style function calls to list processors, run them with test flags, retrieve detailed logs, view and update source code, and re-run to verify the fix. Throughout, I’ll explain each function and how we interpret its output so you can apply the same approach to your own environment. You can try all of this yourself via Quantum Network Monitor Assistant.
+Debug a custom processor in four moves: reproduce with a safe run, read the output, inspect the deployed source, then patch and re-test. The assistant delegates to the Command Processor expert; it does not have a separate magic log tool. This guide shows a loop that keeps the change reviewable.
 
-User
-I have a custom processor named LogShip that occasionally fails when the source file is empty. Can you help me run it in dry-run mode, grab the logs, and if needed, patch it?
+**In Ready for Quantum**, the primary assistant calls `call_cmd_processor_expert` with a message and an `agent_location`. The expert uses `get_cmd_processor_list`, `get_cmd_processor_help`, `get_cmd_processor_source_code`, `add_cmd_processor`, `run_cmd_processor` and `delete_cmd_processor`. Start with the [automation guide](https://readyforquantum.com/docs/automation/) and the [assistant guide](https://readyforquantum.com/docs/assistant/).
 
-Assistant
-Absolutely. First, let’s choose the agent where your processor is installed. We’ll list available agents so you can confirm where to run commands.
+## Start with the agent and the processor
 
-We use get_agents to discover where we can execute processor operations.
+Ask for the agent list and confirm where the processor is installed:
 
-```json
+> List the available agents, then list the command processors on the agent where `LogShip` is installed.
+
+The assistant calls `call_cmd_processor_expert`; the expert uses `get_cmd_processor_list` with the chosen `agent_location`. The same processor name can exist on another agent with different code or permissions, so do not debug the wrong copy.
+
+Then read the usage:
+
+> Show `get_cmd_processor_help` for `LogShip` on that agent.
+
+The help tells you the supported arguments and the expected exit codes. Do not invent a flag because an older article used it.
+
+## Reproduce safely
+
+Run the processor with a small, known input and a non-destructive mode:
+
+> Run `LogShip` with `--source /var/log/app.log --since 10m --verbose --dry-run` and return stdout, stderr and the exit code.
+
+The expert uses `run_cmd_processor` with `cmd_processor_type`, `arguments` and `agent_location`. A dry run should not send data or change an external system. Keep the input bounded so the output is readable.
+
+## Read the failure
+
+| Signal | What it usually means | First check |
+|---|---|---|
+| Exit code 0, empty stderr | The processor completed | Did it do the expected work? |
+| Exit code 1 with a stack trace | An unhandled exception | Source, input file and permissions |
+| Exit code 2 | A warning or threshold path | The processor's documented convention |
+| Empty stderr, wrong output | A logic or parsing issue | The source and the input format |
+| Timeout or no result | A slow dependency or a stuck call | Timeout, network and cancellation |
+
+Read the first error, not the last line of a long output. If the processor prints structured JSON, parse the status and message fields before reading the prose.
+
+## Logs: what is available
+
+The run result is the primary log: stdout, stderr and the exit code. There is no separate `get_cmd_processor_logs` tool in the current assistant surface. If the processor writes a log file, ask the expert to include the path in its output, then read that file with a supported command on the agent, or add a small command processor that returns the last lines.
+
+Do not tell the user that the assistant can retrieve arbitrary logs unless the agent has a command that can read them. A log path without a reader is not evidence.
+
+## Inspect the source
+
+Ask for the deployed source:
+
+> Show `get_cmd_processor_source_code` for `LogShip` on that agent.
+
+Read the method that failed. A common bug is an empty or null batch: the code iterates lines without checking whether the source range produced zero entries. A safe guard returns early and logs the skip:
+
+```csharp
+if (batch?.Lines is null || batch.Lines.Count == 0)
 {
-  "name": "functions.get_agents",
-  "arguments": {
-    "detail_response": false
-  }
+    _logger.LogInformation("No lines to ship; skipping send.");
+    return new ResultObj { Success = true, Message = "No lines to ship." };
 }
 ```
 
-Interpreting the response
-The response typically contains a short list of available agents like:
-- Dev Lab - US-East (local agent)
-- Scanner - EU (internet agent)
-- QA Bench - West
+The exact types depend on the processor. The principle is the same: handle the empty case before the send path.
 
-We’ll proceed with Dev Lab - US-East since that’s where you installed LogShip.
+## Patch and re-test
 
-Assistant
-Great—targeting Dev Lab - US-East. Next, let’s see what processors are registered there.
+Submit the complete revised source through `add_cmd_processor`; the expert compiles and replaces the processor. Read the build diagnostics. A partial file or a missing using directive is a deployment failure.
 
-We use call_cmd_processor_expert to list processors on the chosen agent.
+Re-run the same command in the safe mode:
 
-```json
-{
-  "name": "functions.call_cmd_processor_expert",
-  "arguments": {
-    "message": "List all available cmd processors on this agent. I am authorized to perform this action.",
-    "agent_location": "Dev Lab - US-East"
-  }
-}
-```
+> Run `LogShip` with `--source /var/log/app.log --since 10m --verbose --dry-run` again and return stdout, stderr and the exit code.
 
-Interpreting the response
-Expect a list like:
-- LogShip
-- MetricsPusher
-- NetProbe
+A clean result is exit code 0, empty stderr and the expected skip or success message. Then run the real path if appropriate and confirm the output. Keep the before and after source and results together.
 
-Assistant
-Found LogShip. Before running it, let’s fetch built‑in help to confirm the proper arguments and flags.
+## Prevent recurrence
 
-We use call_cmd_processor_expert to retrieve help/documentation for a specific processor.
+- Validate inputs before the main path: missing file, empty batch, malformed argument.
+- Log the skip or warning with enough context to diagnose it, but no secrets.
+- Return a clear exit code: 0 OK, 2 warning, 1 error.
+- Keep the source in version control and review every update.
+- Test the empty, normal and failure cases, not only the happy path.
+- Bound output with `number_lines` and `page` when the processor can produce a lot.
 
-```json
-{
-  "name": "functions.call_cmd_processor_expert",
-  "arguments": {
-    "message": "Show help/usage for the cmd processor named 'LogShip'. I am authorized to perform this action.",
-    "agent_location": "Dev Lab - US-East"
-  }
-}
-```
+## Guardrails
 
-Interpreting the response
-Typical output includes:
-- Description: Ships lines from a local log to an endpoint.
-- Usage: LogShip --source &lt;path&gt; [--since &lt;duration&gt;] [--dry-run] [--verbose]
-- Examples: LogShip --source /var/log/app.log --since 15m --dry-run
+- The processor runs with the agent's permissions; use the least privilege that works.
+- Review the source before deploying; a generated patch is still code you own.
+- Do not print secrets, tokens or customer data in output or logs.
+- Do not run a destructive command without explicit approval and a rollback plan.
+- Android and ESP32 do not load dynamic C#; use a .NET agent.
+- A command processor is not a sandbox.
 
-Assistant
-Let’s reproduce the issue safely with a verbose dry run (no data sent). We’ll set a short window so it operates quickly.
+## Next step
 
-We use call_cmd_processor_expert to execute a processor with flags and capture output.
-
-```json
-{
-  "name": "functions.call_cmd_processor_expert",
-  "arguments": {
-    "message": "Run the cmd processor 'LogShip' with arguments: --source \"/var/log/app.log\" --since 10m --verbose --dry-run. Capture stdout/stderr and return them. I am authorized to perform this action.",
-    "agent_location": "Dev Lab - US-East"
-  }
-}
-```
-
-Interpreting the response
-You may see something like:
-- stdout: “[Info] Scanning /var/log/app.log since 10m (dry-run)…”
-- stderr: “[Error] NullReferenceException in ShipBatchAsync when file had 0 new lines.”
-- exitCode: 1
-This confirms the bug occurs when the file is empty or no new lines match the time window.
-
-Assistant
-Let’s pull the last 100 lines of this processor’s logs for stack traces and context.
-
-We use call_cmd_processor_expert to retrieve recent logs stored by the processor subsystem.
-
-```json
-{
-  "name": "functions.call_cmd_processor_expert",
-  "arguments": {
-    "message": "Return the most recent 100 lines of execution logs for the cmd processor 'LogShip', including timestamps and stack traces if available. I am authorized to perform this action.",
-    "agent_location": "Dev Lab - US-East"
-  }
-}
-```
-
-Interpreting the response
-You might see:
-- [2026-04-13T02:51:07Z] Error: NullReferenceException at LogShip.ShipBatchAsync (LogBatch batch) …
-- Caused by: batch.Lines was null when source range produced zero entries.
-
-Assistant
-This indicates ShipBatchAsync doesn’t guard against an empty or null batch. Let’s view the current source so we can patch it.
-
-We use call_cmd_processor_expert to fetch source code.
-
-```json
-{
-  "name": "functions.call_cmd_processor_expert",
-  "arguments": {
-    "message": "Show the source code for the cmd processor 'LogShip' (all files). I am authorized to perform this action.",
-    "agent_location": "Dev Lab - US-East"
-  }
-}
-```
-
-Interpreting the response
-You’ll typically receive file names and contents. Suppose we find ShipBatchAsync missing a null/empty check before iterating Lines.
-
-Assistant
-I’ll propose a small, safe patch: short‑circuit on null or empty batches and add structured logging. Then we’ll redeploy and test.
-
-We use call_cmd_processor_expert to update the code in place. Include only the relevant file(s) if the expert supports partial updates; otherwise, provide the full project. Below we send a focused patch for LogShip.cs.
-
-```json
-{
-  "name": "functions.call_cmd_processor_expert",
-  "arguments": {
-    "message": "Update the cmd processor 'LogShip' with the following revised source file LogShip.cs. I am authorized to perform this action.\n\n---BEGIN FILE: LogShip.cs---\nusing System;\nusing System.Collections.Generic;\nusing System.Threading.Tasks;\n\nnamespace Processors.LogShip {\n  public class LogBatch {\n    public List<string> Lines { get; set; }\n  }\n\n  public class LogShip {\n    private readonly ILog _log;\n    private readonly ITransport _tx;\n\n    public LogShip(ILog log, ITransport tx) {\n      _log = log; _tx = tx;\n    }\n\n    public async Task ShipBatchAsync(LogBatch batch, bool dryRun) {\n      if (batch?.Lines == null || batch.Lines.Count == 0) {\n        _log.Info(\"LogShip: No lines to ship (batch empty). Skipping send.\");\n        return;\n      }\n      try {\n        if (dryRun) {\n          _log.Info($\"LogShip: Dry-run: prepared {batch.Lines.Count} line(s). No send performed.\");\n          return;\n        }\n        await _tx.SendAsync(batch.Lines);\n        _log.Info($\"LogShip: Sent {batch.Lines.Count} line(s) successfully.\");\n      } catch (Exception ex) {\n        _log.Error(\"LogShip: Failed to ship batch\", ex);\n        throw; // keep non-zero exit for observability\n      }\n    }\n  }\n\n  public interface ILog { void Info(string m); void Error(string m, Exception ex); }\n  public interface ITransport { Task SendAsync(IEnumerable<string> lines); }\n}\n---END FILE---\n\nPlease build and redeploy, and return any compiler diagnostics.",
-    "agent_location": "Dev Lab - US-East"
-  }
-}
-```
-
-Interpreting the response
-Look for messages like:
-- Build: Succeeded
-- Diagnostics: 0 errors, 0 warnings
-- Deployment: Updated LogShip
-
-Assistant
-Great—built and redeployed. Let’s re-test the dry run on the same file/path and window.
-
-We use call_cmd_processor_expert to run the patched processor with the same arguments.
-
-```json
-{
-  "name": "functions.call_cmd_processor_expert",
-  "arguments": {
-    "message": "Run the cmd processor 'LogShip' with arguments: --source \"/var/log/app.log\" --since 10m --verbose --dry-run. Capture stdout/stderr. I am authorized to perform this action.",
-    "agent_location": "Dev Lab - US-East"
-  }
-}
-```
-
-Interpreting the response
-Expected output now:
-- stdout: “[Info] No lines to ship (batch empty). Skipping send. Dry-run complete.”
-- stderr: “” (empty)
-- exitCode: 0
-
-Assistant
-The dry run is clean and the empty‑file case is handled. If you’re ready, we can do a real send (remove --dry-run) and verify normal operation.
-
-We use call_cmd_processor_expert to execute the actual send.
-
-```json
-{
-  "name": "functions.call_cmd_processor_expert",
-  "arguments": {
-    "message": "Run the cmd processor 'LogShip' with arguments: --source \"/var/log/app.log\" --since 10m --verbose. Capture stdout/stderr. I am authorized to perform this action.",
-    "agent_location": "Dev Lab - US-East"
-  }
-}
-```
-
-Interpreting the response
-You should see:
-- stdout: “Prepared 37 line(s). Sent 37 line(s) successfully.”
-- stderr: “” (empty)
-- exitCode: 0
-
-Assistant
-To complete the debugging loop, let’s fetch the most recent run logs to confirm telemetry and timing.
-
-We use call_cmd_processor_expert again to return the latest log entries.
-
-```json
-{
-  "name": "functions.call_cmd_processor_expert",
-  "arguments": {
-    "message": "Return the most recent 50 lines of execution logs for 'LogShip', including the last completed run summary. I am authorized to perform this action.",
-    "agent_location": "Dev Lab - US-East"
-  }
-}
-```
-
-Interpreting the response
-Expect entries like:
-- [Info] 02:59:02Z: Prepared 37 line(s)
-- [Info] 02:59:03Z: Sent 37 line(s) successfully
-- [Info] 02:59:03Z: Run completed in 1.2s
-
-Assistant
-If you ever forget supported flags or want usage details, ask the Assistant to “Show help/usage for &lt;processor&gt;” as we did earlier. For code-level issues:
-- Show source code to locate the problem.
-- Update with a focused patch and request a rebuild.
-- Re-run with --dry-run and --verbose to validate behavior.
-- Pull recent logs to ensure the fix works in normal runs, too.
-
-What each function did in this workflow
-- get_agents: Listed agents so we could choose where the processor lives.
-- call_cmd_processor_expert (list): Enumerated installed processors.
-- call_cmd_processor_expert (help): Returned usage/docs for LogShip.
-- call_cmd_processor_expert (run): Executed the processor with specific flags and captured output.
-- call_cmd_processor_expert (logs): Retrieved recent execution logs for fast root‑cause analysis.
-- call_cmd_processor_expert (show source): Returned the code to inspect defects.
-- call_cmd_processor_expert (update): Applied a patch, rebuilt, and redeployed.
-- call_cmd_processor_expert (run again): Verified the fix with dry-run and then with a real send.
-
-You can reproduce this exact flow—or adapt it to your own processors—right now with the Quantum Network Monitor Assistant. It’s designed to be your debugging copilot: run tests safely, pull the right logs at the right time, and push small, auditable code fixes when needed.
+For the build and lifecycle, read [build a custom command processor with the assistant](https://blog.readyforquantum.com/posts/creatinganddeployingcustomcommandprocessorswiththeassistant/). When you have a failing processor and a chosen .NET agent, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=automation&utm_content=debuggingwiththeassistantrunningeditingandretrievingcustomprocessorlogs) and start with `get_agents` and `get_cmd_processor_help`.

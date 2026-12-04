@@ -1,94 +1,64 @@
 ---
-title: Quantum Computing Threats Is Your Encryption Ready
+title: "Quantum computing threats: is your encryption ready?"
 date: 2025-04-09T17:30:00
 image: /blogpics/apipicgen/SimplifyingPenetrationTestingWithAIAndMetasploit-LVPAEEQES7.jpg
 categories: ["Post-Quantum Security", "Cybersecurity"]
 featured: false
 draft: false
 questions:
-  - "What makes quantum computers a threat to current encryption methods?"
-  - "How does Grover’s Algorithm affect symmetric key cryptography like AES?"
-  - "What is post-quantum cryptography and why is it important?"
-  - "What steps should organizations take to prepare for the quantum computing threat?"
-  - "What is Quantum Key Distribution (QKD) and what are its limitations?"
+  - "What is the threat?"
+  - "What is harvest now?"
+  - "What should I test?"
+  - "What changes first?"
+  - "What are the limits?"
 answers:
-  - "Quantum computers use qubits that can exist in multiple states simultaneously, enabling them to perform certain calculations exponentially faster than classical computers. This capability allows quantum algorithms like Shor’s Algorithm to efficiently break widely used public-key cryptosystems such as RSA and ECC, and Grover’s Algorithm to weaken symmetric key cryptography like AES."
-  - "Grover’s Algorithm provides a quadratic speedup for searching unsorted databases, effectively halving the security level of symmetric key lengths. For example, AES-256 would offer roughly the same security against a quantum adversary as AES-128 does against classical attacks."
-  - "Post-quantum cryptography (PQC) refers to cryptographic algorithms designed to be secure against both classical and quantum computer attacks. These algorithms rely on mathematical problems believed to be hard for quantum computers, such as lattice-based and code-based problems. PQC is important because it aims to protect data and communications in the upcoming quantum era."
-  - "Organizations should audit their cryptographic assets to identify vulnerabilities, stay informed about developments in post-quantum cryptography standards, plan a migration roadmap to quantum-resistant algorithms, implement best practices like using strong symmetric keys and perfect forward secrecy, and consult cybersecurity experts to tailor solutions."
-  - "Quantum Key Distribution (QKD) uses principles of quantum mechanics to enable theoretically secure key exchange that is immune to eavesdropping. However, QKD requires specialized hardware and infrastructure, which currently limits its practicality for widespread use."
+  - "A future quantum computer could break the public-key cryptography used to protect traffic and signatures today. The practical risk is not a sudden break; it is data captured now and decrypted later, plus signatures that can be forged later. That is the point."
+  - "An adversary records encrypted traffic today and waits for a capable quantum computer. Long-lived secrets, credentials and personal data are the most exposed. That is why migration starts before the machine exists, and the reason to start early. Long-lived data is the first priority and the first migration."
+  - "The TLS key exchange and the certificate signature. Use `quantum` for the session and `quantumcert` for the certificate. Test the public endpoint from the agent that represents your users. Test both properties separately and record the agent; a classical result is one data point."
+  - "Key exchange is usually the first change because it protects the session. Certificate signatures follow, and they depend on the certificate authority and the client trust store. Inventory and crypto agility matter as much as the algorithm. Keep a classical fallback."
+  - "A test covers one connection. A classical result is not proof that PQ is unavailable. Data at rest, code signing and embedded devices need their own plans. The checks do not monitor QKD. Keep the claim scoped to what you tested."
 ---
-In recent years, quantum computing has transitioned from a theoretical concept to a rapidly advancing technology with the potential to revolutionize various fields, including cryptography. While quantum computers promise unprecedented computational power, they also pose significant threats to the encryption methods that currently secure our digital communications, financial transactions, and sensitive data. This raises a critical question: Is your encryption ready for the quantum era?
+The quantum threat is usually described as a future event. The operational problem starts earlier: traffic captured today can be decrypted later. That makes long-lived data the first priority, not the last.
 
-## Understanding the Quantum Computing Threat
+**In Ready for Quantum**, `quantum` and `quantumcert` test the two TLS properties. Start with the [quantum guide](https://readyforquantum.com/docs/quantum/) and the [endpoint reference](https://readyforquantum.com/docs/endpoints/).
 
-Traditional computers process information in bits, which represent either a 0 or a 1. Quantum computers, on the other hand, use quantum bits or qubits, which can exist in multiple states simultaneously thanks to the principles of superposition and entanglement. This allows quantum computers to perform certain calculations exponentially faster than classical computers.
+## The risk in plain terms
 
-One of the most concerning implications of this capability is the potential to break widely used cryptographic algorithms. For example:
+| Risk | Why it matters |
+|---|---|
+| Harvest now, decrypt later | Long-lived data is exposed before the break |
+| Signature forgery later | Old signatures may stop being trustworthy |
+| Inventory gaps | You cannot migrate what you cannot see |
+| Algorithm lock-in | A slow change becomes urgent |
 
-- **Shor’s Algorithm**: This quantum algorithm can efficiently factor large integers and compute discrete logarithms, which are the mathematical foundations of RSA, ECC (Elliptic Curve Cryptography), and other public-key cryptosystems. Once a sufficiently powerful quantum computer is built, it could break these encryption schemes, rendering them insecure.
+## What to test
 
-- **Grover’s Algorithm**: This algorithm provides a quadratic speedup for searching unsorted databases, which can weaken symmetric key cryptography like AES by effectively halving the key length’s security level.
+- `quantum` for the session key exchange.
+- `quantumcert` for the certificate property.
+- OpenSSL for the protocol and chain detail.
 
-## Current Encryption Vulnerabilities
+Test both, because they can disagree.
 
-### Public-Key Cryptography
+## What changes first
 
-Public-key cryptography underpins many secure communications protocols, including SSL/TLS, which protect internet traffic. Algorithms like RSA and ECC rely on the difficulty of factoring large numbers or solving discrete logarithms—problems that quantum computers can solve efficiently.
+1. Inventory the services and the data lifetime.
+2. Prioritise long-lived, high-value traffic.
+3. Enable hybrid key exchange where the stack supports it.
+4. Plan the certificate and trust-store change.
+5. Keep a classical fallback and a rollback path.
 
-### Symmetric-Key Cryptography
+## Current standards
 
-Symmetric algorithms such as AES are more resistant to quantum attacks but are not immune. Grover’s algorithm can reduce the effective key length by half, meaning AES-256 would offer roughly the same security as AES-128 against a quantum adversary.
+ML-KEM for key encapsulation; ML-DSA and SLH-DSA for signatures; HQC as a backup KEM. Use the standardised names, not the old candidate list.
 
-### Hash Functions
+## Limits
 
-Hash functions are used for data integrity and digital signatures. Quantum attacks can also impact their collision resistance, though the effect is less severe compared to public-key cryptography.
+- One connection per check.
+- Agent-dependent algorithm support.
+- No data-at-rest or QKD coverage.
+- A classical result is not proof of incapability.
+- Migration needs inventory and policy.
 
-## Preparing for the Quantum Future
+## Next step
 
-### Post-Quantum Cryptography (PQC)
-
-To counteract quantum threats, researchers are developing new cryptographic algorithms designed to be secure against quantum attacks. These post-quantum algorithms rely on mathematical problems believed to be hard for both classical and quantum computers, such as lattice-based, code-based, multivariate polynomial, and hash-based cryptography.
-
-The National Institute of Standards and Technology (NIST) has been leading an effort to standardize post-quantum cryptographic algorithms. In 2022, NIST announced the first group of algorithms selected for standardization, including:
-
-- **CRYSTALS-KYBER** for key encapsulation (encryption)
-- **CRYSTALS-DILITHIUM** for digital signatures
-- **FALCON** and **Rainbow** (with some caveats) for digital signatures
-
-Organizations should monitor these developments and plan to integrate PQC algorithms into their systems once standards are finalized.
-
-### Hybrid Cryptography
-
-During the transition period, many experts recommend using hybrid cryptographic schemes that combine classical and post-quantum algorithms. This approach ensures security against both classical and quantum adversaries while maintaining compatibility with existing infrastructure.
-
-### Key Management and Infrastructure Updates
-
-Upgrading cryptographic algorithms is only part of the solution. Organizations must also:
-
-- Audit and inventory cryptographic assets to identify vulnerable systems.
-- Update protocols and software to support new algorithms.
-- Train staff on quantum-safe practices.
-- Develop a migration plan that minimizes disruption.
-
-### Quantum Key Distribution (QKD)
-
-QKD uses the principles of quantum mechanics to enable secure key exchange, theoretically immune to eavesdropping. While promising, QKD requires specialized hardware and infrastructure, limiting its current practicality for widespread use.
-
-## What Can You Do Today?
-
-1. **Assess Your Risk**: Determine which systems rely on vulnerable cryptographic algorithms and evaluate the potential impact of a quantum attack.
-
-2. **Stay Informed**: Follow updates from standards bodies like NIST and industry groups on post-quantum cryptography.
-
-3. **Plan Ahead**: Develop a roadmap for transitioning to quantum-resistant algorithms, including timelines, budgets, and resource allocation.
-
-4. **Implement Best Practices**: Use strong symmetric keys (e.g., AES-256), enable perfect forward secrecy in protocols, and apply defense-in-depth strategies.
-
-5. **Engage Experts**: Consult with cybersecurity professionals who specialize in cryptography and quantum computing to tailor solutions to your organization’s needs.
-
-## Conclusion
-
-Quantum computing represents both an exciting technological leap and a formidable challenge to current encryption methods. While large-scale quantum computers capable of breaking today’s cryptography are not yet a reality, the pace of research and development means organizations must act proactively. By understanding the threats, embracing post-quantum cryptography, and preparing infrastructure accordingly, you can ensure that your encryption remains robust in the face of the quantum revolution.
-
-The future of secure communication depends on the steps we take today—don’t wait until quantum computers arrive to start preparing.
+For the starting point, read [quantum readiness checks: a practical starting point](https://blog.readyforquantum.com/posts/howquantumreadinesscheckscansaveyournetworktoday/). To test a service, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=quantum&utm_content=quantumcomputingthreatsisyourencryptionready).

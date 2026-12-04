@@ -1,140 +1,75 @@
 ---
-title: Harnessing AI For Multi-Layered Security In Complex Networks
+title: "Layered security checks: a practical order"
 date: 2024-12-31T03:53:51
 image: /blogpics/apipicgen/HarnessingAIForMultiLayeredSecurityInComplexNetworks-31U6OP85C7.jpg
 categories: ["Cybersecurity"]
 featured: false
 draft: false
 questions:
-  - "What initial steps should I take to enhance the security of my complex enterprise network using AI tools?"
-  - "How does the Quantum Network Monitor Assistant perform vulnerability scans on multiple hosts?"
-  - "Can the Quantum Network Monitor Assistant check SSL/TLS configurations for web servers in the network?"
-  - "Is real-time monitoring data available for specific hosts using the Quantum Network Monitor Assistant?"
-  - "How will I be notified when vulnerability scans, SSL checks, and penetration tests are complete?"
+  - "Where do I start with layered checks?"
+  - "Can I scan all hosts at once?"
+  - "How do I check TLS?"
+  - "Is live data available per host?"
+  - "How do I know a scan finished?"
 answers:
-  - "Start by conducting a comprehensive security assessment of your network using AI-powered tools to scan for vulnerabilities, check SSL configurations, and monitor hosts. This helps identify weaknesses and areas needing attention."
-  - "The assistant retrieves a list of monitored hosts and allows you to select an agent, such as 'Local Agent 1', to run vulnerability scans like Nmap on all hosts. It then executes the scans and monitors their progress."
-  - "Yes, it can send requests to conduct SSL/TLS configuration checks on all monitored HTTPS hosts to identify any misconfigurations or vulnerabilities."
-  - "Absolutely. You can request real-time monitoring data for any specific host by providing its address, and the assistant will retrieve metrics such as response times and detected security issues."
-  - "The Quantum Network Monitor Assistant provides alerts upon completion of scans and tests, consolidating all findings so you can review results and address any security issues effectively."
+  - "Start with an inventory of hosts and services, then match a check to each question: reachability, exposed ports, TLS, certificate PQ properties and, on Debian, file integrity. Run the checks you can scope and authorise. A layered plan is an order of questions, not a single scan."
+  - "No. Scans are per target and per agent, and each needs authorisation. You can add recurring `nmap` hosts for known targets or run one-off scans through the Security expert, but the assistant does not fan out an unauthorised scan across every host. Scope it deliberately."
+  - "Use `https` for recurring trust and expiry, and OpenSSL through the Security expert for protocol, cipher and chain detail. Use `quantum` or `quantumcert` when the question is PQ key exchange or certificate properties. TLS checks cover the tested connection, not every port."
+  - "Yes. `get_host_data` returns the latest result for a host, including status, response time and the agent. With `dataset_id` 0 you get the current reading; a date range gives history. Live data is the stored result of the last check, not a packet stream."
+  - "A one-off scan is a delegated tool call; read its returned output or check the function result. Recurring checks store a result you can read with `get_host_data`. There is no single consolidated 'all scans complete' alert, so track each target and check."
 ---
-In today's digital landscape, ensuring robust security across complex enterprise networks is a daunting task. With the advent of AI technologies, security monitoring has transformed into a proactive defense mechanism. Here, we’ll explore how the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) can harness AI to provide multi-layered security solutions. We'll demonstrate using multiple tools in tandem to effectively tackle security challenges in enterprise-scale networks.
+Layered security is an order of questions. Start with what exists, then what is exposed, then how it is protected, then whether it changed. Each answer comes from a check on a scoped target. There is no single scan that covers the layers.
 
----
+**In Ready for Quantum**, `run_nmap` and `run_openssl` are delegated to the Security expert, `https` covers trust and expiry, and `configintegrity` covers tracked Debian files. Start with the [diagnostics guide](https://readyforquantum.com/docs/diagnostics/) and the [endpoint reference](https://readyforquantum.com/docs/endpoints/).
 
-**User**: I want to enhance the security of my company's complex network by utilizing AI tools. Where do I start?
+## The order
 
-**Assistant**: To get started, we can conduct a comprehensive security assessment of your network. We can use different tools to scan for vulnerabilities, check SSL configurations, and monitor various hosts. Let's begin by gathering information about your network setup.
+| Layer | Question | Check |
+|---|---|---|
+| 1. Inventory | What hosts and services exist? | `get_host_list`, `nmap` |
+| 2. Exposure | Which ports answer? | `nmap`, `rawconnect` |
+| 3. Transport | Is TLS trusted and current? | `https`, OpenSSL |
+| 4. Post-quantum | Is PQ key exchange or a PQ certificate present? | `quantum`, `quantumcert` |
+| 5. Integrity | Did a tracked file change? | `configintegrity` |
+| 6. Continuity | Is it still healthy? | Recurring hosts |
 
-**User**: That sounds great! Can you help me list all the monitored hosts in our network?
+Do not skip to a scan before you know what you are scanning. Do not treat an open port as a vulnerability.
 
-**Assistant**: Absolutely! I will retrieve the list of your monitored hosts to analyze their configurations.
+## Scope each scan
 
-```json
-{
-  "detail_response": true
-}
-```
-```
+A scan is per target and per agent. State the target, the ports and your authorisation. Keep it bounded.
 
-**Assistant**: I've fetched the host list, which includes different components of your network. This will help us identify what needs specific security checks. Now, do you want to proceed with security assessments on all these hosts?
+> I am authorised to scan `api.example.com`. Run Nmap on ports 80, 443 and 8443 from the EU agent and return the open, closed and filtered states.
 
-**User**: Yes, please! Let’s run a vulnerability scan using Nmap on all hosts.
+The assistant delegates to the Security expert. It does not scan every host in the account because you asked for "all hosts".
 
-**Assistant**: I'll initiate a vulnerability scan for all the monitored hosts. This will inform us of any potential weaknesses in your network. For this, I need to select an agent to perform the scan. Let me check the available agents.
+## TLS and certificates
 
-```json
-\{
-  "detail_response": false
-\}
-```
-```
+Use `https` for a recurring check of trust and expiry. Use OpenSSL for protocol, cipher and chain detail. Use `quantum` or `quantumcert` only when the question is post-quantum key exchange or certificate properties.
 
-**Assistant**: Here are the agents available for the scan: **Scanner - EU** and **Local Agent 1**. Which agent would you prefer to use for the vulnerability scan?
+A TLS result covers the tested connection. It does not prove that every port or client is configured correctly.
 
-**User**: I'll go with the **Local Agent 1**.
+## File integrity
 
-**Assistant**: Great choice! Now, I will set up a vulnerability scan for each host using the selected agent.
+On a Debian host, `configintegrity` reads a sanitized result from the `config-integrity` tool. It baselines tracked conffiles and explicit extra files, and reports `UNCHANGED`, `CHANGED`, `NEW`, `REMOVED` or `RESTORED`.
 
-```json
-{
-  "message": "Please run a vulnerability scan on all monitored hosts.",
-  "agent_location": "Local Agent 1"
-}
-```
-```
+Setup is server-side: `debsums`, a reviewed baseline, the timer and a read-only handoff. The endpoint reports the result; it does not run `debsums`. A privileged attacker can alter the tool or the baseline.
 
-**Assistant**: The vulnerability scan request has been sent for execution. While we wait for the results, we can check the SSL configurations for any web servers in your network. Do you want to proceed with that?
+## Read the outcome
 
-**User**: Yes, that's a good idea!
+- A one-off scan returns output from the delegated tool. Read it, and check that it ran.
+- A recurring check stores a result you can read with `get_host_data`.
+- Alerts latch; reset one only after you verify the condition.
+- A clean result is evidence, not proof that the host is secure.
 
-**Assistant**: I will now send requests for SSL/TLS configuration checks on all HTTPS endpoints.
+## Limits
 
-```json
-\{
-  "message": "Please conduct SSL configuration checks on all monitored HTTPS hosts.",
-  "agent_location": "Local Agent 1"
-\}
-```
-```
+- Scans are per target, per agent and need authorisation.
+- A service banner is not a version audit.
+- TLS checks cover the tested connection.
+- `configintegrity` is Debian-specific and local.
+- No single alert consolidates every scan.
 
-**Assistant**: The SSL configuration checks are now underway. We’ll receive reports on any misconfigurations or vulnerabilities. While we wait, would you like me to gather real-time monitoring data for a specific host?
+## Next step
 
-**User**: Yes, can you pull real-time data for our main web server?
-
-**Assistant**: Certainly! I will retrieve the monitoring data for your main web server. Please provide me with its address for accurate identification.
-
-**User**: The address is `www.company-website.com`.
-
-```json
-{
-  "detail_response": true,
-  "address": "www.company-website.com",
-  "dataset_id": 0
-}
-```
-```
-
-**Assistant**: I've obtained the latest monitoring data for your web server, including response times and any detected security issues. As we collect all this information, the vulnerability scan and SSL checks are also processing. 
-
-**User**: How long will these tasks take?
-
-**Assistant**: Typically, the vulnerability scan may take a few minutes depending on the number of hosts, while SSL checks are generally quicker. I'll check the status now to keep you updated.
-
-```json
-\{
-  "message_id": "vulner_scan_request_id",
-  "auto_check_interval_seconds": 30
-\}
-```
-```
-
-**Assistant**: I've set up periodic checks for the vulnerability scan’s status. We can monitor the progress. In the meantime, if you have any specific penetration testing needs, I can draft requests for that as well.
-
-**User**: Yes, I’d like to perform a penetration test on our critical database server.
-
-**Assistant**: For that, I’ll need the specifics of what you want to test: any particular modules or vulnerabilities you are concerned about, along with the target address.
-
-**User**: Let's focus on the SQL injection module, and the database server's address is `db.company-website.com`.
-
-```json
-{
-  "message": "Please perform a penetration test using the SQL injection module on db.company-website.com.",
-  "agent_location": "Local Agent 1"
-}
-```
-```
-
-**Assistant**: The penetration test request has been sent. We are now running a comprehensive security strategy that includes vulnerability scanning, SSL checks, real-time monitoring, and penetration testing. 
-
-**User**: This is really effective! How will I know when everything is complete?
-
-**Assistant**: You will receive alerts for completed scans, including the results from our vulnerability assessments, SSL checks, and penetration tests. The [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) will help consolidate all the findings so you can focus on addressing any issues. 
-
-**User**: Thank you! This gives me a solid strategy for securing our network.
-
-**Assistant**: You’re welcome! Leveraging AI in multi-layered security strategies allows for more proactive measures against potential threats in complex environments. Feel free to explore more features of the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) to enhance your network security further!
-
----
-
-By following this step-by-step guide, users of the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) can effectively harness AI to fortify security in enterprise-scale networks, addressing vulnerabilities systematically while ensuring comprehensive monitoring.
+For the symptom-first sequence, read [server troubleshooting: Nmap, OpenSSL and file integrity](https://blog.readyforquantum.com/posts/troubleshootingaserverrealtimediagnosticswithnmapandopenssl/). To scope a check, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=security&utm_content=harnessingaiformultilayeredsecurityincomplexnetworks).

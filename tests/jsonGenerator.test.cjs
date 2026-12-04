@@ -14,6 +14,7 @@ const {
   writePostsToMarkdown,
   getBlogJson,
 } = require('../lib/jsonGenerator');
+const parseFrontmatter = require('../lib/frontmatter');
 
 const makeTempDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'fnmb-json-'));
 
@@ -56,6 +57,23 @@ test('frontmatter and markdown generation handles arrays and escaping', () => {
   const markdown = buildPostMarkdown(samplePost);
   assert.ok(markdown.startsWith('---\n'));
   assert.ok(markdown.includes('## Heading'));
+});
+
+test('frontmatter quoting preserves strings containing YAML separators', () => {
+  const frontmatter = {
+    title: 'Automated alerts: set up, pause and reset notifications',
+    image: '/blogpics/example image.jpg',
+    description: 'Notes #1: setup',
+    categories: ['AI and Automation', 'Alerts: "on call"'],
+    featured: false,
+    draft: false,
+    questions: ['Why use `reset_alerts`?'],
+    answers: ['Set `alert_type` to "monitor" or "predict".'],
+  };
+
+  const parsed = parseFrontmatter(`${createFrontmatterBlock(frontmatter)}Body`).data;
+
+  assert.deepEqual(parsed, frontmatter);
 });
 
 test('writePostsToMarkdown skips malformed posts and writes valid ones', () => {

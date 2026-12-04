@@ -1,126 +1,73 @@
 ---
-title: AI-Assisted Capacity Planning
+title: "Capacity planning from monitoring data: signals and limits"
 date: 2025-06-25T09:00:00
 image: /blogpics/apipicgen/AIAssistedCapacityPlanning-A8T24Q7PXR.jpg
 categories: ["Performance and Capacity", "AI and Automation"]
 featured: false
 draft: false
 questions:
-  - "How do I start monitoring my main office server and company website using the Quantum Network Monitor Assistant?"
-  - "How can I check if my network is approaching its capacity limits?"
-  - "Can the Quantum Network Monitor Assistant predict when I will need to upgrade bandwidth or server resources?"
-  - "Is it possible to modify my monitoring setup, such as adding new endpoints or changing alert thresholds?"
-  - "What are the main benefits of using the Quantum Network Monitor Assistant for capacity planning?"
+  - "How do I start monitoring capacity?"
+  - "How do I spot a capacity problem?"
+  - "Can it predict an upgrade?"
+  - "Can I change the setup?"
+  - "What are the benefits?"
 answers:
-  - "You begin by adding your server and website as monitored hosts using the Assistant's API. For example, add your main server with ICMP monitoring to track latency and packet loss, and add your website with HTTP monitoring to track response times and reachability. This setup allows the Assistant to gather real-time data on network performance."
-  - "You can retrieve historical monitoring data from the Assistant, such as response times over the past month, to visualize trends. By plotting this data, you can identify upward trends in latency or downtime, which indicate your network is nearing capacity."
-  - "Yes, the Assistant analyzes ongoing monitoring data to spot performance patterns and alerts. It can highlight periods with performance dips or repeated critical alerts, signaling when upgrades may be necessary. Additionally, it can provide detailed AI-powered reports with capacity and security recommendations to help justify upgrades."
-  - "Absolutely. You can add new monitoring endpoints like HTTPS to track SSL performance or adjust existing configurations to be more or less sensitive to slowdowns. You can also delete outdated hosts as your network evolves, all through the Assistant's interface."
-  - "The Assistant streamlines capacity planning by enabling real-time monitoring of network and server resources, gathering and visualizing historical data to spot trends, providing proactive alerts as capacity limits approach, and allowing on-the-fly tuning of monitoring configurations. This helps organizations anticipate slowdowns and plan upgrades effectively."
+  - "Add the server on `icmp` for reachability and latency, and the site on `https` for availability, response time and certificate state. Choose an agent near the users. That gives you a time series for the question you actually have. It does not measure link bandwidth or switch port utilisation."
+  - "Read the chart over 7, 30 or 90 days. Look for a rising response-time trend, a growing failure rate, more gaps or repeated limit breaches. Compare the same period last month and another location. A trend is a signal; a single peak is not capacity evidence."
+  - "No. There is no capacity forecast or upgrade recommendation. The predictive pipeline flags unusual latency change and spikes, and measurement limits flag values outside a range. Those are reasons to investigate, not a projection of when you will need more bandwidth or CPU."
+  - "Yes. Add endpoints, change the port or timeout, move the agent and set low/high limits with `edit_host`. Use `get_host_list` to confirm the saved configuration. Tuning changes what you observe; it does not add a metric the agent cannot collect. Change one property at a time so you can see what moved."
+  - "It gives a defensible record of response time, availability and limit breaches over time, which supports an upgrade case. It does not measure every resource, so pair it with host and network metrics from the systems that own them. Decide from trends, not one alert."
 ---
-In today’s connected world, ensuring your network has enough capacity to handle future growth is critical. But how do you predict when you’ll need to add bandwidth or upgrade server resources—especially in dynamic, fast-changing environments? Enter the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open): An AI-powered helper that makes capacity planning smarter and more proactive.
+Capacity planning needs evidence over time, not a forecast from one bad afternoon. Monitoring gives you response time, availability, failures and limit breaches. It does not measure every resource, so use it for the signals it owns and pair it with the systems that own the rest.
 
-Let’s walk through a real-world scenario. We'll show you how the Assistant helps a network administrator use ongoing monitoring data to predict when more bandwidth will be needed, so you can stay ahead of the curve instead of reacting to problems.
+**In Ready for Quantum**, `get_host_data` returns stored readings, the chart shows the range, and `edit_host` adjusts the check. Start with the [chart guide](https://readyforquantum.com/docs/charts/) and the [endpoint reference](https://readyforquantum.com/docs/endpoints/).
 
----
+## Signals a check can provide
 
-User: I want to start monitoring my main office server and our company website for traffic and bandwidth trends, so I can plan future upgrades. How do I set this up?
+| Signal | Where it comes from | What it suggests |
+|---|---|---|
+| Rising response time | `http`/`https`/`icmp` history | The service or path is getting slower |
+| Growing failure rate | Failed readings over a period | Reliability is degrading |
+| More gaps | Missing readings | The agent or host is unstable |
+| Limit breaches | Low/high measurement limits | A value left its safe range |
+| Location difference | Same target from two agents | A path or regional issue |
 
-Assistant: Great! We’ll begin by adding both your server and website as monitored hosts. We’ll use HTTP and ICMP endpoints so we can track response times and reachability—these metrics are essential for noticing congestion or slowdowns as network load increases.
+Response time and availability are the core signals. They are strong evidence when they trend over weeks.
 
-Let’s add your main server first:
+## Read the trend
 
-```json
-{
-  "detail_response": true,
-  "address": "192.168.1.100",
-  "endpoint": "icmp",
-  "email": "admin@company.com"
-}
-```
+1. Pick a range that matches the decision: 7 days for a recent change, 30 to 90 days for a trend.
+2. Read failures and gaps first, then the successful trend.
+3. Compare with the previous period.
+4. Compare the same target from another location.
+5. Check whether any limit was breached repeatedly.
 
-This call registers your server with ICMP (ping) monitoring, which will let us track latency and packet loss over time as bandwidth gets saturated.
+The chart draws failures and gaps separately. A gap is not a slow response; it means no reading was stored.
 
-Now, let’s add your company website for HTTP monitoring:
+## What it cannot see
 
-```json
-{
-  "detail_response": true,
-  "address": "www.companysite.com",
-  "endpoint": "http",
-  "email": "admin@company.com"
-}
-```
+- Link bandwidth utilisation and switch port counters.
+- CPU, memory and disk inside the server.
+- Queue depth or thread contention.
+- Database query time.
+- CDN cache hit ratio.
 
-With both hosts monitored, the Assistant begins gathering real-time data on response times, success rates, and more.
+Those need host or network instrumentation. A monitoring check can tell you that the service is slower; it cannot tell you which internal resource is saturated.
 
----
+## Make the case
 
-User: How do I see if my network is getting close to its capacity limits?
+Use the record, not a single alert: a response-time trend, a failure count, and the dates. State what changed and what you expect an upgrade to fix. Keep the claim proportional to the data.
 
-Assistant: Smart question! The Assistant can retrieve historical monitoring data so you can visualize trends. For example, let’s pull the past month’s response time data for your main server:
+If the question is TLS or exposed services, add `https` or `nmap`. If it is a Debian configuration change, use `configintegrity`.
 
-```json
-{
-  "detail_response": true,
-  "address": "192.168.1.100",
-  "date_start": "2024-05-01T00:00:00",
-  "date_end": "2024-05-31T23:59:59"
-}
-```
+## Limits
 
-With this data, you can plot graphs (in your favorite tool or export to Excel) and spot upward trends in latency or downtime, which are telltale signs that your network is getting crowded.
+- A check measures the target from one agent.
+- Predictive alerts flag latency patterns; they do not forecast capacity.
+- Measurement limits apply to the value you configure.
+- Check history is not a full resource-metrics store.
+- A quiet period is not proof of headroom.
 
----
+## Next step
 
-User: Can the Assistant help predict when upgrades will be needed?
-
-Assistant: Absolutely! The Assistant doesn't just collect data—it spots patterns. For ongoing capacity planning, you could regularly fetch weekly or monthly performance snapshots and feed them into forecasting tools, or even ask the Assistant to highlight periods where performance dips.
-
-Let’s check for any recent alert triggers (critical status warnings) for either host:
-
-```json
-{
-  "detail_response": true,
-  "alert_flag": true,
-  "email": "admin@company.com"
-}
-```
-
-When the Assistant detects repeated slowdowns or frequent alerts, it’s a strong signal you’ll need to upgrade bandwidth or server specs soon.
-
-For advanced guidance, you can request a detailed AI-powered security or performance assessment:
-
-```json
-{
-  "target": "192.168.1.100"
-}
-```
-
-The Assistant delivers a professional report with capacity and security recommendations, making it easier to justify upgrades to stakeholders.
-
----
-
-User: If I change my monitoring setup—say, add more endpoints or adjust alert thresholds—can I do it here?
-
-Assistant: Yes. Suppose you want to add HTTPS monitoring to your website to track SSL performance (a common bottleneck):
-
-```json
-{
-  "detail_response": true,
-  "address": "www.companysite.com",
-  "endpoint": "https"
-}
-```
-
-Or, you can edit existing monitoring configurations to be more or less sensitive to slowdowns, and delete legacy hosts as your network evolves.
-
----
-
-To sum up, the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) streamlines capacity planning by letting you:
-- Monitor network and server resources in real time
-- Gather and visualize historical data to spot trends
-- Get proactive alerts as capacity limits approach
-- Tune your monitoring configuration on the fly
-
-Anticipating network slowdowns and upgrades has never been easier. Try [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) today to keep your organization ahead of demand!
+For the monitoring model, read [real-time network monitoring: detect anomalies early](https://blog.readyforquantum.com/posts/realtimenetworkmonitoringdetectinganomaliesbeforetheybecomethreats/). To start a trend, [compare current plans](https://readyforquantum.com/subscription/?utm_source=blog&utm_medium=article&utm_campaign=capacity&utm_content=aiassistedcapacityplanning).

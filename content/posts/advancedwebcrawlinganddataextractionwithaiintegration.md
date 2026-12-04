@@ -1,94 +1,60 @@
 ---
-title: Advanced Web Crawling And Data Extraction With AI Integration
+title: "Web crawling for monitoring: what to collect"
 date: 2024-12-19T03:53:51
 image: /blogpics/apipicgen/AdvancedWebCrawlingAndDataExtractionWithAIIntegration-8RGXVX9NM8.jpg
-categories: ["Websites and Web Data"]
+categories: ["Websites and Web Data", "Network Monitoring"]
 featured: false
 draft: false
 questions:
-  - "What is the first step to start using the Quantum Network Monitor Assistant for web crawling?"
-  - "How can I customize the crawling process parameters?"
-  - "How do I monitor the progress of the web crawling?"
-  - "What kind of data can I extract after the crawl is complete?"
-  - "How does the Quantum Network Monitor Assistant use AI for data analysis?"
+  - "What can I crawl?"
+  - "Crawl or check?"
+  - "How much should I collect?"
+  - "What about robots?"
+  - "What are the limits?"
 answers:
-  - "The first step is to identify the target website you want to extract data from and add the host to be monitored using the crawlsite endpoint."
-  - "You can configure crawling parameters such as timeouts by editing the host settings. For example, you can set a timeout of 60 seconds by providing your authentication key to authorize the change."
-  - "You can ask the assistant if the crawl is still running, and it will provide updates on the crawling status, including how long it has been running."
-  - "After crawling, you can extract data such as the number of pages crawled, total links found, and titles of the pages. This data can be retrieved using the get_host_data function."
-  - "The assistant leverages AI to perform advanced analysis like keyword extraction, sentiment analysis, and trend identification on the extracted data, helping you gain deeper insights."
+  - "Pages you own or are authorised to crawl: a product list, a status page, a login page or a docs index. The goal is usually change detection or availability, not building a search index. Keep the scope to the pages that answer the question."
+  - "A crawl discovers and extracts pages; a check watches one target over time. Use `sitehash` for a page that must not change, `httpfull` for rendered content, and a crawl for a small set you need to inventory. The two are not the same job."
+  - "The minimum that answers the question: the page, the selector or the hash, and a schedule. Do not mirror a site or collect personal data you do not need. Store the hash or a short extract, not the whole page."
+  - "Respect `robots.txt`, the site terms and the load you add. Do not crawl a third party without permission. A crawl is not a licence to scrape. Always keep the scope and the agent with the result, and do not treat a single run as a trend. Authorization and the Acceptable Use Policy always apply."
+  - "A crawl sees public content, not a private app. Dynamic pages may render differently. A change is not automatically a problem. Rate limits and plan limits apply. A crawl is not a licence to mirror a site, so keep the scope small and the schedule honest."
 ---
-In today's digital landscape, data is more valuable than ever. Organizations often need to gather and analyze data from various websites for market research, competitive analysis, and decision-making. With the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open), you can perform advanced web crawling and data extraction seamlessly, while leveraging AI integration for smarter data analysis. Here's how you can utilize the assistant’s tools to achieve this.
+Crawling is a discovery tool. Monitoring is a watch. Most teams need the watch more than the crawl: one page, one baseline, one alert when it changes. Use a crawl only when you need a small inventory.
 
-### Step 1: Identify your Target Website
+**In Ready for Quantum**, `sitehash`, `httphtml`, `httpfull`, `crawlsite` and `dailycrawl` cover the web-data checks. Start with the [endpoint reference](https://readyforquantum.com/docs/endpoints/) and the [monitoring guide](https://readyforquantum.com/docs/monitoring/).
 
-Before you start crawling, identify the website you want to extract data from. For instance, let’s say you want to crawl example.com. Start by adding the host to be monitored.
+## Crawl or check
 
-**User:** "Add example.com for monitoring using the crawlsite endpoint."
+| Need | Tool |
+|---|---|
+| Did this page change? | `sitehash` |
+| Is the page up? | `http`/`https` |
+| Does the rendered page contain X? | `httpfull` |
+| Inventory a small set | `crawlsite` |
+| Daily content refresh | `dailycrawl` |
 
-**Assistant:** “Please provide your email to send alerts and monitoring information.”
+## Scope
 
-**User:** "myemail@example.com"
+- Pages you own or are authorised to crawl.
+- A short list, not the whole site.
+- A selector or hash, not a full copy.
+- A schedule that matches the change rate.
 
-**Assistant:** "Host example.com has been successfully added for crawling. You will receive updates at myemail@example.com."
+## Rules
 
-### Step 2: Configure the Crawling Parameters 
+Respect `robots.txt`, the terms of service and the server load. Do not crawl a third party without permission. Do not collect personal data you do not need.
 
-Next, you may want to set specific parameters to refine the crawling process. Adjust timeouts or specify other options if necessary.
+## Read the result
 
-**User:** "Edit host example.com to set a timeout of 60 seconds for crawling."
+A hash change means the content moved. It does not say why. Check the release, the CMS or the owner before calling it an incident.
 
-**Assistant:** "Please provide your authentication key for this action."
+## Limits
 
-**User:** "Here’s my auth key."
+- Public content only.
+- Dynamic rendering can differ.
+- A change is not a problem by itself.
+- Rate and plan limits apply.
+- Authorization always applies.
 
-**Assistant:** "The timeout for example.com has been updated to 60 seconds."
+## Next step
 
-### Step 3: Initiate the Web Crawl
-
-After setting the parameters, it’s time to initiate the crawling process. You can use the `crawlsite` endpoint to simulate user behavior on example.com.
-
-**User:** "Start crawling on example.com using the crawlsite tool."
-
-**Assistant:** “Crawling of example.com has commenced. Would you like updates on the progress?”
-
-**User:** "Yes."
-
-### Step 4: Monitor the Crawling Status
-
-Keep track of the crawling status to ensure everything is proceeding smoothly. You can ask the assistant whether the crawling functions are still running.
-
-**User:** "Is the crawl still running?"
-
-**Assistant:** "The crawl has been running for 15 minutes. Would you like me to check again later?"
-
-### Step 5: Extract and Analyze the Data
-
-Once the crawl is complete, you can extract collected data. Use the `get_host_data` function to retrieve and summarize the information gathered.
-
-**User:** "Show me the data extracted from example.com after crawling."
-
-**Assistant:** "Here is the extracted data from example.com: 
-- Number of pages crawled: 150 
-- Total links found: 300 
-- Titles extracted: [ 'Home', 'About Us', 'Services', ... ]"
-
-### Step 6: Leverage AI for Advanced Analysis
-
-With the data extracted, you can employ AI tools or techniques to perform deeper analysis, such as sentiment analysis, keyword extraction, or trend identification. If you need specific insights, you could ask the AI for assistance.
-
-**User:** "Analyze the extracted titles from example.com for keywords."
-
-**Assistant:** "Please specify the keywords you are interested in or would like to analyze."
-
-**User:** "Find keywords related to 'services' and 'about us'."
-
-**Assistant:** "Analyzing keywords… Here are the results: 
-- Keywords related to 'services': [ 'consulting', 'support', 'implementation' ]
-- Keywords related to 'about us': [ 'team', 'mission', 'vision' ]"
-
-### Conclusion
-
-By following these steps with the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open), you can effectively crawl websites and extract critical data with integrated AI capabilities. This allows you to gather insights that can significantly enhance your decision-making processes and strategic planning.
-
-For more advanced tasks, you can always explore other features and functionalities of the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) by clicking the assistant icon at the bottom right of the page. Happy crawling!
+For content validation, read [website content validation: hashes and diffs](https://blog.readyforquantum.com/posts/theartofwebsitecontentvalidationwithaidriventools/). To watch a page, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=diagnostics&utm_content=advancedwebcrawlinganddataextractionwithaiintegration).

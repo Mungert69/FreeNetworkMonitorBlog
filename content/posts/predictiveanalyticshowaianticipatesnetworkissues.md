@@ -1,97 +1,95 @@
 ---
-title: Predictive Analytics How AI Anticipates Network Issues
+title: "Predictive network alerts: signals, not forecasts"
 date: 2025-04-26T09:00:00
 image: /blogpics/apipicgen/TheRoleOfAIInManagingAndSecuringIotDevices-FSRU7KPGOF.jpg
-categories: ["AI and Automation"]
+categories: ["AI and Automation", "Alerts and Incident Response"]
 featured: false
 draft: false
 questions:
-  - "What is the main benefit of using the Quantum Network Monitor Assistant?"
-  - "How does the assistant monitor a website's availability and security?"
-  - "Can the Quantum Network Monitor Assistant provide early warnings before an actual outage happens?"
-  - "What kind of data does the assistant analyze to predict potential outages?"
-  - "How can users customize alerts or review trends with the Quantum Network Monitor Assistant?"
+  - "Does Ready for Quantum predict outages?"
+  - "What data does the predictive pipeline use?"
+  - "Is a predictive alert a tool call?"
+  - "How do I investigate a predictive alert?"
+  - "How do I reduce false predictive alerts?"
 answers:
-  - "The main benefit is its ability to use predictive analytics to anticipate potential network issues and send early warnings before full outages occur, allowing proactive management of network health."
-  - "The assistant uses HTTP and HTTPS checks to monitor the website's general availability and the health of its secure certificate, including SSL response times."
-  - "Yes, it continuously evaluates monitoring data for patterns such as increasing response times or sporadic errors, which often precede outages, and raises early warnings accordingly."
-  - "It analyzes recent and historical monitoring statistics, including response times, error rates like 503 errors, and performance trends over hours or days."
-  - "Users can request more detailed historical data and adjust alert thresholds to receive proactive notifications based on longer-term trends and potential downtime risks."
+  - "No. It flags unusual latency behaviour for investigation; it does not guarantee that an outage will happen. The pipeline looks for change and spike patterns in the monitoring history. Treat a predictive alert as a prompt to inspect the chart, the agent and the service, not as a forecast."
+  - "It uses latency windows from the host's monitoring history. ML.NET change and spike detectors use confidence, pre-train and adaptive windows; an optional secondary TimesFM verifier can be configured. It is not calibrated for BLE physical units such as volts, amps or temperature."
+  - "No. The pipeline runs inside the alert system and writes a predictive status. The assistant can read the latest data with `get_host_data` and explain the chart, but it does not run a prediction tool. `reset_alerts` with `alert_type: predict` only clears a latched predictive alert."
+  - "Start with the host and agent, then open the chart at the alert's time range. Compare the latency with the previous baseline, check for failed checks or gaps, and look for a recent deployment, certificate change or traffic change. A predictive alert does not identify the root cause."
+  - "Keep a stable baseline, avoid noisy hosts and overly tight checks, and do not tune the pipeline to zero alerts. Combine predictive alerts with availability and measurement alerts; a latency signal without a failed check or limit breach is weaker evidence. Review after each change."
 ---
-In today’s always-on world, network downtime can be disastrous. Imagine knowing ahead of time that one of your critical servers or services is likely to go down – before your customers or team notice anything wrong. That’s the promise of predictive analytics, and with the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open), it’s within your reach. In this blog post, we’ll walk through a real-world conversation showing how the assistant helps users leverage AI to anticipate potential network issues, sending early warnings before full outages occur.
+Predictive network alerts look for unusual latency behaviour in the monitoring history. They are a signal to investigate, not a forecast of an outage. Ready for Quantum runs the pipeline inside the alert system; the assistant can read the data and help you interpret it, but it does not run a prediction tool. This guide explains the mechanics and the limits.
 
-Let’s dive into a practical example:
+**In Ready for Quantum**, the predictive pipeline analyses latency windows and writes a predictive status; the `get_host_data` result and the chart show what happened. Use `reset_alerts` with `alert_type: predict` to clear a latched predictive alert. Start with the [alert guide](https://readyforquantum.com/docs/alerts/) and the [chart guide](https://readyforquantum.com/docs/charts/).
 
-User: I want to set up monitoring for my company’s main website and get notified if you think it might go down soon—before any real outage happens.
+## What the pipeline does
 
-Assistant: Absolutely! The [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) uses advanced analytics, looking at trends like response times, uptimes, and anomaly detection to flag issues early.
+The pipeline looks for two kinds of latency behaviour:
 
-First, let’s set up your website to be monitored. We’ll use HTTP and HTTPS checks, which will monitor the site’s general availability and its secure certificate.
+- **Change:** a sustained shift from the recent baseline.
+- **Spike:** a short, unusual rise that stands out from the surrounding points.
 
-Assistant Function Call:
-```json
-```json
+ML.NET is the primary detector. It uses confidence settings, pre-train periods and adaptive windows, and a change score with gates that reduce single-point noise. An optional secondary TimesFM verifier can be configured as a second opinion. The exact settings are deployment and host configuration, not a universal formula.
 
-\{
-  "name": "functions.add_host",
-  "arguments": \{
-    "detail_response": true,
-    "address": "yourcompany.com",
-    "endpoint": "https",
-    "email": "user@email.com"
-  \}
-\}
-```
-```
-Here, we used add_host to start monitoring yourcompany.com with HTTPS. This not only watches for outages, but also trends in SSL response times and certificate health. The assistant will echo back the details, including a host ID needed for more in-depth analytics.
+The result is stored as a predictive status with the change result, spike result, alert flag, down count and sent flag. That status is part of the alert system, not a separate assistant action.
 
-User: Is it possible to get early warnings, not just immediate alerts when something goes down?
+## What it does not do
 
-Assistant: Yes! The assistant continually evaluates your site’s monitoring data. For predictive analytics, it looks for patterns—like steadily increasing response times, sporadic errors, or drops in performance—across the monitoring records.
+- It does not guarantee that an outage will happen.
+- It does not identify the root cause.
+- It does not analyse BLE physical units such as volts, amps or temperature.
+- It does not replace an availability check or a measurement limit.
+- It does not run as an assistant tool call.
+- It does not act autonomously or repair the service.
 
-Let’s fetch recent monitoring statistics and see if any early warning signs are detected:
+A predictive alert on a sensor host is not a prediction about the battery or the room. The pipeline is latency-oriented; use the sensor's own measurement limits for physical values.
 
-Assistant Function Call:
-```json
-```json
+## How to read a predictive alert
 
-\{
-  "name": "functions.get_host_data",
-  "arguments": \{
-    "detail_response": true,
-    "dataset_id": 0,
-    "address": "yourcompany.com"
-  \}
-\}
-```
-```
-This call pulls the latest, detailed monitoring data. The assistant then interprets trends—say, average response times rising over several days, or a greater frequency of slow responses at certain hours.
+| What you see | What it suggests | First check |
+|---|---|---|
+| A change alert | The latency baseline moved | Chart range, recent deployment, traffic change |
+| A spike alert | A short unusual rise | The exact points, the agent and the service |
+| A predictive alert with failed checks | The service may already be degraded | Availability failure and error text |
+| A predictive alert with no failure | A latency pattern only | Whether the pattern is normal for this host |
 
-Assistant: I’ve analyzed the latest performance metrics. It looks like your site’s average response time has crept up by 30% over the last 48 hours, and there are intermittent 503 errors at night. This pattern often precedes outages caused by resource exhaustion or traffic spikes.
+The alert is a prompt, not a conclusion. Read it with the failure arrows, the gaps and the current limit markers.
 
-Would you like to adjust alert thresholds, or review longer-term trends?
+## How to investigate
 
-User: Show me more data for the last week, and let’s raise a warning if downtime looks likely.
+1. Confirm the host, endpoint and agent that produced the reading.
+2. Open the chart at the alert's time range, not only the last hour.
+3. Compare the latency with the previous baseline and with another location.
+4. Check for failed checks, gaps or a certificate change.
+5. Look for a recent deployment, configuration change or traffic event.
+6. Decide whether the pattern is expected; if it is, record why.
+7. Reset the predictive alert only after you have verified the condition.
 
-Assistant Function Call:
-```json
-```json
+A predictive alert does not tell you which of those steps will explain the pattern. It tells you where to look.
 
-\{
-  "name": "functions.get_host_data",
-  "arguments": \{
-    "detail_response": true,
-    "address": "yourcompany.com",
-    "date_start": "2025-05-06T00:00:00",
-    "date_end": "2025-05-13T00:05:03"
-  \}
-\}
-```
-```
-With this historical data, the assistant can spot slow, ongoing degradations—often missed by instant-only alerts.
+## How to use it well
 
-Assistant: Analysis confirms a downward trend. Based on these analytics, I’m raising a “potential outage warning.” You’ll receive a proactive email notification, even before the site becomes fully unreachable. This helps you act early—perhaps scaling resources or investigating the causes before real users are impacted.
+- Give the pipeline a stable baseline; a host that changes every few minutes will produce noise.
+- Do not tune the confidence or windows to zero alerts; you will also hide real changes.
+- Keep availability and measurement alerts separate; they answer different questions.
+- Compare locations when the service uses a CDN or a regional path.
+- Review the alert after a change window; a new baseline can make an old pattern normal.
+- Do not describe the result as a forecast in a customer report.
 
-Summary
+## Reset and lifecycle
 
-In this walkthrough, we explored how the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) uses predictive analytics to do more than just react to network failures. By continuously reviewing patterns in monitoring data and raising early alerts, the assistant helps you stay ahead of outages. Why wait until a problem disrupts your business? Start using the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) today for smarter, proactive network management!
+Predictive alerts latch after notification. `reset_alerts` with `alert_type: predict` clears the latched predictive state; it does not clear the monitor alert state and it does not repair the service. If the pattern persists, the next evaluation can alert again.
+
+Use `get_host_data` to read the latest status and `get_host_data` with a date range to inspect history. The assistant can help you interpret the result, but the pipeline is the source of the alert.
+
+## Limits
+
+- Latency-oriented: not calibrated for BLE physical units.
+- A pattern is not a guarantee; a quiet period is not proof of health.
+- The pipeline depends on the host's history, the agent and the configuration.
+- A predictive alert is not a root-cause analysis.
+- Feature and retention depend on the plan and the selected agent.
+
+## Next step
+
+For the alert lifecycle and the three alert types, read [reduce false positives in security alerts with AI](https://blog.readyforquantum.com/posts/reducingfalsepositivesinsecurityalertswithai/). For the monitoring model behind the chart, read the [endpoint reference](https://readyforquantum.com/docs/endpoints/) and the [platform guide](https://readyforquantum.com/docs/platforms/), then [compare current plans](https://readyforquantum.com/subscription/?utm_source=blog&utm_medium=article&utm_campaign=predictive-alerts&utm_content=predictiveanalyticshowaianticipatesnetworkissues).

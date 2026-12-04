@@ -1,85 +1,90 @@
 ---
-title: Nmap And Compliance Using Network Mapping For Regulatory Requirements
+title: "Nmap for compliance: evidence, not certification"
 date: 2024-12-22T17:30:00
 image: /blogpics/apipicgen/NmapAndComplianceUsingNetworkMappingForRegulatoryRequirements-UMKP49LB3X.jpg
-categories: ["Cybersecurity"]
+categories: ["Compliance and Governance", "Nmap and Network Scanning"]
 featured: false
 draft: false
 questions:
-  - "What is the primary purpose of Nmap in network security?"
-  - "How does Nmap assist with regulatory compliance requirements?"
-  - "Which regulatory frameworks can benefit from using Nmap?"
-  - "What are some best practices for using Nmap to maintain compliance?"
-  - "Can Nmap be integrated with other security tools for better compliance monitoring?"
+  - "Can Nmap help with compliance?"
+  - "What can it evidence?"
+  - "Which frameworks does it fit?"
+  - "What is missing?"
+  - "How do I keep records?"
 answers:
-  - "Nmap is an open-source tool used for network discovery and security auditing, helping organizations identify devices on their network, assess vulnerabilities, manage configurations, and support regulatory compliance."
-  - "Nmap helps organizations meet compliance by providing asset inventory through network discovery, identifying vulnerabilities, checking configuration baselines, generating audit reports, and enabling continuous monitoring to ensure adherence to security standards."
-  - "Nmap can support compliance with various frameworks such as HIPAA for healthcare, PCI DSS for payment card security, and GDPR for data protection within the European Union by helping meet their specific security and auditing requirements."
-  - "Best practices include performing regular scans, customizing scans to focus on relevant compliance needs, documenting all findings and remediation efforts, and staying updated on both Nmap tool enhancements and changes in regulatory requirements."
-  - "Yes, Nmap can be integrated with other security tools like intrusion detection systems to provide a comprehensive view of network security and support continuous monitoring as required by many compliance frameworks."
+  - "Yes, as evidence. Nmap can show that a scan was run, which hosts responded and which services were open on a date. It cannot certify that a control operates or that an organisation meets a framework. The mapping, policy and owner are still required."
+  - "It can evidence an asset list, exposed services, service changes and a scan history. Those are useful for an inventory or change-control control. They do not cover access review, encryption at rest, backup restore or policy compliance. Keep the scan and the control mapping together."
+  - "It can support controls in frameworks such as PCI DSS, HIPAA or GDPR, but the framework does not accept a scan as certification. Map the evidence to the specific control and keep the policy, owner and review. Do not claim compliance from the scan."
+  - "Policy, access control, encryption, backup restore, training, incident review and legal interpretation. A scan is one input. The audit also asks who approved the scope, who reviewed the result and what was done about it. Those are not in a network scan."
+  - "Keep the target, agent, date, scan options, raw output and the owner. Use the `nmap` or `nmapvuln` host for recurring evidence and `get_host_data` for the result. Store the record with the control it supports, not in a generic folder. Review it before the audit."
 ---
-Network security is a critical concern for organizations of all sizes, especially in an era where data breaches and cyber threats are increasingly common. One of the essential tools in a network security professional's arsenal is Nmap (Network Mapper), an open-source tool used for network discovery and security auditing. This blog post will explore how Nmap can be effectively utilized to meet various regulatory compliance requirements, ensuring that organizations not only protect their data but also adhere to industry standards.
+Nmap can give you an asset list, a service snapshot and a scan record. Those are useful evidence for a control, but they do not certify compliance. The gap between the scan and the audit is the mapping, the owner and the policy.
 
-## Understanding Regulatory Compliance
+**In Ready for Quantum**, `nmap` and `nmapvuln` hosts create recurring scan records; `get_host_list` shows the configured hosts and `get_host_data` returns the result. The reports guide explains the summary exports. Start with the [endpoint reference](https://readyforquantum.com/docs/endpoints/) and the [reports guide](https://readyforquantum.com/docs/reports/).
 
-Regulatory compliance refers to the process by which organizations ensure that they are following relevant laws, regulations, and guidelines. Different industries have specific compliance requirements, such as:
+## What Nmap can evidence
 
-- **Health Insurance Portability and Accountability Act (HIPAA)** for healthcare organizations.
-- **Payment Card Industry Data Security Standard (PCI DSS)** for businesses that handle credit card transactions.
-- **General Data Protection Regulation (GDPR)** for organizations operating within or dealing with the European Union.
+| Control question | Evidence | Limit |
+|---|---|---|
+| What assets do we have? | Hosts that responded to a discovery scan | A host that blocks discovery may be missed |
+| What services are exposed? | Open ports and service names | A service may be filtered or misidentified |
+| Did the exposure change? | Scan-to-scan comparison | A change is a prompt, not a verdict |
+| Did we scan on schedule? | Host history and timestamps | The scan may not cover every port |
+| What did we do? | Remediation and retest record | The scan alone does not prove the fix |
 
-These regulations often require organizations to implement specific security measures, conduct regular audits, and maintain detailed records of their network infrastructure and security practices.
+An asset list from a scan is a snapshot, not a CMDB. State the scope and the date.
 
-## The Role of Nmap in Compliance
+## What is missing
 
-Nmap is a powerful tool that can assist organizations in meeting their compliance requirements in several ways:
+- Access review and least privilege.
+- Encryption at rest and key management.
+- Backup integrity and restore.
+- Policy, training and incident review.
+- Legal interpretation and certification.
+- The owner who approves the scope and the remediation.
 
-### 1. Network Discovery
+A scan is one input to an audit. It is not the audit.
 
-Nmap allows organizations to discover devices on their network, including servers, routers, switches, and endpoints. This capability is crucial for compliance because:
+## Build the evidence pack
 
-- **Asset Inventory**: Many regulations require organizations to maintain an accurate inventory of all devices connected to their network. Nmap can automate this process, providing a comprehensive list of all active devices.
-- **Identifying Unauthorized Devices**: Regular scans can help identify rogue devices that may pose security risks, ensuring that only authorized devices are connected to the network.
+1. **Scope** the control, the hosts and the period.
+2. **Scan** with an authorized agent and a bounded port list.
+3. **Record** the target, agent, date and options.
+4. **Attach** the raw output or a redacted excerpt.
+5. **Map** the result to the control and the owner.
+6. **Record** the remediation and the retest.
+7. **Review** the pack before the audit.
 
-### 2. Vulnerability Assessment
+The [compliance reporting](https://blog.readyforquantum.com/posts/automatingnetworkcompliancereporting/) guide covers the evidence pack and the export types.
 
-Nmap can be used to identify vulnerabilities in networked devices. By scanning for open ports and services, organizations can:
+## Framework examples
 
-- **Assess Security Posture**: Understanding which services are running and their associated vulnerabilities is essential for compliance with standards like PCI DSS, which mandates regular vulnerability assessments.
-- **Prioritize Remediation**: Nmap can help prioritize vulnerabilities based on their severity, allowing organizations to address the most critical issues first.
+- **PCI DSS:** asset inventory, exposed services and change records can support a control; the standard also needs policy, access control and segmentation evidence.
+- **HIPAA:** network exposure and scan records can support safeguards; risk analysis and policy are separate.
+- **GDPR:** network evidence is not a data-protection impact assessment. Do not claim GDPR compliance from a scan.
 
-### 3. Configuration Management
+Use the framework's own wording for the control. Do not paraphrase it into a claim the scan cannot support.
 
-Regulatory frameworks often require organizations to maintain secure configurations for their systems. Nmap can assist in:
+## Records to keep
 
-- **Baseline Configuration Checks**: By scanning devices and comparing their configurations against established baselines, organizations can ensure compliance with security policies.
-- **Change Management**: Regular scans can help detect unauthorized changes to configurations, which is vital for maintaining compliance.
+- The target and port list.
+- The agent location.
+- The date and time.
+- The scan options and script set.
+- The raw output or a redacted excerpt.
+- The owner and the remediation.
+- The retest result.
 
-### 4. Reporting and Documentation
+A screenshot without the target and agent is weak evidence. A recurring host with history is stronger.
 
-Documentation is a key component of regulatory compliance. Nmap can generate detailed reports that can be used for:
+## Limits
 
-- **Audit Trails**: Compliance regulations often require organizations to maintain records of their security practices. Nmap's output can serve as documentation for audits, demonstrating that regular scans and assessments are being conducted.
-- **Compliance Reporting**: Nmap can help create reports that align with specific regulatory requirements, making it easier for organizations to demonstrate compliance to auditors.
+- A scan covers the target, ports and scripts it was given.
+- A clean scan is not proof that no vulnerability exists.
+- ESP32 Nmap is bounded and has no NSE.
+- A scan is not a certification or a legal opinion.
+- Authorization and the Acceptable Use Policy always apply.
 
-For ongoing availability checks and monitoring history, see [reports and downloads](https://readyforquantum.com/docs/reports/) and [custom checks and workflows](https://readyforquantum.com/docs/automation/). Monitoring reports can support operational records, but they do not assess or certify regulatory compliance.
+## Next step
 
-### 5. Continuous Monitoring
-
-Many compliance frameworks emphasize the importance of continuous monitoring of network security. Nmap can be integrated into a broader security strategy that includes:
-
-- **Scheduled Scans**: Automating Nmap scans on a regular basis ensures that organizations are continuously monitoring their network for vulnerabilities and unauthorized devices.
-- **Integration with Other Tools**: Nmap can be used alongside other security tools (like intrusion detection systems) to provide a comprehensive view of network security.
-
-## Best Practices for Using Nmap in Compliance
-
-To maximize the effectiveness of Nmap in meeting compliance requirements, organizations should consider the following best practices:
-
-- **Regular Scanning**: Establish a routine for scanning the network to ensure that any changes or vulnerabilities are promptly identified.
-- **Customize Scans**: Tailor Nmap scans to focus on specific compliance requirements relevant to your industry.
-- **Document Findings**: Keep detailed records of scan results, actions taken, and any remediation efforts to support compliance audits.
-- **Stay Informed**: Keep up with updates to Nmap and changes in regulatory requirements to ensure that your compliance efforts remain effective.
-
-## Conclusion
-
-Nmap is a versatile tool that can significantly aid organizations in meeting their regulatory compliance requirements. By leveraging its capabilities for network discovery, vulnerability assessment, configuration management, and continuous monitoring, organizations can enhance their security posture while ensuring adherence to industry standards. As cyber threats continue to evolve, integrating tools like Nmap into a comprehensive compliance strategy is not just beneficial—it's essential for safeguarding sensitive data and maintaining trust with customers and stakeholders.
+For the evidence pack, read [compliance reporting: evidence, not a certificate](https://blog.readyforquantum.com/posts/automatingnetworkcompliancereporting/). When you have the control and the owner, [compare current plans](https://readyforquantum.com/subscription/?utm_source=blog&utm_medium=article&utm_campaign=compliance&utm_content=nmapandcomplianceusingnetworkmappingforregulatoryrequirements).

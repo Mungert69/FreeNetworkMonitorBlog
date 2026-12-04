@@ -1,83 +1,80 @@
 ---
-title: Proactive Security With AI Scheduling And Automating Scans
+title: "Scheduling scans: from one-off to recurring checks"
 date: 2024-12-05T03:53:51
 image: /blogpics/apipicgen/ProactiveSecurityWithAISchedulingAndAutomatingScans-22DHP8AU4S.jpg
-categories: ["Alerts and Incident Response"]
+categories: ["Network Monitoring", "Alerts and Incident Response"]
 featured: false
 draft: false
 questions:
-  - "How do I add a new host for monitoring using the Quantum Network Monitor Assistant?"
-  - "Can I schedule automated vulnerability scans with the assistant?"
-  - "Is it possible to automate performance monitoring alongside vulnerability scans?"
-  - "How can I retrieve the latest monitoring data for my hosts?"
-  - "Can I modify the scan schedules or parameters after setting them up?"
+  - "How do I schedule a scan?"
+  - "One-off or scheduled?"
+  - "Can I change the schedule?"
+  - "What should I schedule?"
+  - "Do scheduled scans alert?"
 answers:
-  - "You can add a new host by instructing the assistant with the host address and monitoring type. For example, say 'Add a new host with the address mywebsite.com using HTTP monitoring.' The assistant will then ask for port and timeout settings or use default ones if you prefer."
-  - "Yes, you can schedule automated vulnerability scans by specifying the scan frequency and target address. For example, you can say 'Schedule a weekly vulnerability scan for mywebsite.com,' and the assistant will ask for the agent location to execute the scan and confirm the scheduling."
-  - "Absolutely. You can set up automated performance monitoring by specifying the frequency, target, and protocol. For instance, saying 'Set up daily performance monitoring for mywebsite.com using HTTPS' will prompt the assistant to confirm timeout settings and then set up the monitoring."
-  - "You can ask the assistant to show the latest data by requesting it directly, such as 'Show me the latest data for mywebsite.com.' The assistant will provide recent response times, status, and vulnerability scan results."
-  - "Yes, the assistant allows you to manage and edit your scan configurations. For example, you can say 'Change the vulnerability scan for mywebsite.com to bi-weekly,' and the assistant will update the scanning frequency accordingly."
+  - "Add a host with the endpoint, port or arguments and the agent. The platform runs the check on the agent's schedule. `add_host` is the tool; `nmap` and `nmapvuln` are the recurring scan endpoints. You do not need a separate cron job."
+  - "A one-off `run_nmap` is an investigation; it does not create history or alerts. A host with the `nmap` or `nmapvuln` endpoint recurs, stores results and can alert. Use the one-off to learn the target; use the host to watch it."
+  - "Use `edit_host` to change the endpoint, arguments, timeout or agent, or to disable the host during a window. `skip_cycles` changes how often the host runs. Reset the baseline after a material change so the threshold still makes sense. Keep the old baseline until the new one is stable."
+  - "Schedule the checks that answer a stable question: certificate expiry, availability, DNS resolution, service drift and a bounded vulnerability scan. Do not schedule a broad all-port scan or an exploit module without a specific reason and approval. Keep the list short and readable."
+  - "A failed check can alert according to the deployment's failure threshold. Measurement limits and predictive alerts are separate. Alerts latch after notification; reset after verification. A scheduled scan is not a guarantee that no change occurred between runs. Review the alert after a change window."
 ---
-In today's cyber landscape, proactive security measures are essential for identifying vulnerabilities before they can be exploited. By leveraging the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open), users can seamlessly integrate AI-driven security practices into their network monitoring routine. This blog post will guide you through setting up automated scans for both vulnerability detection and performance monitoring, ensuring your network remains secure and efficient.
+A scheduled scan is a host with an endpoint, not a reminder to run a command. Choose the endpoint, the agent and the cadence; the platform records history and alerts. The assistant can add or edit the host; it does not run a background cron.
 
-### Step 1: Add Hosts for Monitoring
+**In Ready for Quantum**, `add_host` creates the recurring check. Use `nmap` for a recurring service scan, `nmapvuln` for a scripted scan, `https` for availability and certificates, `dns` for resolution and `sitehash` for content change. Start with the [endpoint reference](https://readyforquantum.com/docs/endpoints/) and the [getting-started guide](https://readyforquantum.com/docs/getting-started/).
 
-Before scheduling your scans, you'll need to add the hosts you want to monitor. You can do this easily with the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open).
+## One-off or scheduled?
 
-**Example Interaction:**
-- **User:** "Add a new host with the address mywebsite.com using HTTP monitoring."
-- **Assistant:** "Could you provide the port and timeout settings, or should I use the default ones?"
-- **User:** "Use default settings."
-- **Assistant:** "Host mywebsite.com has been successfully added for HTTP monitoring."
+| Need | Use | History and alerts |
+|---|---|---|
+| Investigate now | `run_nmap` via the Security expert | No |
+| Recurring service scan | `nmap` host | Yes |
+| Recurring scripted scan | `nmapvuln` host | Yes |
+| Recurring certificate check | `https` host | Yes |
+| Recurring resolution check | `dns` host | Yes |
 
-This initial setup is crucial as it forms the baseline for all future scans.
+A one-off scan is a snapshot. A scheduled host is a record.
 
-### Step 2: Schedule Vulnerability Scans
+## Add the schedule
 
-To automate vulnerability scanning, you can initiate a request through the assistant. Specify the type of scan, the target address, and any additional parameters to tailor it to your needs.
+1. **Choose the endpoint** that answers the question.
+2. **Choose the agent** that can reach the target.
+3. **Set the port or arguments** explicitly.
+4. **Set the timeout** for the expected run time.
+5. **Enable** the host and confirm it appears in `get_host_list`.
+6. **Watch a baseline** before setting a threshold.
 
-**Example Interaction:**
-- **User:** "Schedule a weekly vulnerability scan for mywebsite.com."
-- **Assistant:** "Which agent location would you like the scan to be executed from? Here are your options: Local Agent, Scanner - EU, etc."
-- **User:** "Use Local Agent."
-- **Assistant:** "The weekly vulnerability scan for mywebsite.com has been scheduled. You will receive alerts with the results following each scan."
+One address can have several hosts with different endpoints. That is cleaner than one host trying to answer everything.
 
-This way, you're set to receive regular updates on the security posture of your website without the need for manual intervention.
+## Change or pause it
 
-### Step 3: Automate Performance Monitoring
+Use `edit_host` to change the endpoint, arguments, timeout or agent. Use `skip_cycles` to adjust cadence. Disable the host during a maintenance window and re-enable it afterwards; do not delete it unless you also want to lose the history.
 
-Alongside security, performance monitoring is critical to ensure your network operates smoothly. Just like you did with vulnerability scans, you can automate performance checks.
+After a material change, reset the baseline. A threshold that was right for the old path may be wrong for the new one.
 
-**Example Interaction:**
-- **User:** "Set up daily performance monitoring for mywebsite.com using HTTPS."
-- **Assistant:** "Please confirm the timeout settings for the monitoring."
-- **User:** "Use the default timeout."
-- **Assistant:** "Daily performance monitoring for mywebsite.com using HTTPS has been successfully set up."
+## What to schedule
 
-This setup will allow you to track key performance metrics and identify potential bottlenecks.
+- Certificate and availability checks.
+- DNS resolution from the locations that matter.
+- Service drift on exposed hosts.
+- A bounded vulnerability scan on an approved target.
+- A content check for a page that should not change.
 
-### Step 4: Retrieve Monitoring Data
+Do not schedule a broad all-port scan, an exploit module or a scan against a target you do not own. A schedule makes a bad scan run more often.
 
-To assess the effectiveness of your scans, periodically check the monitoring data. You can retrieve the latest results for both performance and vulnerability scans through the assistant.
+## Alerts
 
-**Example Interaction:**
-- **User:** "Show me the latest data for mywebsite.com."
-- **Assistant:** "Here is the latest data for mywebsite.com: Response time: 100ms, Status: Active, Vulnerability scan results: No vulnerabilities found in the last scan."
+A failed check can alert according to the deployment's configured failure threshold. Measurement limits and predictive alerts are separate. Alerts latch after notification; reset after verification.
 
-This ongoing visibility ensures that you stay informed about the security and performance health of your network.
+A scheduled scan is not a guarantee that no change occurred between runs. It is a sample at the agent's cadence.
 
-### Step 5: Manage and Edit Scans
+## Limits
 
-If you need to change the frequency or parameters of your scans, the assistant can quickly edit these configurations for you.
+- Cadence depends on the agent, endpoint and schedule.
+- ESP32 Nmap is bounded and has no NSE.
+- A one-off scan does not create history or alerts.
+- A scan covers the target, ports and scripts it was given.
+- Authorization and the Acceptable Use Policy always apply.
 
-**Example Interaction:**
-- **User:** "Change the vulnerability scan for mywebsite.com to bi-weekly."
-- **Assistant:** "The scanning frequency for mywebsite.com has been updated to bi-weekly."
+## Next step
 
-This flexibility allows you to adapt your monitoring strategy based on evolving network needs or threat landscapes.
-
-### Conclusion
-
-By utilizing the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open), users can create a robust framework for proactive security and performance monitoring that leverages automated scans. With just a few simple interactions, you can ensure that your network remains secure and operates at peak performance without the need for constant manual oversight.
-
-To explore the capabilities of the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) further, click the assistant icon at the bottom right of the page and begin your journey toward a more secure and efficient network management experience!
+For the scan itself, read [Nmap vulnerability scans: a practical guide](https://blog.readyforquantum.com/posts/detectingnetworkvulnerabilitieswithaidrivennmapscans/). When you know the target and cadence, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=scheduled-scans&utm_content=proactivesecuritywithaischedulingandautomatingscans) and add the host.

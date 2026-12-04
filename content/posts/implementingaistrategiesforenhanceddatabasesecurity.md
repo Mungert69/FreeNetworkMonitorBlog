@@ -1,61 +1,80 @@
 ---
-title: Implementing AI Strategies For Enhanced Database Security
+title: "Database security monitoring: what to check from outside"
 date: 2024-11-04T17:30:00
 image: /blogpics/apipicgen/ImplementingAIStrategiesForEnhancedDatabaseSecurity-DGS77XIAZI.jpg
-categories: ["IoT and Cloud Security"]
+categories: ["Cybersecurity"]
 featured: false
 draft: false
 questions:
-  - "What is the Network Monitor Assistant and how does it help with database security?"
-  - "How can I monitor database activity using the Network Monitor Assistant?"
-  - "What role does AI play in vulnerability assessments for databases?"
-  - "How does the Network Monitor Assistant assist with penetration testing?"
-  - "Why is implementing AI strategies important for database security today?"
+  - "Can Ready for Quantum monitor a database?"
+  - "What database checks can I run?"
+  - "Can it detect SQL injection?"
+  - "What internal controls are outside?"
+  - "How do I start?"
 answers:
-  - "The Network Monitor Assistant is an AI-powered tool that helps enhance database security by enabling continuous monitoring of database activity, conducting automated vulnerability assessments, and facilitating penetration testing using external tools."
-  - "You can add a database host to be monitored by instructing the assistant, for example, by saying 'Add a new host with the address db.example.com for database monitoring.' The assistant will then track activity and provide monitoring data such as response times, status, and recent queries."
-  - "AI automates the scanning process to identify potential weaknesses in databases quickly and efficiently. The Network Monitor Assistant can call external tools to perform these vulnerability scans, helping organizations detect and address security issues before they are exploited."
-  - "The assistant can facilitate penetration testing by using external tools like Metasploit to simulate attacks on your database. For example, it can run an SQL injection exploit to test your database's defenses and report on the success or failure of the attack."
-  - "With the increasing number of cyber threats, AI strategies provide advanced, automated methods to monitor, assess, and test database security continuously. This proactive approach helps organizations stay ahead of potential attacks and strengthen their security posture effectively."
+  - "It can monitor the outside of the database service: the port, the TLS endpoint, the DNS name, the response and service drift. It does not read queries, audit logs, grants or storage encryption. Use it for exposure and availability, and use the database's own tools for internals."
+  - "Use `rawconnect` or `nmap` for the port, `https` for a management API or TLS endpoint, `dns` for resolution and `quantumcert` for a certificate property. A recurring `nmap` check can show a new port or service. Each check answers one question."
+  - "No. A port scan or TLS check does not test SQL injection. SQL injection is an application-layer test that needs an authorized web assessment and a request-level tool. Do not describe an Nmap result as a SQL injection finding. Use a web assessment for that."
+  - "Query inspection, grants and roles, audit logs, encryption at rest, backup integrity, patch level and connection pooling are database-internal controls. They need the database engine, its monitoring and its owner. A network check cannot see them. Keep the boundary explicit in the report."
+  - "Inventory the database endpoints, confirm authorization, add `rawconnect` and `dns` checks, add `https` for the management API and a recurring `nmap` for drift. Watch a baseline, set thresholds and give each check an owner. Review the checks after a week and remove what nobody reads."
 ---
-In today's digital landscape, database security is more critical than ever. With the increasing number of cyber threats, organizations must adopt advanced strategies to protect their sensitive data. One effective approach is implementing AI strategies for enhanced database security. The [Network Monitor Assistant](https://readyforquantum.com/?assistant=open) can help you leverage AI tools and techniques to bolster your database security measures. Click the assistant icon at the bottom right to try it out!
+A monitoring platform sees the outside of a database service: the port, the TLS endpoint, the DNS name and the response. It does not read queries, audit logs, grants or storage encryption. This guide shows what to check from outside and where the database owner's controls begin.
 
-## Use Case 1: Monitoring Database Activity
+**In Ready for Quantum**, `rawconnect` checks a TCP port, `https` checks a management API or TLS endpoint, `dns` checks resolution and `nmap` shows service drift. A certificate property can be checked with `quantumcert`. Start with the [endpoint reference](https://readyforquantum.com/docs/endpoints/) and the [diagnostics guide](https://readyforquantum.com/docs/diagnostics/).
 
-One of the primary ways to enhance database security is by continuously monitoring database activity. The Network Monitor Assistant can help you set up monitoring for your databases to detect any unusual behavior.
+## What you can check
 
-### Example Interaction:
-- **User:** "Add a new host with the address db.example.com for database monitoring."
-- **Assistant:** "Host db.example.com has been added and is now being monitored for database activity."
+| Question | Check | What it proves |
+|---|---|---|
+| Is the database port reachable? | `rawconnect` | A TCP connection completed |
+| Is the management API up? | `https` | The API responded and its certificate was valid |
+| Is the name resolving? | `dns` | Resolution from the selected agent |
+| Did the service change? | `nmap` | Open ports and service names changed |
+| Is the certificate PQ-ready? | `quantumcert` | The tested PQ/hybrid certificate property |
 
-Once the host is added, you can retrieve monitoring data to analyze any suspicious activities.
+These are exposure and availability checks. They do not inspect the data or the query path.
 
-### Example Interaction:
-- **User:** "Show me the latest data for the host db.example.com."
-- **Assistant:** "Here is the latest monitoring data for db.example.com: Response time 150ms, status: active, recent queries: [SELECT * FROM users]."
+## What you cannot check
 
-## Use Case 2: Conducting Vulnerability Assessments
+- Query contents, slow-query logs or audit logs.
+- Grants, roles and row-level security.
+- Encryption at rest and key management.
+- Backup integrity and restore time.
+- Patch level and configuration hardening.
+- SQL injection or application authorization flaws.
 
-AI can significantly enhance vulnerability assessments by automating the scanning process and identifying potential weaknesses in your database. The Network Monitor Assistant can call external tools to perform these assessments.
+Those need the database engine, its monitoring, the application and the owner. A network check cannot see them.
 
-### Example Interaction:
-- **User:** "Can you scan the database at db.example.com for vulnerabilities?"
-- **Assistant:** "Running a vulnerability scan on db.example.com. Please wait..."
-- **Assistant:** "Scan complete: No critical vulnerabilities found."
+## A safe exposure review
 
-This automated scanning process allows you to stay ahead of potential threats and address vulnerabilities before they can be exploited.
+1. **Inventory** the database endpoints and the services that use them.
+2. **Authorize** the scan; a database port is not a licence to probe.
+3. **Check the port** with `rawconnect` from the agent that should reach it.
+4. **Check the name** with `dns` from the same location.
+5. **Check the management API** with `https` if one exists.
+6. **Compare** the open ports with the baseline using `nmap`.
+7. **Add** a recurring check for the exposure that matters.
 
-## Use Case 3: Implementing Penetration Testing
+Do not run an exploit module against a database without explicit authorization. A port scan is not a penetration test.
 
-Penetration testing is another crucial aspect of database security. The Network Monitor Assistant can facilitate penetration testing by utilizing external tools like Metasploit to simulate attacks on your database.
+## What to monitor continuously
 
-### Example Interaction:
-- **User:** "Perform a penetration test on db.example.com using the SQL injection exploit."
-- **Assistant:** "Running the SQL injection exploit on db.example.com. Please wait..."
-- **Assistant:** "Test complete: The exploit was successful. Gained access to the target."
+- `rawconnect` for the database port, from the network that should reach it.
+- `https` for a management API or TLS endpoint.
+- `dns` for the service name.
+- `nmap` for service drift on an approved schedule.
+- `https` or `quantumcert` for the certificate property where relevant.
 
-By simulating attacks, you can identify weaknesses in your database security and take proactive measures to strengthen your defenses.
+Keep the check set small. A database with ten redundant checks is harder to read than one with three good ones.
 
-## Conclusion
+## Limits
 
-Implementing AI strategies for enhanced database security is essential in today's threat landscape. The Network Monitor Assistant provides a range of tools to help you monitor database activity, conduct vulnerability assessments, and perform penetration testing. By leveraging these capabilities, you can significantly improve your database security posture. Explore the various ways to use the assistant for your network security and monitoring needs by clicking the icon at the bottom right!
+- No query, grant, audit or encryption-at-rest visibility.
+- No SQL injection or application-layer testing.
+- A port check does not prove the database is healthy.
+- A service name from Nmap is a hint, not a version audit.
+- Authorization and the Acceptable Use Policy always apply.
+
+## Next step
+
+For the authorized testing methodology, read [network penetration testing: a practical methodology](https://blog.readyforquantum.com/posts/networkpenetrationtestingacomprehensiveguide/). When you have the database endpoints and an owner, [compare current plans](https://readyforquantum.com/subscription/?utm_source=blog&utm_medium=article&utm_campaign=database-security&utm_content=implementingaistrategiesforenhanceddatabasesecurity).

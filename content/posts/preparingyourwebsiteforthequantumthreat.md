@@ -1,77 +1,64 @@
 ---
-title: Preparing Your Website For The Quantum Threat
+title: Preparing a website for the quantum threat
 date: 2024-12-16T17:30:00
 image: /blogpics/apipicgen/PreparingYourWebsiteForTheQuantumThreat-OX1FYQNEW4.jpg
-categories: ["Websites and Web Data"]
+categories: ["Post-Quantum Security", "Websites and Web Data"]
 featured: false
 draft: false
 questions:
-  - "What is quantum computing and how does it differ from classical computing?"
-  - "Why is quantum computing considered a threat to current encryption methods?"
-  - "What are some examples of quantum-resistant cryptographic algorithms?"
-  - "How can businesses prepare their websites for the quantum threat?"
-  - "Why is educating the team important in preparing for quantum threats?"
+  - "What should a website check?"
+  - "Does the CDN matter?"
+  - "What about old clients?"
+  - "How do I roll it out?"
+  - "What are the limits?"
 answers:
-  - "Quantum computing uses qubits that can exist in multiple states simultaneously, allowing it to perform complex calculations much faster than classical computers, which use bits that are either 0 or 1."
-  - "Quantum computers can efficiently solve mathematical problems, like factoring large prime numbers, that current encryption methods such as RSA rely on for security, potentially rendering these methods obsolete."
-  - "Examples include lattice-based cryptography, hash-based signatures, and code-based cryptography, all of which are believed to be secure against quantum attacks."
-  - "Businesses can prepare by assessing their current encryption methods, adopting post-quantum cryptography, implementing hybrid cryptographic systems, updating their infrastructure, educating their teams, and continuously monitoring advancements in quantum computing."
-  - "Educating the team ensures that everyone understands the implications of quantum computing on cybersecurity and follows best practices to implement and maintain quantum-resistant security measures effectively."
+  - "The TLS key exchange and the certificate signature, tested from the agent your users resemble. Add the certificate chain and expiry. A website is a public endpoint, so it is usually the first place a PQ change becomes visible. Start with the public edge."
+  - "Yes. A CDN or load balancer may terminate TLS, so the property depends on the edge configuration, not the origin. Test the public hostname and, if you can, the origin separately. The two can differ, so do not assume they match."
+  - "A new signature or key exchange can break an old browser or library. Test a canary client, keep a classical fallback and watch the error rate. A server-side pass is not proof that every user can connect. Compatibility is the real test."
+  - "Start with a canary hostname or a small traffic share, test key exchange and certificate separately, then widen. Keep the rollback path and monitor the error rate and certificate state. Re-test after every edge change and after every library upgrade."
+  - "A check covers one connection from one agent. It does not prove every client trusts the chain. It does not cover data at rest or the origin if the CDN terminates TLS. Keep the claim to the tested edge and client."
 ---
-As the digital landscape evolves, so do the threats that come with it. One of the most significant emerging threats is quantum computing, which has the potential to disrupt current encryption methods and compromise the security of sensitive data. Preparing your website for the quantum threat is not just a precaution; it’s a necessity for businesses and organizations that prioritize data security. In this post, we will explore what quantum computing is, how it poses a threat to current security protocols, and the steps you can take to safeguard your website.
+A website migration is a client-compatibility project as much as a server change. The CDN may terminate TLS, old browsers may reject the new chain, and the origin may never see the PQ session. Test the edge your users actually reach.
 
-## Understanding Quantum Computing
+**In Ready for Quantum**, `quantum` and `quantumcert` test the public hostname from a chosen agent. Start with the [quantum guide](https://readyforquantum.com/docs/quantum/) and the [endpoint reference](https://readyforquantum.com/docs/endpoints/).
 
-Quantum computing leverages the principles of quantum mechanics to process information in fundamentally different ways than classical computers. While classical computers use bits as the smallest unit of data (0s and 1s), quantum computers use qubits, which can exist in multiple states simultaneously. This capability allows quantum computers to perform complex calculations at unprecedented speeds.
+## The website checklist
 
-### The Quantum Threat to Cryptography
+| Item | Check |
+|---|---|
+| Key exchange | `quantum` on the public host |
+| Certificate property | `quantumcert` |
+| Chain and expiry | `https` and OpenSSL |
+| CDN vs origin | Test both where possible |
+| Old clients | Canary and error rate |
 
-The primary concern regarding quantum computing is its potential to break widely used cryptographic algorithms. Many of the encryption methods that secure our online communications, such as RSA and ECC (Elliptic Curve Cryptography), rely on the difficulty of certain mathematical problems. For instance, RSA encryption is based on the challenge of factoring large prime numbers, a task that is computationally intensive for classical computers. However, quantum computers could solve these problems efficiently using algorithms like Shor's algorithm, rendering current encryption methods obsolete.
+## CDN and origin
 
-## Assessing Your Current Security Measures
+If the CDN terminates TLS, the edge decides the key exchange and the certificate. The origin may still use a classical connection. Test the public hostname for the user experience and the origin for the backend.
 
-Before implementing quantum-resistant solutions, it’s essential to assess your current security measures. Here are some steps to consider:
+## Rollout
 
-1. **Inventory Your Encryption Methods**: Identify which encryption algorithms your website currently uses. This includes SSL/TLS certificates, database encryption, and any other cryptographic protocols.
+1. Pick a canary hostname.
+2. Enable the change at the edge.
+3. Test key exchange and certificate separately.
+4. Watch the error rate and old-client reports.
+5. Widen the rollout.
+6. Keep the rollback path.
 
-2. **Evaluate Data Sensitivity**: Determine the sensitivity of the data your website handles. Personal information, financial data, and proprietary business information are particularly vulnerable and should be prioritized in your security strategy.
+## What breaks
 
-3. **Stay Informed**: Keep abreast of developments in quantum computing and cryptography. The field is rapidly evolving, and staying informed will help you make timely decisions regarding your security posture.
+- Old browsers or libraries that reject the chain.
+- A CDN that does not support the algorithm.
+- A certificate authority that cannot issue the signature.
+- A monitoring agent with an old library set.
 
-## Transitioning to Quantum-Resistant Cryptography
+## Limits
 
-To prepare your website for the quantum threat, transitioning to quantum-resistant cryptographic algorithms is crucial. Here are some strategies to consider:
+- One hostname and connection per check.
+- Client trust is not proven by a server pass.
+- No data-at-rest coverage.
+- A classical result is not proof of incapability.
 
-### 1. Adopt Post-Quantum Cryptography
+## Next step
 
-Post-quantum cryptography refers to cryptographic algorithms that are believed to be secure against quantum attacks. The National Institute of Standards and Technology (NIST) is currently in the process of standardizing post-quantum cryptographic algorithms. Some promising candidates include:
-
-- **Lattice-based cryptography**: This approach relies on the hardness of lattice problems, which are believed to be resistant to quantum attacks.
-- **Hash-based signatures**: These use hash functions to create secure digital signatures and are considered quantum-resistant.
-- **Code-based cryptography**: This method is based on error-correcting codes and has shown resilience against quantum attacks.
-
-### 2. Implement Hybrid Cryptographic Systems
-
-A hybrid approach combines classical and post-quantum cryptographic methods. By using both types of algorithms, you can create a layered security model that provides protection against both classical and quantum threats. This strategy allows for a smoother transition as quantum-resistant algorithms are still being developed and standardized.
-
-### 3. Update Your Infrastructure
-
-Ensure that your web hosting and infrastructure can support the implementation of new cryptographic algorithms. This may involve updating software, libraries, and hardware to accommodate post-quantum cryptography.
-
-## Educating Your Team
-
-Security is not just about technology; it’s also about people. Educating your team about the quantum threat and the importance of adopting quantum-resistant measures is vital. Consider the following:
-
-- **Training Sessions**: Organize workshops or training sessions to inform your team about quantum computing and its implications for cybersecurity.
-- **Best Practices**: Develop and disseminate best practices for data security that incorporate quantum-resistant strategies.
-
-## Monitoring and Adapting
-
-The landscape of cybersecurity is constantly changing, and so is the field of quantum computing. Regularly monitor advancements in quantum technology and cryptography to ensure your website remains secure. This includes:
-
-- **Regular Security Audits**: Conduct periodic audits of your security measures to identify vulnerabilities and areas for improvement.
-- **Stay Engaged with the Community**: Participate in forums, conferences, and discussions related to quantum computing and cybersecurity to stay informed about the latest developments.
-
-## Conclusion
-
-Preparing your website for the quantum threat is an essential step in safeguarding your data and maintaining the trust of your users. By understanding the implications of quantum computing, assessing your current security measures, transitioning to quantum-resistant cryptography, educating your team, and continuously monitoring the landscape, you can effectively mitigate the risks associated with this emerging technology. As quantum computing continues to advance, proactive measures will be key to ensuring the security and integrity of your online presence.
+For the migration plan, read [preparing for post-quantum cryptography: a practical guide](https://blog.readyforquantum.com/posts/preparingforpostquantumcryptographyapracticalguide/). To test a website, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=quantum&utm_content=preparingyourwebsiteforthequantumthreat).

@@ -1,61 +1,92 @@
 ---
-title: Quantum Supremacy What It Means For Cybersecurity
+title: "Quantum supremacy and cybersecurity: what it means"
 date: 2025-01-15T17:30:00
 image: /blogpics/apipicgen/QuantumSupremacyWhatItMeansForCybersecurity-8XWSWHQ3NV.jpg
 categories: ["Post-Quantum Security"]
 featured: false
 draft: false
 questions:
-  - "What is quantum supremacy and why is it significant?"
-  - "How does quantum computing threaten traditional cryptographic methods like RSA and ECC?"
-  - "Are symmetric encryption algorithms like AES safe from quantum attacks?"
-  - "What is data harvesting in the context of quantum computing and cybersecurity?"
-  - "What steps are being taken to prepare for the cybersecurity challenges posed by quantum computing?"
+  - "What is quantum supremacy?"
+  - "Does it mean RSA is broken?"
+  - "Is AES safe from quantum attacks?"
+  - "What is harvest now, decrypt later?"
+  - "What should organizations do now?"
 answers:
-  - "Quantum supremacy is the point at which a quantum computer can perform a calculation that is infeasible for classical computers to execute in a reasonable timeframe. It is significant because it demonstrates the superior computational power of quantum computers, which can impact various fields including cybersecurity."
-  - "Quantum computers can use algorithms like Shor's algorithm to solve mathematical problems such as factoring large integers and solving discrete logarithms exponentially faster than classical computers. This capability could allow quantum computers to break widely used cryptographic methods like RSA and ECC, which rely on the difficulty of these problems for security."
-  - "Symmetric encryption algorithms are more resistant to quantum attacks but not completely safe. Grover's algorithm allows quantum computers to search unsorted databases quadratically faster, effectively halving the key length security. For example, a 256-bit AES key would offer security equivalent to a 128-bit key against quantum attacks, so longer keys are needed to maintain security."
-  - "Data harvesting refers to the practice where cybercriminals capture encrypted data today and store it until quantum computers become powerful enough to decrypt it. This poses a future threat to sensitive information that is currently considered secure."
-  - "Researchers are developing post-quantum cryptographic algorithms that are believed to be secure against quantum attacks. Organizations are encouraged to assess their current cryptographic systems, plan transitions to these new algorithms, and invest in awareness and education to prepare IT and security teams for the changes quantum computing will bring."
+  - "It is a benchmark milestone: a quantum device solved a narrow task faster than a practical classical machine. It is not a general-purpose quantum computer and it does not mean current encryption is broken. The more useful term is quantum computational advantage, because the claim depends on the task, the hardware and the classical comparison."
+  - "No. Breaking RSA or ECC at real key sizes needs a large, fault-tolerant quantum computer running Shor's algorithm. Current devices are far from that scale. Quantum supremacy experiments use narrow sampling tasks, not cryptographic factoring. The risk is future, but the preparation is present."
+  - "Grover's algorithm gives a quadratic speed-up for unstructured search, which roughly halves the effective security level of a symmetric key. AES-256 still has a large margin; AES-128 has less. Hashes are also affected in different ways. Longer keys and current guidance matter, but AES is not broken by a supremacy experiment."
+  - "An attacker records encrypted traffic today and stores it until a cryptographically relevant quantum computer can decrypt it. Data that must stay confidential for years is exposed first. This is why the migration clock starts before the quantum computer exists."
+  - "Inventory the cryptographic dependencies, classify long-lived data, test what each service actually negotiates, prioritise the exposed and long-lived systems, plan hybrid deployment and keep the checks recurring. Use NIST's post-quantum standards as the reference, and do not wait for a single vendor deadline."
 ---
-Quantum computing represents a significant leap forward in computational power, and its implications for various fields, particularly cybersecurity, are profound. As we delve into the concept of quantum supremacy and its potential impact on cybersecurity, it’s essential to understand both the technology itself and the vulnerabilities it introduces.
+Quantum supremacy is a benchmark milestone, not a countdown to broken encryption. It means a quantum device solved a narrow problem faster than a practical classical machine; it does not mean RSA is broken today. For cybersecurity, the useful question is when a cryptographically relevant quantum computer could run Shor's algorithm, and what to do before then.
 
-### Understanding Quantum Supremacy
+**In Ready for Quantum**, the `quantum` endpoint tests recurring post-quantum TLS key exchange and `quantumcert` inspects certificate properties. They are evidence about a tested connection, not a certification of the whole organisation. Start with the [quantum readiness guide](https://readyforquantum.com/docs/quantum/) for the two properties and how to read them.
 
-Quantum supremacy refers to the point at which a quantum computer can perform a calculation that is infeasible for classical computers to execute in a reasonable timeframe. This milestone was famously claimed by Google in 2019 when they demonstrated that their quantum processor, Sycamore, could solve a specific problem in 200 seconds that would take the most powerful supercomputers thousands of years to complete.
+## What quantum supremacy actually means
 
-The essence of quantum computing lies in its use of quantum bits, or qubits, which can exist in multiple states simultaneously due to the principles of superposition and entanglement. This allows quantum computers to process vast amounts of data and perform complex calculations at unprecedented speeds.
+The term usually refers to a quantum device performing a specific computational task faster than a practical classical computer. Google's 2019 Sycamore experiment used random circuit sampling, a narrow benchmark. It was a real milestone, but it was not a general-purpose computer and it did not factor an RSA key.
 
-### Implications for Cybersecurity
+The claim also depends on the classical comparison. Better classical algorithms and more powerful classical hardware can narrow the gap. That is why many researchers prefer "quantum computational advantage" to "supremacy."
 
-#### 1. **Breaking Traditional Cryptography**
+For cybersecurity, the milestone matters as evidence that quantum hardware is progressing. It does not, by itself, tell you when a cryptographically relevant machine will exist.
 
-One of the most immediate concerns regarding quantum supremacy is its potential to break widely used cryptographic algorithms. Most current encryption methods, such as RSA and ECC (Elliptic Curve Cryptography), rely on the difficulty of certain mathematical problems (like factoring large integers or solving discrete logarithms) for their security. Quantum computers, however, can leverage algorithms like Shor's algorithm to solve these problems exponentially faster than classical computers.
+## Why cryptography is different
 
-For instance, a quantum computer could theoretically factor a 2048-bit RSA key in a matter of seconds, rendering the encryption useless. This poses a significant threat to secure communications, online banking, and data protection mechanisms that rely on these cryptographic standards.
+| Algorithm | What it does | Quantum effect |
+|---|---|---|
+| Shor's algorithm | Factors integers and solves discrete logarithms | Breaks RSA and ECC if run on a large, fault-tolerant machine |
+| Grover's algorithm | Searches an unstructured space | Quadratic speed-up; roughly halves symmetric key security |
+| Post-quantum algorithms | Rely on different mathematical problems | Designed to resist both classical and quantum attacks |
 
-#### 2. **Impact on Symmetric Cryptography**
+A supremacy experiment is not a cryptographically relevant quantum computer. Breaking RSA-2048 requires far more stable qubits and error correction than current devices provide. The timeline is uncertain; the direction is not.
 
-While symmetric encryption algorithms (like AES) are generally considered more resistant to quantum attacks, they are not immune. Grover's algorithm allows quantum computers to search through unsorted databases quadratically faster than classical computers. This means that the effective key length of symmetric algorithms is halved in the presence of quantum computing. For example, a 256-bit key would offer the same security as a 128-bit key against quantum attacks, necessitating longer key lengths to maintain security.
+## Harvest now, decrypt later
 
-#### 3. **Data Harvesting and Future Threats**
+An attacker can record encrypted traffic today and store it until a cryptographically relevant quantum computer can decrypt it. Data that must stay confidential for years is exposed first: health records, financial data, source code, legal documents, long-lived credentials.
 
-Another critical aspect of quantum computing's impact on cybersecurity is the concept of "data harvesting." Cybercriminals could potentially capture encrypted data today, storing it until quantum computers become powerful enough to decrypt it. This means that sensitive information, such as personal data, financial records, and corporate secrets, could be at risk even if it is currently secure.
+This is why the migration clock starts before the quantum computer exists. If a dataset must stay secret for ten years, the migration window is shorter than it looks.
 
-### Preparing for a Quantum Future
+## What is standardized
 
-#### 1. **Post-Quantum Cryptography**
+NIST has published the first post-quantum standards, including ML-KEM for key encapsulation and ML-DSA and SLH-DSA for signatures. Standards reduce uncertainty, but they do not migrate a service. You still need to know which libraries, certificates and protocols are in use, and what each endpoint can negotiate.
 
-In response to the threats posed by quantum computing, researchers are actively developing post-quantum cryptographic algorithms designed to be secure against quantum attacks. These algorithms are based on mathematical problems that are believed to be hard for both classical and quantum computers to solve. The National Institute of Standards and Technology (NIST) is currently in the process of standardizing these new cryptographic methods, which will be crucial for securing data in a post-quantum world.
+Hybrid schemes combine classical and post-quantum algorithms during the transition. They let you gain PQ protection without requiring every peer to support the new algorithm immediately. The trade-offs are larger keys, more handshake data and interoperability work.
 
-#### 2. **Transition Strategies**
+## What to do now
 
-Organizations must begin planning for the transition to post-quantum cryptography. This involves assessing current cryptographic systems, identifying vulnerabilities, and developing a roadmap for implementing new algorithms. It’s essential to prioritize systems that handle sensitive data and to ensure that any new cryptographic solutions are compatible with existing infrastructure.
+1. **Inventory** the services, certificates, libraries and data flows that depend on RSA or ECC.
+2. **Classify** which data must stay confidential for years.
+3. **Test** what each service actually negotiates, from the agent that can reach it.
+4. **Prioritise** long-lived, externally exposed systems first.
+5. **Plan hybrid** deployment and a rollback path.
+6. **Monitor** the tested properties after certificates, libraries and load balancers change.
 
-#### 3. **Awareness and Education**
+The [endpoint reference](https://readyforquantum.com/docs/endpoints/) lists the recurring checks, and the [platform guide](https://readyforquantum.com/docs/platforms/) explains agent coverage.
 
-As quantum computing technology evolves, raising awareness about its implications for cybersecurity is vital. Organizations should invest in training and education for their IT and security teams to understand the risks and prepare for the changes that quantum computing will bring.
+## What Ready for Quantum can test
 
-### Conclusion
+The `quantum` endpoint tests whether the service and the selected agent can negotiate the tested post-quantum key exchange. The `quantumcert` endpoint inspects the certificate for the tested PQ/hybrid property. A service can support one without the other.
 
-Quantum supremacy heralds a new era of computing that promises to revolutionize various fields, but it also poses significant challenges, particularly in cybersecurity. The potential to break existing cryptographic systems necessitates urgent action from organizations and governments alike to develop and implement post-quantum cryptographic solutions. By staying informed and proactive, we can mitigate the risks associated with this powerful technology and safeguard our digital future.
+A pass means the tested connection, port, agent and algorithm set passed. It does not mean every port, application or cryptographic dependency is migrated. A failure is a fact about the tested property, not automatically a vulnerability.
+
+Ready for Quantum does not monitor QKD optical equipment. QKD and PQC are different technologies; do not use the terms interchangeably.
+
+## Common misconceptions
+
+- **"Quantum supremacy means RSA is broken."** No. It is a narrow benchmark, not a cryptographic break.
+- **"Grover breaks AES."** It reduces the effective security level; it does not make AES-256 useless.
+- **"PQC and QKD are the same."** PQC is software/protocol algorithms; QKD is a physical key-distribution technology.
+- **"One successful check means we are quantum-safe."** It means one tested property passed. The phrase "quantum-safe" is not a certification.
+- **"We can wait for the quantum computer."** Harvest-now risk starts with the data, not the machine.
+
+## Limits
+
+- The result applies to the tested service, port, agent and algorithm set.
+- The agent's available algorithms depend on its libraries and configuration.
+- A PQ key exchange does not make the certificate PQ, and the reverse.
+- Application code, stored data, VPNs, email and code signing are outside a TLS check.
+- The timeline for a cryptographically relevant quantum computer is uncertain.
+
+## Next step
+
+For the test workflow, read [how to test post-quantum TLS on your website](https://blog.readyforquantum.com/posts/preparingforquantumcomputingthreats/). Then [compare current plans](https://readyforquantum.com/subscription/?utm_source=blog&utm_medium=article&utm_campaign=quantum-readiness&utm_content=quantumsupremacywhatitmeansforcybersecurity) if you need more hosts, locations or retention for a recurring programme.

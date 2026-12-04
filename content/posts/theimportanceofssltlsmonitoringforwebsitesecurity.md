@@ -1,61 +1,92 @@
 ---
-title: The Importance Of SSLTLS Monitoring For Website Security
+title: "SSL/TLS monitoring: what to check and when"
 date: 2025-02-08T17:30:00
 image: /blogpics/apipicgen/TheImportanceOfSSLTLSMonitoringForWebsiteSecurity-MVBMBL6JE0.jpg
-categories: ["Websites and Web Data"]
+categories: ["Websites and Web Data", "TLS and Encryption"]
 featured: false
 draft: false
 questions:
-  - "What are SSL and TLS, and how do they differ?"
-  - "Why is continuous monitoring of SSL/TLS important for website security?"
-  - "What are some best practices for effectively monitoring SSL/TLS?"
-  - "How can expired SSL/TLS certificates affect a website?"
-  - "What role does SSL/TLS monitoring play in regulatory compliance?"
+  - "What is the difference between SSL and TLS?"
+  - "Why monitor TLS continuously?"
+  - "How does Ready for Quantum check TLS?"
+  - "Does it make us PCI or GDPR compliant?"
+  - "How do I avoid certificate outages?"
 answers:
-  - "SSL (Secure Sockets Layer) is an older security protocol developed by Netscape to establish encrypted links between servers and clients. TLS (Transport Layer Security) is the successor to SSL, offering improved security features and is the current standard for encrypting data transmitted over the internet."
-  - "Continuous monitoring of SSL/TLS is important because it helps detect expired certificates, identify vulnerabilities in configurations, ensure compliance with regulations, maintain user trust, optimize performance, and provide real-time alerts on security incidents."
-  - "Best practices include automating certificate management to avoid expiration, conducting regular vulnerability scans using tools like Qualys SSL Labs, implementing HTTP Strict Transport Security (HSTS), monitoring Certificate Transparency logs for unauthorized certificates, and educating IT teams on SSL/TLS security."
-  - "Expired SSL/TLS certificates cause browsers to display security warnings to users, which can lead to loss of trust, reduced traffic, and potential damage to the website's reputation."
-  - "SSL/TLS monitoring helps ensure that secure connections are maintained according to industry regulations such as PCI DSS and GDPR, which require protection of sensitive data during transmission."
+  - "SSL is the older protocol; TLS is its successor and the current standard. People still say SSL, but the connection you monitor today is TLS. The important questions are the protocol version, the cipher, the certificate chain and the certificate's validity dates."
+  - "Certificates expire, chains break, hostnames change and a load balancer can terminate TLS somewhere you did not expect. A recurring check catches those changes before users see a warning. It also gives you history for the next renewal and a clear alert destination."
+  - "Use the `https` endpoint for trust, hostname and expiry; a certificate within seven days of expiry is treated as a failed check. Use `quantum` and `quantumcert` for PQ key exchange and certificate properties, which are separate. Use a one-off `call_security_expert` / `run_openssl` check when you need protocol or chain detail."
+  - "No. It provides evidence: certificate state, expiry, test results and history. PCI DSS, GDPR and other frameworks need policy, process and legal review. Do not claim certification from a monitoring check. Map the evidence to the control and keep the human process."
+  - "Give every certificate an owner and a renewal date, monitor it with `https`, alert before expiry, and re-check after every renewal or load-balancer change. A certificate that expires silently is usually an ownership gap, not a monitoring-tool gap. Review the result and close the renewal task only after the new certificate is live."
 ---
-In today's digital landscape, where cyber threats are increasingly sophisticated, ensuring the security of your website is paramount. One of the critical components of website security is the implementation of SSL (Secure Sockets Layer) and TLS (Transport Layer Security) protocols. These protocols encrypt data transmitted between a user's browser and your web server, safeguarding sensitive information such as login credentials, payment details, and personal data. However, simply having SSL/TLS in place is not enough; continuous monitoring of these protocols is essential for maintaining robust website security. 
+SSL/TLS monitoring is not just checking that a padlock appears. It is watching the certificate, the chain, the hostname and the connection over time, from the network your users actually use. A recurring check catches expiry and configuration drift before a browser warning does.
 
-### Understanding SSL/TLS
+**In Ready for Quantum**, the `https` endpoint checks certificate trust and expiry; a certificate within seven days of expiry is treated as a failed check. `quantum` and `quantumcert` test post-quantum TLS properties, which are separate. For protocol or chain detail, ask the assistant to delegate an OpenSSL diagnostic to the Security expert. Start with the [endpoint reference](https://readyforquantum.com/docs/endpoints/).
 
-Before delving into the importance of monitoring SSL/TLS, it’s crucial to understand what these protocols are and how they function. 
+## What to monitor
 
-- **SSL**: Originally developed by Netscape, SSL is a standard security technology for establishing an encrypted link between a server and a client. Although SSL is still commonly referenced, it has largely been replaced by TLS.
-  
-- **TLS**: TLS is the successor to SSL and offers improved security features. It ensures that data sent over the internet remains private and integral. TLS operates through a series of handshakes that authenticate the server and, optionally, the client, before establishing a secure connection.
+| What | Check | What it catches |
+|---|---|---|
+| Certificate trust | `https` | Unknown issuer, incomplete chain, trust failure |
+| Hostname match | `https` | Certificate issued for the wrong name |
+| Expiry | `https` | Renewal missed; within seven days is a failed check |
+| Availability | `https` or `http` | The service is unreachable |
+| Certificate property | `quantumcert` | PQ/hybrid signature or key property |
+| Key exchange | `quantum` | PQ/hybrid key exchange for the tested connection |
+| Protocol and chain detail | `run_openssl` via the Security expert | Negotiated protocol, cipher, presented chain |
 
-### Why SSL/TLS Monitoring is Essential
+A single `https` check answers a different question from an OpenSSL audit. Use both when the certificate or the protocol configuration is under investigation.
 
-1. **Detecting Expired Certificates**: SSL/TLS certificates have a validity period, typically ranging from a few months to a couple of years. If a certificate expires, users will receive warnings when trying to access your site, which can lead to loss of trust and traffic. Regular monitoring helps ensure that certificates are renewed before they expire.
+## Certificate expiry
 
-2. **Identifying Vulnerabilities**: Cyber attackers often exploit vulnerabilities in SSL/TLS configurations. Monitoring tools can help identify weak cipher suites, outdated protocols, or misconfigurations that could expose your site to attacks such as man-in-the-middle (MitM) attacks.
+The `https` endpoint treats a certificate within seven days of expiry as a failed check. That is a deliberate margin, not a prediction. It gives you time to renew and redeploy before the certificate actually expires.
 
-3. **Ensuring Compliance**: Many industries have regulations that require the use of secure connections for data transmission. Regular monitoring of SSL/TLS can help ensure compliance with standards such as PCI DSS (Payment Card Industry Data Security Standard) and GDPR (General Data Protection Regulation).
+A short expiry window is not automatically a problem; some teams use short-lived certificates intentionally. The issue is an unowned renewal. Give every certificate an owner and a renewal path.
 
-4. **Maintaining Trust**: Users are becoming increasingly aware of online security. A website that does not have a valid SSL/TLS certificate or shows security warnings can deter potential customers. Monitoring helps maintain the integrity of your security measures, fostering trust among users.
+## Deeper diagnostics
 
-5. **Performance Optimization**: SSL/TLS can impact website performance. Monitoring tools can provide insights into the performance of your SSL/TLS connections, helping you identify and resolve issues that may slow down your site.
+When you need the negotiated protocol, cipher, presented chain or a hostname mismatch detail, ask for a one-off OpenSSL check:
 
-6. **Alerting on Security Incidents**: Continuous monitoring allows for real-time alerts on any suspicious activities or breaches related to SSL/TLS. This proactive approach enables quick responses to potential threats, minimizing damage.
+> Using the selected agent, run an OpenSSL `s_client` check on `example.com` port 443 with SNI and `-showcerts`, then report the protocol, cipher and chain.
 
-### Best Practices for SSL/TLS Monitoring
+The assistant calls `call_security_expert`; the Security expert uses `run_openssl` with `command_options` and `target`. A one-off diagnostic does not create history or alerts. If the result matters over time, add a recurring `https` host.
 
-To effectively monitor SSL/TLS, consider implementing the following best practices:
+## PQ properties are separate
 
-- **Automate Certificate Management**: Use automated tools to manage SSL/TLS certificates, including renewal and deployment. This reduces the risk of human error and ensures that certificates are always up to date.
+`quantum` tests whether the connection can negotiate the tested post-quantum key exchange. `quantumcert` inspects the certificate for the tested PQ/hybrid property. A service can support one without the other.
 
-- **Regular Vulnerability Scanning**: Conduct regular scans of your website to identify vulnerabilities in your SSL/TLS configuration. Tools like Qualys SSL Labs can provide detailed reports on your SSL/TLS setup.
+A classical `https` check can pass while the service is not post-quantum ready. Do not use the padlock as a PQ signal.
 
-- **Implement HSTS**: HTTP Strict Transport Security (HSTS) is a web security policy mechanism that helps protect websites against man-in-the-middle attacks. By enforcing the use of HTTPS, HSTS ensures that browsers only connect to your site over secure connections.
+## Alerts and lifecycle
 
-- **Monitor Certificate Transparency Logs**: Certificate Transparency (CT) logs are public records of SSL/TLS certificates issued by Certificate Authorities (CAs). Monitoring these logs can help detect unauthorized certificates issued for your domain.
+The `https` check can alert on a failed check. The alert latches after notification; reset it after you have verified the fix. Resetting does not repair the certificate or the service.
 
-- **Educate Your Team**: Ensure that your IT and security teams are well-versed in SSL/TLS best practices and the importance of monitoring. Regular training can help keep your team updated on the latest security trends and threats.
+For a certificate renewal, re-check after the change and confirm the new chain, hostname and expiry. Do not assume the renewal pipeline deployed the certificate you intended.
 
-### Conclusion
+## Compliance is evidence, not a badge
 
-In an era where online security is more critical than ever, SSL/TLS monitoring plays a vital role in protecting your website and its users. By ensuring that your SSL/TLS certificates are valid, secure, and properly configured, you can safeguard sensitive data, maintain user trust, and comply with industry regulations. Implementing robust monitoring practices not only enhances your website's security posture but also contributes to a safer internet for everyone.
+SSL/TLS monitoring supports PCI DSS, GDPR and internal controls by providing evidence that a service was checked, when, from where and with what result. It does not make an organisation compliant by itself.
+
+Keep the target, port, agent, date and result. Map the evidence to the control and keep the policy, owner and review process. Do not claim "PCI compliant" or "GDPR compliant" from a monitoring check.
+
+## Best practices
+
+- Give every certificate an owner and a renewal date.
+- Monitor from a location that can reach the real service.
+- Alert before expiry, not on the day.
+- Re-check after every renewal and load-balancer change.
+- Use a one-off OpenSSL diagnostic for protocol and chain detail.
+- Keep the PQ checks separate from the classical certificate check.
+- Review the alert after a change; do not leave it latched.
+
+## Limits
+
+- `https` is not a full SSL Labs-style configuration audit.
+- It does not monitor Certificate Transparency logs or HSTS preloads.
+- An OpenSSL diagnostic covers the tested connection, not every port.
+- PQ checks are separate from trust and expiry.
+- A monitoring check is not a compliance certification.
+- The result depends on the agent and the service path.
+
+## Next step
+
+For the OpenSSL workflow, read [how to run OpenSSL TLS checks with the AI assistant](https://blog.readyforquantum.com/posts/usingopensslviatheassistantforssltlssecuritychecks/). Then [compare current plans](https://readyforquantum.com/subscription/?utm_source=blog&utm_medium=article&utm_campaign=tls-monitoring&utm_content=theimportanceofssltlsmonitoringforwebsitesecurity) if you need more hosts, locations or retention.

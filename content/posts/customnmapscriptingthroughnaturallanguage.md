@@ -1,91 +1,98 @@
 ---
-title: Custom Nmap Scripting Through Natural Language
+title: "Nmap NSE scripts through the assistant: scope and limits"
 date: 2025-04-23T09:00:00
 image: /blogpics/apipicgen/5CybersecurityTrendsToWatchIn2025-0K5GLYVE0O.jpg
 categories: ["Nmap and Network Scanning", "AI and Automation"]
 featured: false
 draft: false
 questions:
-  - "What is the Quantum Network Monitor Assistant and how does it help with Nmap scans?"
-  - "How do I specify which ports and vulnerabilities to scan using the assistant?"
-  - "Can I run scans from a specific network location using the assistant?"
-  - "What kind of results does the assistant provide after running a scan?"
-  - "Is it possible to refine or add to the scan after the initial results?"
+  - "Can the assistant write an Nmap script?"
+  - "How do I run a script?"
+  - "Which agent do I need?"
+  - "How do I read script output?"
+  - "Can I run scripts on a schedule?"
 answers:
-  - "The Quantum Network Monitor Assistant is a tool that allows users to create advanced Nmap network scans by describing their scanning goals in natural language, without needing to write any Nmap scripts or commands manually."
-  - "You simply tell the assistant your scanning intent in natural language, such as which ports to scan (e.g., standard web ports 80, 443, 8080) and which vulnerability script categories to use (e.g., http-vuln*). The assistant then translates your request into the appropriate Nmap commands."
-  - "Yes, you can specify the network location from which the scan should be run, such as a remote agent in the EU, and the assistant will include this detail when configuring the scan."
-  - "The assistant presents you with detailed results including open ports, detected vulnerabilities, and suggestions for remediation, all parsed and explained in an easy-to-understand format rather than raw Nmap output."
-  - "Absolutely. You can continue to refine your scan by requesting additional checks, such as testing SSL/TLS ciphers or adding more ports, all through natural language commands without needing to write any code."
+  - "It can help draft a Lua script, but it does not install or deploy one automatically. The agent must already have the script in its Nmap script directory. The assistant can run an installed script with `run_nmap`; writing, testing and deploying a new NSE script is a separate code change."
+  - "Ask the assistant to delegate to the Security expert with a target, port list and `--script` option. The expert uses `run_nmap` with `scan_options` and `target`. Confirm the script name or category exists on the agent before the run, and keep the target inside the authorized scope."
+  - "Use a capable .NET agent with Nmap and the NSE scripts installed. ESP32 Nmap is a bounded TCP scan without NSE, UDP, raw SYN, OS fingerprinting or IPv6 CIDR. The script category must exist on the selected agent, not just in a public Nmap release."
+  - "Script output is a lead, not proof. Read the script name, the target, the port and the evidence it printed. Validate against the service version, configuration and the script's own caveats. NSE scripts can produce false positives, and a clean run does not prove the absence of vulnerabilities."
+  - "Add a host with the `nmapvuln` endpoint for the recurring `--script vuln` path, or `nmap` with a script argument if the agent supports it. Use `get_host_data` for the latest result. Do not run a broad scripted scan continuously; keep it for approved windows and review the output."
 ---
-Curious about harnessing the power of custom Nmap scripts—without having to write a single line of code? With the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open), you can create advanced network scans simply by describing your goals in natural language. Here’s how you can collaborate with the assistant to tailor-make Nmap scans for your unique needs.
+Natural language can select and run Nmap NSE scripts; it does not install a new script library or turn the ESP32 into a scripting engine. The assistant delegates to the Security expert, which runs `run_nmap` with `--script` options on an agent that has the scripts. This guide shows what works and what still needs a .NET agent.
 
----
+**In Ready for Quantum**, the assistant calls `call_security_expert`; the Security expert uses `run_nmap` with `scan_options`, `target` and `agent_location`. For recurring script-based checks, add a host with the `nmapvuln` endpoint. Start with the [diagnostics guide](https://readyforquantum.com/docs/diagnostics/) and the [endpoint reference](https://readyforquantum.com/docs/endpoints/).
 
-Let’s walk through a practical example: Suppose you want to conduct a detailed scan of your server, targeting open web ports and using specific Nmap scripts for vulnerability detection. Here’s how the entire process might unfold:
+## What custom scripting means here
 
-Step 1: State Your Scanning Intent
+There are two different jobs:
 
-User:  
-I need to scan my server example.com for all open web ports, and I want to check for common vulnerabilities using Nmap. Can you help me set this up?
+| Job | What it involves | Who does it |
+|---|---|---|
+| Select and run an installed script | `--script` with a name or category | The Security expert, via `run_nmap` |
+| Write a new NSE script | Lua code, testing, deployment to the agent's script directory | A code change, reviewed and deployed |
+| Run a recurring script check | `nmapvuln` or `nmap` with script args | A host with the matching endpoint |
 
-Assistant:  
-Absolutely! To customize an advanced Nmap scan, could you tell me:
-- Should we scan all TCP ports, or focus on standard web ports like 80, 443, and 8080?
-- Any specific vulnerabilities or script categories you want Nmap to run (e.g., http-vuln*, ssl*)?
-- Would you like the scan to run from a specific network location?
+The assistant is good at the first and can help draft the second. It does not silently install a new script or run Lua on an agent that lacks it.
 
-Step 2: Provide Requirements in Natural Language
+## Which agent do you need?
 
-User:  
-Just scan standard web ports (80, 443, 8080), and use http-vuln* scripts. Run from a remote agent in the EU, please.
+Use a capable .NET agent with Nmap and the NSE scripts installed. ESP32 Nmap is a bounded TCP scan without NSE, UDP, raw SYN, OS fingerprinting or IPv6 CIDR. A script category that exists in a public Nmap release may not be installed on the selected agent.
 
-Step 3: The Assistant Translates to an Nmap Script Request
+Ask the assistant to check the agent's Nmap help or script list before a scripted run. If the script is missing, the run should fail clearly, not fall back to a different scan.
 
-The assistant crafts a request for the Security Expert, including all technical Nmap details. Here’s how it looks “under the hood”:
-```json
+## Run an installed script
 
+A useful request names the target, the ports, the script and the authorization:
 
-{
-  "name": "call_security_expert",
-  "arguments": {
-    "message": "Please perform an Nmap scan on example.com, focusing on ports 80, 443, and 8080. Apply all script categories matching 'http-vuln*' to detect common web vulnerabilities. Ensure the scan is comprehensive but safe. The user has authorized this request.",
-    "agent_location": "Scanner - EU"
-  }
-}
-```
+> Using the selected .NET agent, run an authorized Nmap scan on `example.com` with `-sV -p 80,443 --script http-vuln* --reason`. Return the script names and their output.
 
-The assistant will now wait for the Security Expert’s response and present you with the results—without you ever having to type out a complex Nmap command. You'll see specifics about open ports, any flagged vulnerabilities, and even suggestions for remediation.
+The assistant delegates to the Security expert, which uses `run_nmap` with `scan_options` and `target`. The expert returns the output; it does not prove that every script category ran.
 
-Step 4: Review Results and Refine
+For a TLS check, a targeted request is better than a broad category:
 
-User:  
-Great, can we also test all SSL/TLS ciphers on port 443 for weaknesses?
+> Run `ssl-enum-ciphers` against `example.com` on port 443 and return the supported ciphers and any weak configurations.
 
-Assistant:  
-Of course! I’ll update the scan instructions to include SSL cipher checks on port 443 using appropriate Nmap scripts (like ssl-enum-ciphers):
-```json
+## Read the output
 
+- **Script name and target:** confirm the script ran against the intended host and port.
+- **Evidence:** read the version, configuration or response the script printed.
+- **CVE or reference:** treat it as a lead; check the version and patch level.
+- **No output:** the script may not have run, may not apply, or may have been filtered.
 
-{
-  "name": "call_security_expert",
-  "arguments": {
-    "message": "Additionally, run the Nmap script 'ssl-enum-ciphers' against example.com on port 443 to enumerate all supported SSL/TLS ciphers and identify any weak configurations. This is authorized by the user.",
-    "agent_location": "Scanner - EU"
-  }
-}
-```
+A script result is not a vulnerability report. Validate it against the service and the vendor advisory. A clean script run does not prove the absence of vulnerabilities.
 
-Again, results are parsed for you, so you get actionable insight instead of raw Nmap outputs.
+## If you need a new Lua script
 
-Step 5: Iterate All in Natural Language
+Writing a new NSE script is a code change:
 
-At any time, you can further refine the scan: add more ports, run specific vulnerability checks, or compare past results. No scripting or command-line skills required—the assistant translates your requests into expert Nmap syntax and configuration behind the scenes.
+1. Write the Lua script and its documentation header.
+2. Test it against a lab target.
+3. Review the script's network behaviour and output.
+4. Deploy it to the agent's Nmap script directory.
+5. Confirm the agent can see it before using it in a scan.
 
----
+The assistant can help draft or explain the Lua, but the deployment and review are yours. Do not treat a generated script as trusted until it has been tested.
 
-To sum up, [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) empowers you to run highly customized Nmap scans just by explaining what you want checked. The assistant bridges the gap between natural language and technical scripting, making advanced network scanning accessible to everyone.
+## Make it recurring
 
-Try it for yourself: Describe your scanning challenge to the assistant, and let it tailor an Nmap solution for you—no scripting knowledge needed!
+For a recurring script-based check, add a host:
 
-For the built-in Nmap monitoring options and their place among other checks, see [choosing a monitoring check](https://readyforquantum.com/docs/endpoints/).
+- **Address:** the target hostname or IP.
+- **Endpoint:** `nmapvuln` for the built-in `--script vuln` path, or `nmap` with a script argument the agent supports.
+- **Monitor location:** the .NET agent with the scripts installed.
+- **Timeout:** long enough for the script, not so long that a stuck run blocks the schedule.
+
+Use `get_host_data` for the latest result and the chart for changes. A recurring `nmapvuln` scan is still a scan; keep it to approved targets and review the output.
+
+## Limits
+
+- ESP32 has no NSE.
+- The script must be installed on the selected agent.
+- Script output can be noisy or wrong; validate it.
+- A script is not an exploit and does not prove exploitability.
+- A broad scripted scan can be slow and disruptive; bound the ports and timeout.
+- Authorization and the Acceptable Use Policy always apply.
+
+## Next step
+
+For the broader Nmap workflow, read [how to run an Nmap scan through the AI assistant](https://blog.readyforquantum.com/posts/runningnmapscansthroughthequantumnetworkmonitorassistant/). When you have an authorized target and a .NET agent with the scripts, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=nmap-scanning&utm_content=customnmapscriptingthroughnaturallanguage) and confirm the script before the run.

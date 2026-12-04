@@ -1,192 +1,110 @@
 ---
-title: Getting Started With The Quantum Network Monitor Assistant
+title: Getting started with the AI monitoring assistant
 date: 2025-10-26T09:00:00
 image: /blogpics/apipicgen/gettingstartedwiththequantumnetworkmonitorassistant-4L1I0YYA07.jpg
 categories: ["Getting Started"]
 featured: false
 draft: false
 questions:
-  - "How do I choose between a public agent and a local agent?"
-  - "What should I do if I’m not logged in when I start setting up monitoring?"
-  - "What’s the difference between using the https endpoint and httpfull?"
-  - "How can I confirm that my new host is actually being monitored?"
-  - "What should I do if I’m not receiving alerts or need to stop monitoring a host?"
+  - "What should I do if I'm not logged in?"
+  - "How do I choose between a public and local agent?"
+  - "What's the difference between https and httpfull?"
+  - "How do I confirm my new host is being monitored?"
+  - "How do I stop monitoring a host?"
 answers:
-  - "Use a public agent like “Scanner - US-East” or “Scanner - EU” for public websites and internet-facing devices. Use a local agent if you want to monitor devices inside your private network, such as 192.168.x.x addresses. If needed, install a local agent from the download link, then check get_agents again to confirm it appears."
-  - "Use get_user_info to check your session status. If logged_in is false, click the Login button in the Quantum Network Monitor Assistant, then run get_user_info again. Once logged in, your email is attached automatically to new monitors so alerts and ownership are tied to your account."
-  - "The https endpoint is a lightweight availability and SSL/TLS check, making it a great starting point for website monitoring. The httpfull endpoint loads the full page, including frontend resources and JavaScript, so it gives a better picture of real user experience but may take longer to run."
-  - "Call get_host_data with dataset_id set to 0 and the host address. The response should show recent check results such as up/down status, response time, TLS details for HTTPS checks, and which agent performed the test. If no data appears yet, wait a short interval and check again."
-  - "If alerts are not arriving, verify that you’re logged in and that email_verified is true. If you added a host without being logged in, include your email in the add_host call. To stop monitoring a host, call edit_host with hidden: true, which archives the host and stops checks."
+  - "Ask the assistant to check `get_user_info`; if it reports you are not signed in, sign in and check again. Verify the account email before adding hosts; ownership and alerts are tied to the account. If you add a host without signing in, include an email address that can receive alerts."
+  - "Use a service-provided location for a public website or internet-facing device. Use a local agent for a private address such as `192.168.x.x` or `localhost`, because the browser is the control surface, not the probe. `get_agents` lists the available locations; the location is part of the result, so the same address can behave differently from another network."
+  - "`https` is a lightweight availability and certificate check: it connects, checks trust and expiry, and records the result. `httpfull` loads the rendered page with a browser-capable agent, which is closer to the user experience but slower. Android restricts browser automation and ESP32 has no browser."
+  - "Ask for `get_host_data` with dataset 0 and the host address. Check the status, response time or metric, timestamp and agent. If no data appears, wait a short interval and check again. A failed check is different from a missing reading caused by an offline agent or a disabled host."
+  - "Disable or delete the host from the host list; that stops the recurring checks. Resetting an alert only allows another notification and does not stop monitoring. If you may need the history later, disable the host first and delete it only when you are sure."
 ---
-Getting your first monitor running is easiest when you see it in action. Below is a guided, conversation-style walk-through showing how a new user sets up their first agent, authenticates, and adds a host using the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open). You can follow along live at the Quantum Network Monitor Assistant.
+Getting started is four steps: sign in, choose an agent, add one host, and verify the first reading. The assistant can drive the same steps, but you should check the returned host ID and data rather than trusting the chat text. This walkthrough uses a website and a local device as examples.
 
-What we’ll cover:
-- Confirm your login status so alerts go to the right place
-- Choose or install your first monitoring agent
-- Add your first host (website or device) for monitoring
-- Verify data is flowing, then adjust settings if needed
+**In Ready for Quantum**, the dashboard is the control surface and the selected agent performs the check. The assistant can add and edit hosts, retrieve readings and reset alerts; it does not watch the network on its own. Start with [the getting-started guide](https://readyforquantum.com/docs/getting-started/) and [the assistant guide](https://readyforquantum.com/docs/assistant/).
 
-Step 1: Check your login status (so alerts and ownership work correctly)
-User: I just signed up—what now?
-Assistant: First, I’ll check whether you’re logged in. If you’re logged in, your email is attached to anything we add and you’ll get alerts automatically.
+## Step 1: sign in and confirm the account
 
-We’ll call get_user_info to verify your session:
-```json
-{
-  "name": "functions.get_user_info",
-  "arguments": {
-    "detail_response": true
-  }
-}
-```
-Interpreting the response:
-- If logged_in is false, I’ll prompt you to log in at the Quantum Network Monitor Assistant (click “Login” top-right). After logging in, I’ll run get_user_info again to confirm your email is attached.
-- If logged_in is true (e.g., email: alex@acme.io), you’re good—no need to provide email manually when adding hosts.
+Ask the assistant to check `get_user_info`. If it reports that you are not signed in, sign in before you add anything. The account owns the hosts, the history and the alert destination. Verify the email address and enable notifications; an alert shown in the table and an email actually delivered are separate states.
 
-Assistant: If you’re not logged in, please click Login. Ready to check again?
-User: Logged in now.
-Assistant: Great, verifying again:
-```json
-{
-  "name": "functions.get_user_info",
-  "arguments": {
-    "detail_response": true
-  }
-}
-```
-Interpreting the response:
-- logged_in: true and email present (e.g., alex@acme.io). We’ll proceed; your account owns any monitors we add.
+If you are not signed in, the assistant may still be able to add a host, but you must supply an email address that can receive alerts. Do not use a shared or disposable address for a production monitor. When you are signed in, the account email is attached automatically.
 
-Step 2: Choose (or install) your first agent
-Assistant: Next, let’s pick an agent—this is where the checks run from. You can use public internet-based agents (e.g., “Scanner - US-East”, “Scanner - EU”), or install a local agent to monitor inside your network (great for LAN-only devices).
+On the dashboard, the account area shows whether the email is verified and whether notifications are enabled. That is the first screenshot to check before you troubleshoot a missing alert.
 
-I’ll list available agents:
-```json
-{
-  "name": "functions.get_agents",
-  "arguments": {
-    "detail_response": true
-  }
-}
-```
-Interpreting the response:
-- If you see “Scanner - US-East” and “Scanner - EU”, those are ready to use right away for public targets (like your website).
-- If you want to monitor local devices (e.g., 192.168.x.x), install a local agent from https://readyforquantum.com/download. After installation, it will appear in this list with your email in the name (e.g., “Alex Laptop - Local Agent”).
+## Step 2: choose the agent
 
-User: Let’s start with a public agent—use “Scanner - US-East.”
-Assistant: Perfect. We’ll use that agent for our first host.
+The agent is where the check runs. Ask the assistant to list the available locations with `get_agents`. A public website can use a service-provided location. A private address such as `192.168.x.x` or `localhost` needs a local agent on that network, because the browser is not the probe.
 
-Step 3: Add your first host for monitoring
-Assistant: What do you want to monitor first? For a website, HTTPS is a great starting point—it checks availability and your SSL/TLS setup. Let’s add example.com over HTTPS and assign the US-East agent.
+If you need a local agent, install it from the [download page](https://readyforquantum.com/download/) and select the registered location in the dashboard. The [platform guide](https://readyforquantum.com/docs/platforms/) explains which agents support which checks. The same address can produce a different result from another location; treat the location as part of the measurement.
 
-We’ll call add_host:
-```json
-{
-  "name": "functions.add_host",
-  "arguments": {
-    "address": "example.com",
-    "endpoint": "https",
-    "agent_location": "Scanner - US-East"
-  }
-}
-```
-Interpreting the response:
-- Success returns a new host ID (e.g., id: 101) and confirmation that monitoring has started. Because you’re logged in, your email is automatically attached for alerts. If you were not logged in, we would have added an "email" field to the call so alerts reach you.
+## Step 3: add your first host
 
-User: Can we also monitor a quick ping to my office router at 203.0.113.10?
-Assistant: Absolutely—ICMP (ping) is ideal. If your router is public and you want an external vantage point, use a public agent; otherwise, run it from a local agent installed on your LAN.
+For a website, start with `https`. It checks availability, certificate trust and expiry without loading the full page. For a device, `icmp` is a simple reachability check; `rawconnect` proves a TCP port is reachable; `http` checks an HTTP response.
 
-We’ll call add_host again (public vantage example):
-```json
-{
-  "name": "functions.add_host",
-  "arguments": {
-    "address": "203.0.113.10",
-    "endpoint": "icmp",
-    "agent_location": "Scanner - US-East",
-    "timeout": 5000
-  }
-}
-```
-Interpreting the response:
-- You’ll get another host ID (e.g., id: 102). The monitor will begin with periodic pings and alert you if it’s down or latency spikes.
+Ask the assistant to add the host, or use the dashboard's host form. A useful request includes the address, the endpoint and the agent:
 
-Tip: If you’re not logged in, include "email": "you@yourdomain.com" in the add_host call to receive alerts.
+> Add a host for `example.com` using the `https` endpoint on port 443, run it from the agent I selected, and show me the returned host ID.
 
-Step 4: Verify monitoring data is flowing
-Assistant: Let’s fetch the latest data for example.com to confirm everything’s live.
+The `add_host` result should include a host ID and the monitor location. Check the host list before assuming the host exists. One address can have several hosts: an `icmp` check, an `https` check and a `rawconnect` check can coexist with different ports or arguments.
 
-We’ll call get_host_data for the most recent dataset:
-```json
-{
-  "name": "functions.get_host_data",
-  "arguments": {
-    "dataset_id": 0,
-    "address": "example.com",
-    "detail_response": true
-  }
-}
-```
-Interpreting the response:
-- Look for status (up/down), response time, TLS certificate details (issuer, days to expiry), and which agent ran the check. If it’s “up” with a normal response time and your cert is valid, you’re set.
-- If you see repeated failures, you can switch agents or adjust timeouts.
+## Step 4: verify the first reading
 
-User: Looks good—response times are stable. What if I want to run a full page load instead of just the HTTPS head check?
-Assistant: We can update the endpoint to httpfull to load the entire page (including JavaScript), which is useful when uptime depends on frontend resources.
+Do not tune anything until you have seen a reading. Ask for the latest data:
 
-We’ll call edit_host to change the endpoint:
-```json
-{
-  "name": "functions.edit_host",
-  "arguments": {
-    "id": 101,
-    "endpoint": "httpfull"
-  }
-}
-```
-Interpreting the response:
-- On success, the monitor will begin using full-page loads on the next run. This typically takes a bit longer but provides a truer signal of real user experience.
+> Show me the latest `get_host_data` result for that host, using dataset 0.
 
-Optional: Move a monitor to a different agent
-Assistant: If your audience is in Europe and you want to measure from there, we can migrate the check to “Scanner - EU.”
+Read the status, the response time or metric, the timestamp and the agent. A first reading confirms that the check can run; it does not establish a baseline. Watch a few cycles before deciding whether the value is normal.
 
-We’ll call edit_host to change the agent location:
-```json
-{
-  "name": "functions.edit_host",
-  "arguments": {
-    "id": 101,
-    "agent_location": "Scanner - EU"
-  }
-}
-```
-Interpreting the response:
-- The next checks will originate from the new agent, giving you regional performance insight.
+If no data appears, check that the host is enabled, the agent is online and the endpoint is supported by that agent. A failed check is a result; a missing reading may mean the check has not run yet. The chart shows failures separately from successful readings.
 
-Troubleshooting quick tips
-- I don’t see my local devices: Install a local agent (Windows/macOS/Linux) from https://readyforquantum.com/download, then re-run get_agents to confirm it’s online. Add hosts with agent_location set to your local agent.
-- I’m not getting alerts: Confirm you’re logged in (get_user_info) and email_verified is true. If you’re operating without login, include your email when calling add_host.
-- I added a host but no data yet: Fetch latest with get_host_data (dataset_id: 0). New checks may take a short interval to appear.
-- I need to remove a host: Call edit_host with hidden: true.
+## Step 5: tune without breaking the baseline
 
-Example (delete a host):
-```json
-{
-  "name": "functions.edit_host",
-  "arguments": {
-    "id": 102,
-    "hidden": true
-  }
-}
-```
-Interpreting the response:
-- The host is archived (hidden) and monitoring stops. You can later re-add it if needed.
+Change one setting at a time. The most common mistake is changing the endpoint, timeout, agent and threshold together, then not knowing which change fixed the problem.
 
-Wrap-up
-In just a few steps, you:
-- Confirmed your session with get_user_info so alerts are tied to your account
-- Selected an agent with get_agents (and learned how to install a local one)
-- Added your first host with add_host
-- Verified live results and refined settings via get_host_data and edit_host
+- **Endpoint:** switch from `https` to `httpfull` only when the rendered page matters and the agent can run a browser. Android restricts browser automation; ESP32 has no browser.
+- **Timeout:** this is the execution budget, not the polling interval. Raise it for a slow service; it will not fix a blocked network path.
+- **Agent:** move the check to a location that reflects your users or can reach a private target.
+- **Port and arguments:** keep them explicit; do not rely on a default port if the service uses another one.
 
-Ready to try it yourself? Open the Quantum Network Monitor Assistant, say “Help me set up my first agent and add a host,” and follow the guided prompts. You’ll have reliable monitoring and actionable alerts in minutes.
+Use `edit_host` for the change, then re-read the host to confirm it. The assistant's confirmation text is not the evidence; the host list and the next reading are.
+
+## Step 6: alerts and removal
+
+Once the readings look stable, decide what should alert. An availability alert uses the deployment's configured failure count; the default configuration requires five failed events (`DownCount > 4`), but it is configurable. A measurement limit is an optional low/high value in the displayed unit; equality is not a breach and a failed reading is not a value.
+
+Alerts latch after notification. Reset an alert only after you have verified the condition; resetting allows another notification and does not repair the target.
+
+To stop monitoring, disable or delete the host. Disabling preserves the history and stops the checks; deleting removes the host. Resetting an alert is not the same as stopping the monitor.
+
+## What the assistant does and does not do
+
+The assistant executes supported tools on request. It does not continuously watch your hosts, act autonomously or turn advice into a change. A useful check is always the same: did it return a function result with a target and an agent, and can you see the change in `get_host_list` or `get_host_data`?
+
+## A first-week checklist
+
+| Day | Check | What good looks like |
+|---|---|---|
+| 1 | Account email and notifications | Verified; alert email received |
+| 1 | First host | Appears in the host list with the intended agent |
+| 2 | First readings | Status, value and timestamp present |
+| 3 | Baseline | No unexplained gaps; endpoint matches the question |
+| 7 | Alert behaviour | Threshold or limit matches the observed baseline |
+| 7 | Cleanup | No duplicate or unread hosts |
+
+## Appendix: the tools used here
+
+| Tool | Use |
+|---|---|
+| `get_user_info` | Confirm whether the session is signed in and which email is attached |
+| `get_agents` | List the monitor locations available to the account |
+| `add_host` | Add a host with address, endpoint, port or arguments and agent |
+| `edit_host` | Change the endpoint, timeout, agent or other host settings |
+| `get_host_list` | Confirm the host exists and inspect its configuration |
+| `get_host_data` | Read the latest dataset, status and agent |
+| `reset_alerts` | Allow another notification after triage |
+| `get_available_endpoints` | Discover which endpoints the selected agent supports |
+
+## Verify and next step
+
+Confirm the host is enabled, assigned to the intended agent and producing readings. Then open the chart and check the failure arrows and current limit markers. For the fuller host-management workflow, read [AI host management: add and tune your first host](https://blog.readyforquantum.com/posts/masteringhostmanagementwithaiaddingmonitoringandoptimizinghosts/).
+
+When you are ready to add your own first host, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=getting-started&utm_content=gettingstartedwiththequantumnetworkmonitorassistant) and ask it to show the returned host ID before you change anything else.

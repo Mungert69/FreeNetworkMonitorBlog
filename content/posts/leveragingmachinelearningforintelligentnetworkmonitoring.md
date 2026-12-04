@@ -1,79 +1,90 @@
 ---
-title: Leveraging Machine Learning For Intelligent Network Monitoring
+title: "Machine learning in network monitoring: what it does"
 date: 2025-01-30T17:30:00
 image: /blogpics/apipicgen/LeveragingMachineLearningForIntelligentNetworkMonitoring-TZ30SNERC4.jpg
-categories: ["Network Monitoring"]
+categories: ["Network Monitoring", "AI and Automation"]
 featured: false
 draft: false
 questions:
-  - "What are the main benefits of using machine learning in network monitoring?"
-  - "How does machine learning help in detecting network anomalies?"
-  - "What are the key steps involved in implementing machine learning for network monitoring?"
-  - "What challenges should organizations be aware of when adopting machine learning for network monitoring?"
-  - "How can machine learning improve network security compared to traditional methods?"
+  - "What does ML do in network monitoring here?"
+  - "Does it automate remediation?"
+  - "What data does it need?"
+  - "How is it different from threshold alerts?"
+  - "What are the limits?"
 answers:
-  - "The main benefits include anomaly detection, predictive analytics, automated responses to incidents, enhanced security by adapting to evolving threats, and improved network performance through optimization of traffic and configurations."
-  - "Machine learning models are trained on historical network data to establish a baseline of normal behavior. Any deviations from this baseline are flagged as potential security threats or performance issues, enabling quicker and proactive incident responses."
-  - "The key steps include data collection, data preprocessing, model selection, training and validation of the model, deployment and continuous monitoring, and integration with existing IT and security systems."
-  - "Organizations should consider data privacy concerns, the complexity and interpretability of ML models, and the resource requirements such as computational power and expertise needed to implement and maintain ML solutions."
-  - "Machine learning continuously learns from new data and adapts to evolving cyber threats, identifying new attack vectors and malicious behaviors that traditional static systems might miss, thus providing a more dynamic and effective security approach."
+  - "It analyses latency windows for change and spike patterns. ML.NET is the primary detector, with confidence, pre-train and adaptive windows; an optional TimesFM verifier can be configured. It writes a predictive status. It does not choose checks, replace a threshold or predict an outage."
+  - "No. It flags a pattern for a human to investigate. The platform does not isolate a host, restart a service or block traffic from a predictive alert. Any automated response would be a separate integration or command processor that you build and authorize."
+  - "It needs a history of latency readings from a recurring check, a stable enough baseline and an agent that can reach the target. Gaps, a changed endpoint or a host that moves between locations make the pattern harder to interpret. Data quality matters more than model choice."
+  - "Threshold alerts answer an exact question: did the value cross this line? The ML pipeline looks for a change or spike relative to the recent baseline. They are complementary. A threshold is predictable and auditable; a predictive alert is a signal to look at the chart."
+  - "It does not guarantee an outage, identify the root cause or analyse BLE physical units. It depends on history, configuration and the agent. A quiet period is not proof of health, and a predictive alert is not a substitute for an availability or measurement alert."
 ---
-In today's digital landscape, the complexity and scale of network infrastructures have grown exponentially. As organizations increasingly rely on interconnected systems, the need for effective network monitoring has never been more critical. Traditional monitoring methods often fall short in addressing the dynamic nature of modern networks, leading to performance bottlenecks, security vulnerabilities, and downtime. This is where machine learning (ML) comes into play, offering innovative solutions for intelligent network monitoring.
+Machine learning in Ready for Quantum is narrower than the phrase suggests. It is a latency anomaly pipeline that looks for change and spike patterns in monitoring history; it does not choose checks, automate remediation or predict an outage. This guide explains what it does, what it needs and where the engineer stays in control.
 
-## Understanding Machine Learning in Network Monitoring
+**In Ready for Quantum**, the pipeline runs inside the alert system and writes a predictive status. ML.NET is the primary detector; an optional TimesFM verifier can be configured. The assistant can read the latest data with `get_host_data` and explain the chart, but it does not run a prediction tool. Start with the [alert guide](https://readyforquantum.com/docs/alerts/) and the [chart guide](https://readyforquantum.com/docs/charts/).
 
-Machine learning is a subset of artificial intelligence that enables systems to learn from data, identify patterns, and make decisions with minimal human intervention. In the context of network monitoring, ML algorithms can analyze vast amounts of network data in real-time, providing insights that help organizations maintain optimal performance and security.
+## What ML does here
 
-### Key Benefits of Machine Learning in Network Monitoring
+| Job | What happens |
+|---|---|
+| Change detection | Looks for a sustained shift from the recent latency baseline |
+| Spike detection | Looks for a short, unusual rise against the surrounding points |
+| Confidence and windows | Uses configured confidence, pre-train and adaptive windows |
+| Optional verifier | A secondary TimesFM model can act as a second opinion |
+| Output | A predictive status with change/spike results and alert flags |
 
-1. **Anomaly Detection**: One of the primary applications of ML in network monitoring is anomaly detection. By training models on historical network data, ML algorithms can establish a baseline of normal behavior. Any deviations from this baseline can be flagged as potential security threats or performance issues. This proactive approach allows for quicker responses to incidents, minimizing potential damage.
+It is a latency-oriented pipeline. It does not inspect packet payloads, classify malware or build a behavioural profile of every user. Those are different tools.
 
-2. **Predictive Analytics**: Machine learning can also be used for predictive analytics, enabling organizations to anticipate network issues before they occur. By analyzing trends and patterns in network traffic, ML models can forecast potential bottlenecks or failures, allowing IT teams to take preventive measures. This not only enhances network reliability but also optimizes resource allocation.
+## What it does not do
 
-3. **Automated Responses**: With the integration of ML, network monitoring systems can automate responses to certain types of incidents. For example, if a network intrusion is detected, the system can automatically isolate affected devices or block malicious traffic. This reduces the response time and alleviates the burden on IT staff, allowing them to focus on more complex issues.
+- It does not automate remediation.
+- It does not identify the root cause.
+- It does not predict an outage with certainty.
+- It does not analyse BLE physical units such as volts, amps or temperature.
+- It does not train a separate model for every host from a user prompt.
+- It does not replace availability, measurement or threshold alerts.
+- It does not run as an assistant tool call.
 
-4. **Enhanced Security**: Cybersecurity is a major concern for organizations, and ML plays a crucial role in enhancing network security. By continuously learning from new data, ML algorithms can adapt to evolving threats, identifying new attack vectors and malicious behaviors that traditional systems might miss. This dynamic approach to security helps organizations stay one step ahead of cybercriminals.
+A predictive alert is a prompt to investigate. It is not a diagnosis.
 
-5. **Improved Network Performance**: Machine learning can optimize network performance by analyzing traffic patterns and identifying inefficiencies. For instance, ML algorithms can suggest load balancing strategies or recommend changes to network configurations that enhance throughput and reduce latency.
+## Where the data comes from
 
-## Implementing Machine Learning for Network Monitoring
+The pipeline uses the latency readings from recurring checks. A stable host with a regular schedule gives it a usable baseline. A host that changes endpoint, port or agent, or that has large gaps, gives it a weaker signal.
 
-To effectively leverage machine learning for intelligent network monitoring, organizations should consider the following steps:
+The agent location is part of the reading. A latency shift from one agent can be a network-path change rather than a service change. Compare the same endpoint from another location before concluding that the service degraded.
 
-### 1. Data Collection
+## How to use it
 
-The first step in implementing ML for network monitoring is to gather relevant data. This includes network traffic logs, performance metrics, and security event data. The quality and quantity of data collected will significantly impact the effectiveness of the ML models.
+1. Add the recurring check that produces the latency you care about.
+2. Let it run long enough to establish a baseline.
+3. Keep the endpoint, port and agent stable while you evaluate the pattern.
+4. Combine the predictive alert with availability and measurement alerts.
+5. Open the chart at the alert's time range, not only the last hour.
+6. Check for a deployment, certificate change, traffic change or path change.
+7. Reset the predictive alert only after you have verified the condition.
 
-### 2. Data Preprocessing
+The [endpoint reference](https://readyforquantum.com/docs/endpoints/) lists the recurring checks, and the [platform guide](https://readyforquantum.com/docs/platforms/) explains agent coverage.
 
-Once data is collected, it must be preprocessed to ensure it is clean and suitable for analysis. This may involve removing duplicates, handling missing values, and normalizing data formats. Proper preprocessing is crucial for training accurate ML models.
+## A practical example
 
-### 3. Model Selection
+An illustrative case: a host's median latency rises gradually over two days, then returns to normal after a load balancer change. The pipeline flags a change; the chart shows the shift; the engineer finds the change window and records it. The alert was useful, but the cause came from the change record, not the model.
 
-Choosing the right ML model is essential for achieving desired outcomes. Common algorithms used in network monitoring include decision trees, support vector machines, and neural networks. The choice of model will depend on the specific use case, such as anomaly detection or predictive analytics.
+Another case: a single spike appears during a backup window. The pattern is real, but it is expected. The right response may be to adjust the check window or document the exception, not to change the service.
 
-### 4. Training and Validation
+## ML and rules together
 
-After selecting a model, it must be trained using historical data. This involves feeding the model a labeled dataset where the outcomes are known, allowing it to learn the relationships between input features and target outcomes. Once trained, the model should be validated using a separate dataset to assess its accuracy and performance.
+Use a threshold when the boundary is known and must be auditable: certificate expiry, a voltage limit, a maximum response time. Use the ML pipeline when the question is "is this latency behaving differently from its recent baseline?" Use both when a change in latency would matter even if no fixed threshold was crossed.
 
-### 5. Deployment and Monitoring
+A threshold is easy to explain to an auditor. A predictive alert is a prompt for an engineer. Do not present the second as the first.
 
-Once the model is trained and validated, it can be deployed in a live network environment. Continuous monitoring of the model's performance is necessary to ensure it remains effective over time. As network conditions change, the model may need retraining with new data to maintain its accuracy.
+## Limits
 
-### 6. Integration with Existing Systems
+- Latency-oriented; not calibrated for BLE physical units.
+- A pattern is not a guarantee; a quiet period is not proof of health.
+- The result depends on history, configuration and the agent.
+- A predictive alert is not a root-cause analysis.
+- Feature and retention depend on the plan and the selected agent.
+- Automated response is a separate integration, not a built-in ML action.
 
-For maximum effectiveness, ML-based network monitoring solutions should be integrated with existing IT infrastructure and security systems. This allows for seamless data sharing and enhances the overall monitoring capabilities of the organization.
+## Next step
 
-## Challenges and Considerations
-
-While the benefits of leveraging machine learning for network monitoring are significant, there are also challenges to consider:
-
-- **Data Privacy**: Organizations must ensure that data collection and analysis comply with privacy regulations and best practices. Sensitive information should be anonymized or encrypted to protect user privacy.
-
-- **Model Complexity**: Some ML models can be complex and difficult to interpret. Organizations should strive for transparency in their models to understand how decisions are made, especially in security contexts.
-
-- **Resource Requirements**: Implementing ML solutions may require significant computational resources and expertise. Organizations should assess their capabilities and consider partnering with specialists if needed.
-
-## Conclusion
-
-Leveraging machine learning for intelligent network monitoring represents a transformative approach to managing modern network infrastructures. By harnessing the power of ML, organizations can enhance their ability to detect anomalies, predict issues, automate responses, and improve overall network performance. As technology continues to evolve, the integration of machine learning into network monitoring will become increasingly essential for maintaining robust, secure, and efficient networks.
+For the predictive alert lifecycle and the reset behaviour, read [predictive network alerts: signals, not forecasts](https://blog.readyforquantum.com/posts/predictiveanalyticshowaianticipatesnetworkissues/). Then [compare current plans](https://readyforquantum.com/subscription/?utm_source=blog&utm_medium=article&utm_campaign=predictive-alerts&utm_content=leveragingmachinelearningforintelligentnetworkmonitoring) if you need more hosts, locations or retention.

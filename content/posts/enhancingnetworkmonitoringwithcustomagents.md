@@ -1,112 +1,73 @@
 ---
-title: Enhancing Network Monitoring With Custom Agents
+title: "Self-hosted agents: monitoring from your own network"
 date: 2025-01-17T00:00:00
-image: /blogpics/NetworkMonitoring/NetworkMonitoring_61H9UDNV.jpeg
+image: /blogpics/NetworkMonitoring/NetworkMonitoring_PESWN78Z.jpeg
 categories: ["Custom Development", "Network Monitoring"]
 featured: false
 draft: false
 questions:
-  - "What are the benefits of deploying a custom agent for network monitoring?"
-  - "How do I choose the appropriate agent location for deploying a custom agent?"
-  - "What is the role of command processors in setting up custom agents?"
-  - "How can I create a command processor to run wget and BusyBox commands?"
-  - "Can I test if my custom agent and command processor setup is working correctly?"
+  - "What is a self-hosted agent?"
+  - "How do I start?"
+  - "What local tools can it use?"
+  - "Can I extend it?"
+  - "What are the limits?"
 answers:
-  - "Deploying a custom agent allows you to tailor the monitoring experience to your organization's specific needs, enabling localized monitoring that improves performance metrics and provides greater flexibility in managing network tasks."
-  - "You can retrieve a list of available agents using the Quantum Network Monitor Assistant, then select an agent based on geographic or network proximity to ensure localized and efficient monitoring."
-  - "Command processors enable the execution of specific commands or utilities, such as wget and BusyBox, within the custom agent environment, allowing you to run network diagnostics and file downloads as part of your monitoring tasks."
-  - "Using the Quantum Network Monitor Assistant, you can create a new command processor by specifying its name and the commands it should support, such as wget for file downloads and BusyBox for various UNIX commands, enabling batch processing and flexible network diagnostics."
-  - "Yes, you can run simple commands like a BusyBox ping command through the custom agent to verify that the setup is functioning as expected and that the monitoring tools are properly executing."
+  - "A self-hosted agent runs on your own Windows, Linux, Docker or ESP32 host and checks targets from inside that network. It is the right choice for private addresses, internal DNS and local tools. A public site can use a service location instead."
+  - "Install the agent for the platform, register it, then add a host with the address, endpoint and that agent location. The agent's network position decides what it can reach. Verify the first result with `get_host_data` before relying on alerts. Record the agent so you can compare later."
+  - "Local tools include BusyBox utilities such as ping and interface checks, Nmap and OpenSSL on supported agents, and camera capture where available. ESP32 has a smaller bounded set. Not every command exists on every build, so confirm before relying on it."
+  - "Yes, within the extension model: a periodic Connect in C#, a one-off Command Processor, or a multi-step AgentFlow. The assistant delegates the build with `call_connect_expert`, `call_cmd_processor_expert` or `call_agent_flow_expert`. Custom code runs on the agent, so review and bound it. Keep it reviewable and reversible."
+  - "The agent must be reachable, up to date and able to see the target. A container or VM needs the right mounts and network access. ESP32 cannot run dynamic C#, a browser or Metasploit. Plan capacity and updates before depending on it."
 ---
-In today's digital landscape, organizations face increasing demands to ensure network security and performance. One way to achieve this is by enhancing network monitoring through the deployment of custom agents. In this blog post, we will explore the benefits of deploying a custom agent using the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) and provide you with a real-world example of enabling monitoring tools like wget and BusyBox.
+A self-hosted agent is how you monitor what the public internet cannot see. It runs inside your network, checks private addresses and local services, and can use tools installed on that host. The trade-off is that you own its availability and updates.
 
-Imagine you're a network administrator responsible for monitoring the performance of various applications across multiple servers. Such a task can be daunting if performed without dedicated tools. A custom agent allows you to tailor the monitoring experience according to your organization's needs, greatly enhancing your capabilities.
+**In Ready for Quantum**, install the agent, register it, then bind hosts to it with `add_host`. Start with the [platform guide](https://readyforquantum.com/docs/platforms/) and the [getting-started guide](https://readyforquantum.com/docs/getting-started/).
 
-**User → Assistant:** "I want to deploy a custom agent for our network monitoring tasks. How can I do this?"
+## When a local agent is the right choice
 
-**Assistant:** "First, let's retrieve a list of available agents. This will help you choose the appropriate agent location based on your network setup."
+| Target | Better check location |
+|---|---|
+| Public website | A service location near your users |
+| Private server or database | A local agent inside the network |
+| Internal DNS name | A local agent that uses that resolver |
+| Device on a branch LAN | An agent on that LAN or a routed segment |
+| BLE sensor | A nearby agent with Bluetooth access |
 
-**Function Call:**
-```json
-```json
+A service location cannot reach a private address. A local agent can, if the network allows it.
 
-\{
-  "name": "get_agents",
-  "parameters": \{
-    "detail_response": true
-  \}
-\}
-```
-```
+## Install and register
 
-Now that we've got the list of agents, you can assess which one fits your geographic or network requirements. Custom agents allow for localized monitoring, which is particularly beneficial for performance metrics that rely on proximity.
+1. Choose the platform: Windows, Linux/.NET, Docker or ESP32.
+2. Install the agent and register it with the account.
+3. Confirm it appears in `get_agents`.
+4. Add a host with the address, endpoint and agent location.
+5. Read the first result with `get_host_data`.
 
-**User:** "I see several agent options. Now, how do I set up a custom agent to run tools like wget and BusyBox?"
+For a container, mount only what the check needs and give it network access to the target. For a VM, keep it patched like any other host.
 
-**Assistant:** "You will want to create a command processor that can execute the necessary commands. Let me show you how to list available command processors first."
+## Use local tools
 
-**Function Call:**
-```json
-```json
+The agent runs the commands it supports: BusyBox utilities, Nmap, OpenSSL, camera capture and the BLE commands where the platform allows. A command that exists on a Linux agent may not exist on ESP32.
 
-\{
-  "name": "call_cmd_processor_expert",
-  "parameters": \{
-    "message": "Please list available cmd processors that can be used to run utilities like wget and BusyBox.",
-    "agent_location": "Choose the agent based on the list provided."
-  \}
-\}
-```
-```
+Confirm the tool before relying on it. An on-demand command does not create history; a recurring check does.
 
-**Assistant:** "By fetching the list of command processors, you can choose which one will best suit your need to run wget for downloading files and BusyBox for executing multiple UNIX commands."
+## Extend the agent
 
-Once you have selected the appropriate command processor, you can set it up with specific commands you wish to run:
+Three extension types cover most needs:
 
-**User:** "Now that I've chosen a command processor, can you help me set it up to execute commands using BusyBox and wget?"
+- **Connect** — a recurring C# check with history, limits and alerts.
+- **Command Processor** — a one-off task whose output you inspect.
+- **AgentFlow** — a saved multi-step workflow with inputs and branches.
 
-**Assistant:** "Sure! Let's create a new command processor that will allow batch processing for wget and BusyBox commands."
+The assistant delegates the build to the matching expert. Review custom code before scheduling it, and keep its scope bounded.
 
-**Function Call:**
-```json
-```json
+## Limits
 
-\{
-  "name": "call_cmd_processor_expert",
-  "parameters": \{
-    "message": "Create a new cmd processor named 'NetworkDiagnostics' that can run wget for file downloads and BusyBox for various UNIX commands.",
-    "agent_location": "selected agent location"
-  \}
-\}
-```
-```
+- The agent must be running and able to reach the target.
+- A local agent does not bypass a firewall or a routing problem.
+- Platform capability varies; ESP32 is the most constrained.
+- Custom code runs with the agent's access; treat it as privileged.
+- A quiet check is not proof that the service is healthy.
 
-**Assistant:** "By creating this processor, you'll be able to monitor your network extensively using the utilities you've chosen, which reflects the flexibility that custom agents provide."
+## Next step
 
-**User:** "What about execution? Can I run a command now?"
-
-**Assistant:** "Yes, let's run a simple BusyBox command to verify if everything is functioning as expected."
-
-**Function Call:**
-```json
-```json
-
-\{
-  "name": "run_busybox_command",
-  "parameters": \{
-    "command": "ping -c 4 8.8.8.8",
-    "agent_location": "selected agent location",
-    "number_lines": 10,
-    "page": 1
-  \}
-\}
-```
-```
-
-Through these steps, you’ve successfully established a custom monitoring setup that leverages the capabilities of the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open), enabling you to deeply analyze your network performance while accommodating specific tasks like downloading files and running various commands.
-
-In conclusion, deploying custom agents within the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) can significantly enhance your network monitoring capabilities by allowing tailored, localized checks that align with your specific operational needs. By utilizing command processors for tools like wget and BusyBox, you’re leveraging the full flexibility of network management tools.
-
-We encourage you to explore these features in the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) and see the difference in your monitoring processes!
-
-For agent installation options and built-in network diagnostics, see the [supported platform guides](https://readyforquantum.com/docs/platforms/) and [diagnostics guide](https://readyforquantum.com/docs/diagnostics/).
+For the extension choice, read [purpose-built processors: command, Connect or AgentFlow?](https://blog.readyforquantum.com/posts/frompingtoprecisioncraftingpurposebuiltprocessorsfornetworkinsights/). To place an agent, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=agents&utm_content=enhancingnetworkmonitoringwithcustomagents).

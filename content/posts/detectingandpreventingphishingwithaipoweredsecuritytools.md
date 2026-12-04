@@ -1,88 +1,69 @@
 ---
-title: Detecting And Preventing Phishing With AI-Powered Security Tools
+title: "Phishing defence: where monitoring helps"
 date: 2024-12-15T03:53:51
 image: /blogpics/apipicgen/DetectingAndPreventingPhishingWithAIPoweredSecurityTools-W35HQ5WIG8.jpg
-categories: ["Cybersecurity"]
+categories: ["Cybersecurity", "Network Monitoring"]
 featured: false
 draft: false
 questions:
-  - "How do I start monitoring a host for phishing attempts using the Quantum Network Monitor Assistant?"
-  - "What is the purpose of running security assessments with the assistant?"
-  - "How can I retrieve and interpret monitoring data from the assistant?"
-  - "What should I do if the assistant detects suspicious behavior on a monitored host?"
-  - "How can I check if a vulnerability scan is still running using the assistant?"
+  - "Can monitoring stop phishing?"
+  - "What can it detect?"
+  - "What about a fake login page?"
+  - "Where does email filtering fit?"
+  - "What are the limits?"
 answers:
-  - "To start monitoring a host, you need to add the host by specifying the domain and the type of service to monitor (e.g., HTTP, HTTPS, or ICMP). Then, provide an email address to receive alerts. This setup enables continuous observation of network traffic for suspicious activity."
-  - "Running security assessments, such as vulnerability scans, helps identify weaknesses in the monitored hosts that phishing attempts might exploit. The assistant can perform these scans using different agent locations and communicate with security experts to evaluate any security issues."
-  - "You can request the latest monitoring data for a host, which includes metrics like response time, status, and alerts about phishing indicators. This data helps you scrutinize the host's performance and detect any unusual behavior that might suggest phishing attempts."
-  - "If suspicious behavior is detected, the assistant will notify you and offer options such as blocking the host. Taking immediate action, like blocking the host or updating settings, helps prevent further interactions with potentially malicious sites."
-  - "You can ask the assistant if a specific scan is still running. The assistant will provide the current status and duration of the scan and can check again later if needed, helping you manage ongoing security operations efficiently."
+  - "No. Phishing is an email and identity problem. Monitoring does not filter mail, inspect attachments or block a credential prompt. It can detect a changed page, a certificate issue or a DNS hijack after the fact. That is the limit, not a failure."
+  - "A content change on a legitimate page, a certificate that is no longer trusted, a DNS answer that moved, or a service that stopped responding. These are edge signals. They are useful, and they are not email security. It is a supporting edge signal."
+  - "A `sitehash` check can flag a change to rendered content. A new certificate or a sudden redirect can be a clue. None of it proves a phishing campaign, and a lookalike domain is outside the check unless you add it. Keep the claim narrow."
+  - "Email filtering, DMARC/DKIM/SPF, link isolation and MFA are the primary controls. Monitoring supports the web and DNS side. Keep the layers separate and do not claim the check stops phishing. Do not blur the layers or overclaim the check. Say which layer each control covers."
+  - "A check covers one target from one agent. Lookalike domains, attachments and credential prompts need other tools. Users are the target, not the monitored service. Always keep that distinction in the report. A clean check is not proof of user safety."
 ---
-In today's digital landscape, phishing attacks are becoming increasingly sophisticated, targeting users through deceptive emails, websites, and networks. Fortunately, the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) offers robust capabilities to detect these threats and prevent them from causing harm. This guide will demonstrate how you can leverage the assistant's functionalities to identify phishing attempts through network scans and logs.
+Phishing defence is mostly email and identity. Monitoring is a supporting signal at the web and DNS edge. Saying otherwise creates false confidence and misses the controls that actually stop the attack.
 
-### Step 1: Setting Up Hosts for Monitoring
+**In Ready for Quantum**, `sitehash`, `https`, `dns` and `httpfull` cover the web edge. Start with the [endpoint reference](https://readyforquantum.com/docs/endpoints/) and the [alerts guide](https://readyforquantum.com/docs/alerts/).
 
-To start detecting potential phishing attempts, you'll first need to add any hosts you want to monitor. This will set the groundwork for continuous observation of network traffic that could reveal phishing sites or suspicious activity. 
+## Where monitoring helps
 
-**Example Interaction:**
-- User: "I want to monitor example.com for phishing attempts."
-- Assistant: "Which type of service should I monitor on example.com? For example, HTTP, HTTPS, or ICMP?"
+| Signal | What it may show |
+|---|---|
+| `sitehash` change | The page content moved |
+| `https` failure | Trust or expiry changed |
+| `dns` change | The name resolves elsewhere |
+| Redirect change | A new destination |
+| Availability drop | The page is down or blocked |
 
-Once you specify the type:
-- User: "Monitor example.com using HTTPS."
-- Assistant: "Please provide the email address to receive alerts."
-- User: "myemail@example.com"
-- Assistant: "Adding example.com for HTTPS monitoring. This will help track any suspicious activities. Please hold on."
+These are clues, not proof of a phishing campaign.
 
-Using the `add_host` function to monitor example.com helps ensure that all traffic to the site is continuously assessed.
+## Where the real controls are
 
-### Step 2: Running Security Assessments
+- Email filtering and attachment sandboxing.
+- SPF, DKIM and DMARC.
+- MFA and conditional access.
+- Link isolation and browser protection.
+- User reporting and a fast response path.
 
-After setting up monitoring, you can utilize the assistant to run security assessments, such as vulnerability scans. This is crucial for identifying weaknesses that phishing attempts may exploit.
+## A supporting workflow
 
-**Example Interaction:**
-- User: "Scan example.com for vulnerabilities."
-- Assistant: "Which agent location should I use for this scan? Here are your options: Scanner - EU, Scanner -US, or your local agent."
+1. Keep `sitehash` on the login page.
+2. Watch the certificate and DNS.
+3. Investigate a change with the page owner.
+4. Confirm whether it was a release or something else.
+5. Record the finding and the action.
 
-Assuming the user selects an agent:
-- User: "Use Scanner - US."
-- Assistant: "The scan for vulnerabilities on example.com is underway."
+## What it cannot do
 
-Using the `call_security_expert` function, the assistant will communicate with a security expert to evaluate any security issues with the specified host.
+- Filter email.
+- Detect a lookalike domain you did not add.
+- Stop a credential prompt.
+- Prove who clicked.
 
-### Step 3: Retrieving Monitoring Data
+## Limits
 
-Once the scans are complete or ongoing, the assistant can provide you with the collected data. This data will reveal any activity that may indicate phishing attempts, such as unusual response times or unexpected status codes.
+- One target, one agent.
+- A content change can be legitimate.
+- A clean check is not user safety.
+- Authorization always applies.
 
-**Example Interaction:**
-- User: "Show me the latest data for example.com."
-- Assistant: "Here is the latest data for example.com: Response time: 150ms, Status: Active, Alert: No phishing indicators detected."
+## Next step
 
-Using the `get_host_data` function, you can scrutinize the performance and behavior of your monitored hosts in real-time, identifying any red flags.
-
-### Step 4: Checking for Running Functions
-
-If a scan is in progress, you might want to verify whether it is still running. The assistant can check the status of any ongoing operations.
-
-**Example Interaction:**
-- User: "Is the vulnerability scan for example.com still running?"
-- Assistant: "The scan has been running for 20 seconds. Would you like me to check again later?"
-
-Utilizing the `are_functions_running` tool helps to manage your current operations efficiently.
-
-### Step 5: Taking Action Against Identified Phishing Attempts
-
-If phishing attempts are detected during the monitoring or scanning process, it's crucial to take immediate action, which may include updating settings, blocking hosts, or further incident analysis.
-
-**Example Interaction:**
-- Assistant: "I detected suspicious behavior on example.com. Would you like to block this host?"
-- User: "Yes, block it."
-- Assistant: "Blocking example.com now."
-
-In this scenario, the assistant uses the `edit_host` function to modify the host’s status and prevent any further interactions from the potentially malicious site.
-
-### Conclusion
-
-With the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open), identifying and preventing phishing attempts has never been more accessible. By setting up host monitoring, running security assessments, collecting and analyzing monitoring data, and acting quickly to block threats, you can bolster your network's defenses against phishing attacks. 
-
-Explore these powerful functionalities to enhance your network security today. If you have any questions or need assistance, just click on the assistant icon at the bottom right of the page. Start leveraging AI-powered capabilities to protect your organization against phishing threats effectively!
+For the edge check, read [HTTPS port checks: certificate, protocol and chain](https://blog.readyforquantum.com/posts/ssltlsinsightstestinghttpsportsecuritywithquantumnetworkmonitor/). To watch a login page, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=security&utm_content=detectingandpreventingphishingwithaipoweredsecuritytools).

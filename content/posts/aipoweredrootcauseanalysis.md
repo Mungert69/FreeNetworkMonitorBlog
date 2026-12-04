@@ -1,124 +1,63 @@
 ---
-title: AI-Powered Root Cause Analysis
+title: "Root cause analysis: where monitoring stops"
 date: 2025-06-13T09:00:00
 image: /blogpics/apipicgen/AIPoweredRootCauseAnalysis-UHJ3WMQFON.jpg
 categories: ["Troubleshooting", "AI and Automation"]
 featured: false
 draft: false
 questions:
-  - "What is the Quantum Network Monitor Assistant (FNMA) and how does it help with network issues?"
-  - "How does the assistant identify the root cause of alerts from multiple web services?"
-  - "What role does DNS monitoring play in diagnosing network problems with the assistant?"
-  - "What additional steps does the assistant recommend for corroborating findings and preventing future issues?"
-  - "What functions does the Quantum Network Monitor Assistant use behind the scenes to analyze network data?"
+  - "What does monitoring give me?"
+  - "How do I find the cause?"
+  - "What is a good hypothesis?"
+  - "Can AI prove the cause?"
+  - "What are the limits?"
 answers:
-  - "The Quantum Network Monitor Assistant (FNMA) is an AI-driven tool that uses natural language queries to help users trace and analyze complex network issues across multiple systems. It simplifies root cause analysis by correlating monitoring data, filtering by time and endpoints, and identifying patterns that affect the entire infrastructure."
-  - "The assistant retrieves detailed monitoring data for each affected host, looks for common patterns such as timing of alerts, response times, and packet loss, and then correlates this information. In the example, it found that all alerts occurred within the same ten-minute window with increased response times and packet loss, suggesting a shared infrastructure issue."
-  - "DNS monitoring helps the assistant check if DNS lookups experienced issues during the incident window. By querying DNS endpoint monitoring data, the assistant can detect spikes in latency and errors, which can indicate a DNS service disruption as the root cause affecting multiple systems."
-  - "The assistant suggests checking DNS server logs for the incident timeframe, setting up alert correlation to detect patterns across multiple endpoints, and regularly reviewing the dependency map to understand which services share critical infrastructure components."
-  - "The assistant uses functions like get_host_data to retrieve granular, time-specific monitoring metrics; get_host_list to filter hosts by monitoring type or endpoint; and AI-driven pattern recognition to logically connect data points and identify root causes quickly."
+  - "A timeline: when the check changed, from which agent, and what the history looked like before. That narrows the window. It does not tell you which internal component failed or why. The cause is in the logs, the change record or the host."
+  - "State the symptom, list the layers, and test the cheapest discriminating check first. Compare the same target from another agent. Change one variable at a time and record the result. Correlate with the deploy and change log, and keep the change log beside the timeline."
+  - "One that predicts a result you can observe. 'If the path is the cause, a second agent should also fail' is testable. 'The network is bad' is not. A good hypothesis can be wrong and still move the investigation forward."
+  - "No. It can summarise the timeline and suggest the next check. It cannot prove the cause from a monitoring result. Causation needs evidence from the layer that failed and a test that rules out the alternatives. Keep the claim narrow."
+  - "A check covers one target from one agent. A correlation is not a cause. A quiet period can hide a problem. Always keep the scope and the agent with the result, and do not treat a single run as a trend. Authorization and the Acceptable Use Policy always apply."
 ---
-Modern network environments often face complex issues that affect multiple systems simultaneously—think intermittent outages, slowdowns, or alerts triggered across various endpoints. Pinpointing the root cause can be daunting, especially when data is scattered and the relationships aren’t obvious. The [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) (FNMA) leverages AI-driven natural language queries to help users trace these multifaceted issues across their entire infrastructure, making root cause analysis faster and more intuitive.
+Root cause analysis is a disciplined narrowing, not a story. Monitoring gives you the window and the service timeline. The cause is found by testing hypotheses against evidence from the layer that failed.
 
-Let’s walk through a hands-on example showing how a user and the assistant collaborate to solve a network-wide problem.
+**In Ready for Quantum**, `get_host_data` and the chart build the timeline; diagnostics test the hypothesis. Start with the [diagnostics guide](https://readyforquantum.com/docs/diagnostics/) and the [chart guide](https://readyforquantum.com/docs/charts/).
 
----
+## Build the timeline
 
-User:  
-“We got alerts from three different web services — api1.example.com, app2.example.com, and secure3.example.com. Can you help me find what’s causing these?”
+| Item | Source |
+|---|---|
+| First failure | Alert and chart |
+| Last good reading | History |
+| Agent | Result metadata |
+| Change event | Deploy or config log |
+| Recovery | Latest result |
 
-Assistant:  
-“Absolutely! First, let’s look up the recent monitoring data for all three hosts to see if there are any patterns or anomalies.”
+## Test one hypothesis
 
-At this point, the assistant will call the get_host_data tool for each host, focusing on the latest monitoring events (timeouts, outages, slow responses, etc.):
+1. Write the hypothesis and the predicted observation.
+2. Run the cheapest check that can disprove it.
+3. Compare another agent or period.
+4. Record the result.
+5. Move to the next layer.
 
-```json
-{
-  "name": "functions.get_host_data",
-  "arguments": {
-    "detail_response": true,
-    "dataset_id": 0,
-    "address": "api1.example.com"
-  }
-}
-```
-```json
-{
-  "name": "functions.get_host_data",
-  "arguments": {
-    "detail_response": true,
-    "dataset_id": 0,
-    "address": "app2.example.com"
-  }
-}
-```
-```json
-{
-  "name": "functions.get_host_data",
-  "arguments": {
-    "detail_response": true,
-    "dataset_id": 0,
-    "address": "secure3.example.com"
-  }
-}
-```
+## Good versus bad
 
-The assistant reviews the detailed data for each host, checking for similarities (e.g., outage timestamps, high response times, DNS failures).
+- Good: "If the route changed, the second agent will see the same loss."
+- Bad: "The network is the problem."
+- Good: "If the certificate expired, OpenSSL will show the date."
+- Bad: "TLS is broken."
 
-Assistant:  
-“Here’s what I found: All three alerts occurred within the same ten-minute window. Each was triggered by an increase in response time and packet loss. This pattern suggests a shared dependency or infrastructure issue.”
+## What AI can do
 
-User:  
-“Could this be a DNS or network backbone problem? Can you check if their DNS lookups also saw issues at the same time?”
+Summarise the timeline, suggest the next check and explain the output. It cannot prove causation from a single result.
 
-The assistant uses the monitoring history and further narrows down by querying all hosts with DNS endpoint monitoring and correlates by the same time range:
+## Limits
 
-```json
-{
-  "name": "functions.get_host_list",
-  "arguments": {
-    "detail_response": true,
-    "endpoint": "dns"
-  }
-}
-```
+- One target, one agent.
+- A correlation is not a cause.
+- A clean check can hide a problem.
+- Authorization always applies.
 
-After obtaining the list of all hosts using DNS monitoring, the assistant then queries their historical monitoring data for the affected window.
+## Next step
 
-```json
-{
-  "name": "functions.get_host_data",
-  "arguments": {
-    "detail_response": true,
-    "date_start": "2025-06-13T14:50:00",
-    "date_end": "2025-06-13T15:10:00",
-    "endpoint": "dns"
-  }
-}
-```
-
-Reviewing responses, the assistant might see that all DNS-based checks exhibited failures at that time, strengthening the suspicion of a DNS infrastructure issue.
-
-Assistant:  
-“Reviewing DNS checks, there was a noticeable spike in latency and errors for all monitored domains during the incident window. This strongly points to a DNS service disruption as the root cause impacting multiple systems.”
-
-User:  
-“Excellent. Can you suggest anything else I should check for corroboration or future prevention?”
-
-Assistant:  
-“You might also want to:  
-- Check logs on your DNS servers for that timeframe.  
-- Consider setting up alert correlation for patterns that span multiple endpoints.  
-- Regularly review your dependency map to see which services share critical infrastructure.”
-
----
-
-This blog post demonstrates how the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) empowers users to ask natural questions (“What caused all these service alerts?”) and then handle the technical heavy lifting—correlating monitoring data, filtering by time, endpoint, and even infrastructure component. Each step, from initial symptom gathering to cross-service pattern recognition, leverages function calls behind the scenes:
-
-- get_host_data for granular, time-anchored metrics
-- get_host_list to filter by monitoring type or endpoint
-- AI-driven pattern recognition to draw logical connections the moment the data comes back
-
-With the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open), even complex, multi-system issues become manageable. Just describe your symptoms or questions in natural language and let AI guide you, streamlining root cause analysis like never before.
-
-Curious how this might work for your environment? Engage with the [Quantum Network Monitor Assistant](https://readyforquantum.com/?assistant=open) today and transform your troubleshooting workflow!
+For the anomaly workflow, read [investigating network anomalies: a practical workflow](https://blog.readyforquantum.com/posts/usingaitoinvestigatenetworkanomaliesandresolveissues/). To test a hypothesis, [open the assistant](https://readyforquantum.com/?assistant=open&utm_source=blog&utm_medium=article&utm_campaign=diagnostics&utm_content=aipoweredrootcauseanalysis).

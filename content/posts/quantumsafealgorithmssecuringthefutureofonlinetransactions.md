@@ -1,75 +1,107 @@
 ---
-title: Quantum-Safe Algorithms Securing The Future Of Online Transactions
+title: Post-quantum algorithms for online transactions
 date: 2025-02-02T17:30:00
 image: /blogpics/apipicgen/QuantumSafeAlgorithmsSecuringTheFutureOfOnlineTransactions-5V264818LD.jpg
 categories: ["Post-Quantum Security"]
 featured: false
 draft: false
 questions:
-  - "What is quantum computing and how does it differ from classical computing?"
-  - "Why are traditional cryptographic algorithms like RSA and ECC vulnerable to quantum computers?"
-  - "What are quantum-safe algorithms and why are they important?"
-  - "What are some characteristics of quantum-safe algorithms?"
-  - "What steps can organizations take to prepare for the transition to quantum-safe cryptography?"
+  - "What are post-quantum algorithms?"
+  - "Where do they fit online transactions?"
+  - "Do I need to replace RSA everywhere at once?"
+  - "Will PQC slow transactions?"
+  - "Does a PQ TLS check certify my payment flow?"
 answers:
-  - "Quantum computing uses quantum bits or qubits that can exist in multiple states simultaneously due to superposition and entanglement, allowing it to perform complex calculations much faster than classical computers, which use bits that are either 0 or 1."
-  - "Traditional algorithms like RSA and ECC rely on the difficulty of mathematical problems such as factoring large numbers or solving discrete logarithms. Quantum computers can efficiently solve these problems using algorithms like Shor's algorithm, making these cryptographic methods vulnerable."
-  - "Quantum-safe algorithms, or post-quantum cryptography, are cryptographic systems designed to be secure against attacks from quantum computers. They are important to protect sensitive data and ensure secure online transactions in a future where quantum computing is prevalent."
-  - "Quantum-safe algorithms are characterized by diverse mathematical foundations (like lattice-based and code-based cryptography), scalability to handle increasing data and transactions, interoperability with existing systems, and robustness against both classical and quantum attacks."
-  - "Organizations can raise awareness and educate their teams, assess current cryptographic systems for vulnerabilities, adopt hybrid solutions combining traditional and quantum-safe algorithms, engage with standards bodies like NIST, and invest in research and development of quantum-safe solutions."
+  - "They are cryptographic algorithms designed to resist attacks from classical and quantum computers. NIST's first standards include ML-KEM for key encapsulation and ML-DSA and SLH-DSA for signatures. They are not QKD; they run in software and protocols such as TLS, and they use different mathematical problems from RSA and ECC."
+  - "They fit wherever RSA or ECC is used: the TLS key exchange, the certificate signature, the HSM or key store, code signing and long-lived stored data. A payment flow may use several of these at once, and each has its own owner and migration path. A TLS check covers only the connection it tests."
+  - "No. Start with an inventory, prioritise long-lived and externally exposed data, and migrate in phases. Hybrid schemes combine classical and post-quantum algorithms during the transition. Test client and peer compatibility before a full rollout, and keep a rollback path. Keep the old path available until the new one is proven."
+  - "It can add handshake data and CPU work because keys and signatures are larger. The effect depends on the algorithm, the implementation and the connection pattern. Measure the real flow rather than assuming a fixed percentage. A pilot on a representative service is more useful than a lab benchmark alone."
+  - "No. A PQ TLS check establishes the tested property for one service, port, agent and algorithm set. It does not certify the payment application, the HSM, the tokenization scheme, the third parties or the stored data. Use it as one piece of evidence in a wider migration programme."
 ---
-In an era where digital transactions are becoming increasingly prevalent, the security of these transactions is paramount. With the advent of quantum computing, traditional cryptographic methods face unprecedented challenges. Quantum-safe algorithms are emerging as a crucial solution to ensure the integrity and confidentiality of online transactions in a post-quantum world. This blog post delves into the significance of quantum-safe algorithms, the threats posed by quantum computing, and the steps being taken to secure our digital future.
+Online transactions depend on a chain: the TLS connection, the certificate, the payment API, the HSM and the code that signs releases. Post-quantum migration changes the algorithms in that chain; it is not a single library swap. This guide maps the chain and shows what to test first.
 
-### Understanding Quantum Computing
+**In Ready for Quantum**, the `quantum` endpoint tests recurring post-quantum TLS key exchange and `quantumcert` inspects certificate properties. A pass is evidence about the tested connection, not a certification of the payment flow. Start with the [quantum readiness guide](https://readyforquantum.com/docs/quantum/).
 
-Quantum computing represents a fundamental shift in computational power. Unlike classical computers that use bits (0s and 1s) to process information, quantum computers utilize quantum bits or qubits. Qubits can exist in multiple states simultaneously, thanks to the principles of superposition and entanglement. This capability allows quantum computers to perform complex calculations at speeds unattainable by classical computers.
+## Where cryptography sits in a transaction
 
-While quantum computing holds the potential to revolutionize various fields, it also poses a significant threat to current cryptographic systems. Many widely used encryption algorithms, such as RSA and ECC (Elliptic Curve Cryptography), rely on the difficulty of certain mathematical problems (like factoring large numbers or solving discrete logarithms) for their security. Quantum computers, however, can solve these problems efficiently using algorithms like Shor's algorithm, rendering traditional encryption methods vulnerable.
+| Layer | Typical use | Migration question |
+|---|---|---|
+| Browser to web tier | TLS key exchange and certificate | Which PQ/hybrid group and signature can clients negotiate? |
+| Web tier to payment API | TLS or mTLS | Do both peers support the new algorithms? |
+| Certificate chain | Server authentication | Is the certificate signature PQ/hybrid? |
+| HSM or key store | Key generation and signing | Does the device or service support the new key types? |
+| Tokenization and stored data | Long-lived confidential data | How long must the data stay secret? |
+| Code signing and releases | Software integrity | Which signature algorithm and verifier are supported? |
 
-### The Need for Quantum-Safe Algorithms
+A single transaction can touch several of these. A change in one layer does not migrate the others.
 
-As quantum computing technology advances, the urgency to develop quantum-safe algorithms becomes increasingly critical. Quantum-safe algorithms, also known as post-quantum cryptography, are cryptographic systems designed to be secure against the potential capabilities of quantum computers. These algorithms aim to protect sensitive data and ensure secure online transactions even in a future where quantum computers are commonplace.
+## What PQC changes
 
-The implications of failing to adopt quantum-safe algorithms are profound. If current encryption methods are compromised, sensitive information such as financial data, personal identification, and corporate secrets could be exposed, leading to significant financial losses and breaches of privacy.
+NIST's first post-quantum standards include:
 
-### Characteristics of Quantum-Safe Algorithms
+- **ML-KEM (FIPS 203):** key encapsulation for the connection's shared secret.
+- **ML-DSA (FIPS 204):** digital signatures.
+- **SLH-DSA (FIPS 205):** hash-based signatures with a different trade-off.
 
-Quantum-safe algorithms are built on mathematical problems that are believed to be resistant to quantum attacks. Some of the key characteristics of these algorithms include:
+Hybrid schemes combine a classical algorithm with a post-quantum one during the transition. They let you gain PQ protection without requiring every peer to support the new algorithm immediately. The costs are larger keys, more handshake data and interoperability work.
 
-1. **Diverse Mathematical Foundations**: Quantum-safe algorithms often rely on a variety of mathematical structures, such as lattice-based problems, hash-based signatures, multivariate polynomials, and code-based cryptography. This diversity helps mitigate the risk of a single breakthrough in quantum computing compromising multiple algorithms.
+A TLS connection has two separate jobs: key exchange and certificate signatures. A service can support a PQ key exchange while still presenting a classical certificate, or the reverse. Test both.
 
-2. **Scalability**: As the amount of data and the number of transactions increase, quantum-safe algorithms must be able to scale effectively without compromising performance. This is crucial for maintaining the speed and efficiency of online transactions.
+## What PQC does not change
 
-3. **Interoperability**: For quantum-safe algorithms to be widely adopted, they must be compatible with existing systems and protocols. This ensures a smooth transition from traditional cryptographic methods to quantum-safe alternatives.
+- It does not change the business logic, fraud checks or authorization rules.
+- It does not make a payment flow compliant with a standard by itself.
+- It is not QKD. QKD distributes keys over a quantum channel; PQC runs in software and protocols.
+- It does not remove the need for inventory, key management or incident response.
+- It does not guarantee that every client, library or HSM supports the new algorithms.
 
-4. **Robustness**: Quantum-safe algorithms should be resilient against both classical and quantum attacks. This robustness is essential for maintaining security in a rapidly evolving technological landscape.
+## Test the chain
 
-### Current Developments in Quantum-Safe Cryptography
+1. **Inventory** the TLS terminators, certificates, HSMs, libraries and third parties.
+2. **Classify** which data must stay confidential for years.
+3. **Test key exchange** with `quantum` from an agent that can reach the service.
+4. **Test the certificate** with `quantumcert`.
+5. **Test client compatibility** with the browsers, SDKs and payment partners you actually use.
+6. **Test performance** on a representative flow, not only a lab host.
+7. **Plan hybrid and rollback** before a full rollout.
+8. **Monitor** after certificate renewals, library upgrades and load-balancer changes.
 
-The National Institute of Standards and Technology (NIST) has been at the forefront of the effort to standardize quantum-safe algorithms. In 2016, NIST initiated a process to evaluate and select post-quantum cryptographic algorithms. After several rounds of evaluation, NIST has announced several finalists and candidates for standardization, including:
+The [endpoint reference](https://readyforquantum.com/docs/endpoints/) lists the recurring checks, and the [platform guide](https://readyforquantum.com/docs/platforms/) explains agent coverage.
 
-- **Lattice-Based Cryptography**: Algorithms like NTRU and FrodoKEM are based on lattice problems, which are believed to be hard for both classical and quantum computers to solve.
+## Prioritise the work
 
-- **Code-Based Cryptography**: McEliece is a well-known code-based encryption scheme that has withstood years of cryptanalysis and is considered a strong candidate for post-quantum security.
+Start with systems that combine long-lived confidential data and external exposure. A payment API that stores tokens for years is a different priority from an internal dashboard with a short session. Then move to certificates and HSMs that have a long replacement cycle.
 
-- **Multivariate Polynomial Cryptography**: This approach uses systems of multivariate polynomial equations, which are difficult to solve, even for quantum computers.
+Third parties matter. A payment provider or certificate authority may migrate on its own schedule. Ask for its PQC roadmap and test the integration rather than assuming the endpoint will change when you do.
 
-- **Hash-Based Signatures**: These signatures, such as XMSS (eXtended Merkle Signature Scheme), rely on the security of hash functions and are considered quantum-safe.
+## What Ready for Quantum can test
 
-### Preparing for a Quantum-Safe Future
+- `quantum` tests whether the service and agent negotiated the tested PQ/hybrid key exchange.
+- `quantumcert` inspects the certificate for the tested PQ/hybrid property.
+- `https` checks certificate trust and expiry.
 
-Organizations and individuals must take proactive steps to prepare for the transition to quantum-safe algorithms. Here are some strategies to consider:
+It does not inspect the HSM internals, the payment application, the tokenization scheme or a third party's internal cryptography. Those need their own evidence.
 
-1. **Awareness and Education**: Understanding the implications of quantum computing on cryptography is the first step. Organizations should educate their teams about the potential risks and the importance of adopting quantum-safe solutions.
+## A practical roadmap
 
-2. **Assessment of Current Systems**: Conducting a thorough assessment of existing cryptographic systems can help identify vulnerabilities. Organizations should evaluate which algorithms are currently in use and their susceptibility to quantum attacks.
+| Phase | Focus | Output |
+|---|---|---|
+| 1 | Inventory and data classification | A list of endpoints, certificates, HSMs and owners |
+| 2 | Test the top services | PQ key exchange and certificate results with agent and date |
+| 3 | Pilot a hybrid deployment | Working flow and rollback |
+| 4 | Extend to certificates and HSMs | Replacement plan and owner |
+| 5 | Make it recurring | History and alerts for the tested properties |
 
-3. **Adopting Hybrid Solutions**: In the interim, organizations can implement hybrid cryptographic solutions that combine traditional and quantum-safe algorithms. This approach can provide an additional layer of security while transitioning to fully quantum-safe systems.
+Do not wait for a single vendor deadline. The inventory and the tests take longer than the algorithm swap.
 
-4. **Engagement with Standards Bodies**: Staying informed about developments from organizations like NIST and participating in discussions around quantum-safe standards can help organizations align their strategies with best practices.
+## Limits
 
-5. **Investing in Research and Development**: Organizations should consider investing in research to explore and develop quantum-safe solutions tailored to their specific needs.
+- The result applies to the tested service, port, agent and algorithm set.
+- Client and peer support varies; a server pass does not guarantee a browser or SDK can connect.
+- HSM and payment-application internals are outside a TLS check.
+- Larger keys can affect performance and middleboxes.
+- The timeline for a cryptographically relevant quantum computer is uncertain.
 
-### Conclusion
+## Next step
 
-As we stand on the brink of a quantum computing revolution, the need for quantum-safe algorithms has never been more pressing. By understanding the threats posed by quantum computing and taking proactive measures to adopt quantum-safe cryptographic solutions, we can secure the future of online transactions and protect sensitive information from potential breaches. The transition to quantum-safe algorithms is not just a technical necessity; it is a critical step toward ensuring trust and security in our increasingly digital world.
+For the test workflow, read [how to test post-quantum TLS on your website](https://blog.readyforquantum.com/posts/preparingforquantumcomputingthreats/). Then [compare current plans](https://readyforquantum.com/subscription/?utm_source=blog&utm_medium=article&utm_campaign=quantum-readiness&utm_content=quantumsafealgorithmssecuringthefutureofonlinetransactions) if you need more hosts, locations or retention for a recurring programme.
