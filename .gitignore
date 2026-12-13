@@ -45,3 +45,6 @@ yarn-error.log*
 content/posts/*.md
 !content/posts/_index.md
 public/blogpics/
+
+# Originals are archived outside the web root; the site uses the processed set in public/blogpics.
+public/blogpics-orig/
