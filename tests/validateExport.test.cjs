@@ -17,13 +17,14 @@ test('resolveExpectedSlug prefers explicit override', () => {
   assert.equal(slug, 'manual-slug');
 });
 
-test('resolveExpectedSlug reads first slug from blog-index.json', () => {
+test('resolveExpectedSlug reads the first post from content/posts', () => {
   const root = makeTempDir();
-  const blogIndexPath = path.join(root, 'blog-index.json');
-  fs.writeFileSync(blogIndexPath, JSON.stringify([{ slug: 'latest-post' }]));
+  const postsDir = path.join(root, 'content', 'posts');
+  fs.mkdirSync(postsDir, { recursive: true });
+  fs.writeFileSync(path.join(postsDir, 'latest-post.md'), '---\ntitle: Latest\n---\n');
 
   const slug = resolveExpectedSlug({
-    blogIndexFilePath: blogIndexPath,
+    postsDir,
     overrideSlug: '',
   });
 
@@ -73,14 +74,11 @@ test('validateExportArtifacts rejects category URLs without an exported route', 
 });
 
 
-test('publication validation rejects template routes and public index entries', () => {
+test('publication validation rejects template routes', () => {
   const outDir = makeTempDir();
   fs.mkdirSync(path.join(outDir, 'posts', 'default1'), {recursive: true});
-  fs.writeFileSync(path.join(outDir, 'blog-index.json'), '[]');
   assert.throws(() => validatePublicationArtifacts({outDirectory: outDir}), /Placeholder post was exported/);
   fs.rmSync(path.join(outDir, 'posts', 'default1'), {recursive: true});
-  fs.writeFileSync(path.join(outDir, 'blog-index.json'), '[{"slug":"default1"}]');
-  assert.throws(() => validatePublicationArtifacts({outDirectory: outDir}), /Placeholder appears in blog index/);
-  fs.writeFileSync(path.join(outDir, 'blog-index.json'), '[{"slug":"legitimate-test-article"}]');
+  fs.mkdirSync(path.join(outDir, 'posts'), {recursive: true});
   assert.doesNotThrow(() => validatePublicationArtifacts({outDirectory: outDir}));
 });

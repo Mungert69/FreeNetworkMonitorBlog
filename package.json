@@ -1,13 +1,13 @@
 {
   "name": "Ready For Quantum Blogs",
   "description": "Ready For Quantum Blogs",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
-    "dev": "NODE_OPTIONS='--inspect' node lib/jsonGenerator.js && next dev",
-    "build": "node lib/jsonGenerator.js && node lib/generate-sitemap.js && next build && node lib/generate-category-redirects.cjs && node lib/generate-post-redirects.cjs",
-    "export": "rm -rf ./out && node lib/jsonGenerator.js && node lib/generate-sitemap.js && next build && node lib/generate-category-redirects.cjs && node lib/generate-post-redirects.cjs && node lib/validate-export.js",
+    "dev": "node scripts/sync-content.mjs && NODE_OPTIONS='--inspect' next dev",
+    "build": "node scripts/sync-content.mjs && node lib/generate-sitemap.js && next build && node lib/generate-category-redirects.cjs && node lib/generate-post-redirects.cjs",
+    "export": "rm -rf ./out && node scripts/sync-content.mjs && node lib/generate-sitemap.js && next build && node lib/generate-category-redirects.cjs && node lib/generate-post-redirects.cjs && node lib/validate-export.js",
     "validate-export": "node lib/validate-export.js",
     "test": "npm run test:unit && npm run test:ui",
     "test:unit": "node --test tests/**/*.test.cjs",

@@ -40,3 +40,8 @@ yarn-error.log*
 .netlify
 .env
 /out/*
+
+# Generated from NetworkMonitorContent at build time
+content/posts/*.md
+!content/posts/_index.md
+public/blogpics/

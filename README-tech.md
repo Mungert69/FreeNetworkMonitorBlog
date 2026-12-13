@@ -45,12 +45,12 @@ Important entry points:
 1. **Configuration**  
    `config/config.json` declares the blog folder (`posts`), pagination size, widgets, GA, etc. `config/menu.json` & `config/social.json` populate navigation and social links.
 
-2. **Remote Fetch** – `lib/jsonGenerator.js`  
-   - Reads the target API URL from `public/runConfig.json` (copied in per-environment by `build-run*` scripts).  
-   - POSTs to `${apiLoadBalancerUrl}/Blog/BlogsJson` and expects a JSON payload with `{ slug, frontmatter, content }` entries.  
-   - Writes raw JSON to `.json/posts.json`.  
-   - Generates Markdown files for each post under `content/posts/*.md`, escaping content where necessary.  
-   - Ensures the folder exists and `_index.md` is scaffolded on first run.
+2. **Content sync** – `scripts/sync-content.mjs`  
+   - Reads `CONTENT_DIR` (default `../NetworkMonitorContent`).  
+   - Copies `content/blog/posts/*.md` into `content/posts/`.  
+   - Copies `content/media/blog/blogpics` into `public/blogpics/`.  
+   - Keeps the local `content/posts/_index.md`.  
+   - There is no blog content API call and no `.json/posts.json` or `public/blog-index.json` build artifact.
 
 3. **Markdown Parsing** – `lib/contentParser.js`  
    - Reads Markdown from the filesystem.  
@@ -104,8 +104,9 @@ The static export generates an `out/` directory containing:
 
 ### Build Time (static assets)
 
-- `lib/jsonGenerator.js` produces Markdown files plus `.json/posts.json` and the new
-  `public/blog-index.json` (canonical payload for RabbitMQ-driven OpenSearch indexing).
+- `scripts/sync-content.mjs` copies the canonical Markdown and media from
+  `NetworkMonitorContent`. The blog build does not produce `blog-index.json`; the
+  unified `content-index.json` is built by the content repository.
 - `lib/generate-sitemap.js` creates `public/sitemap.xml`.
 
 ### Runtime Workflow
@@ -186,7 +187,7 @@ Static assets (images, logos, runConfig JSON) live in `public/` so they’re ava
 
 - **Static Export Quirk**: Because the site runs in pure static mode, direct navigation must map onto generated files. `next.config.js` sets `trailingSlash: true`, ensuring URLs like `/categories/` map to `categories/index.html`. Without it, Apache returned a 403 for the slashless variant.
 
-- **Search Assets**: `public/blog-index.json` is consumed by the OpenSearch import job; the blog build no longer produces client-side embeddings.
+- **Search Assets**: The unified `content-index.json` is built by `NetworkMonitorContent` and indexed as the `content` search index. The blog build does not produce `blog-index.json`.
 
 - **Caching**: Some browsers cache previous fetch failures aggressively (e.g., Brave). The fetch layer appends a timestamp query parameter to circumvent caching stale HTML from a prior error.
 

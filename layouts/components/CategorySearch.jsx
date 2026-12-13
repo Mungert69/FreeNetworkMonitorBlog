@@ -179,8 +179,9 @@ const CategorySearch = ({ posts }) => {
         },
         body: JSON.stringify({
           queryText: trimmed,
-          indexName: "blogs",
-          vectorSearchMode: "content",
+          indexName: "content",
+          vectorSearchMode: "summary",
+          topK: 24,
         }),
       });
 
@@ -229,6 +230,11 @@ const CategorySearch = ({ posts }) => {
             .filter(Boolean);
         }
 
+        const contentType = metadata.type ?? metadata.content_type;
+        if (contentType && String(contentType).toLowerCase() !== "blog") {
+          return null;
+        }
+
         const matchedPost = findBestMatch(hit, metadata);
         return {
           id: metadata.slug || hit?.input || `hit-${index}`,
@@ -238,9 +244,16 @@ const CategorySearch = ({ posts }) => {
           },
           post: matchedPost ?? null,
         };
+      }).filter(Boolean);
+      const seen = new Set();
+      const deduped = mapped.filter((item) => {
+        const key = item.hit?.metadata?.slug || item.id;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
       });
 
-      setResults(mapped);
+      setResults(deduped);
     } catch (err) {
       setError(err.message);
       setResults([]);
