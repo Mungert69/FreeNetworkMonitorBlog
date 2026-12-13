@@ -182,6 +182,9 @@ const CategorySearch = ({ posts }) => {
           indexName: "content",
           vectorSearchMode: "summary",
           topK: 24,
+          includeMetadata: true,
+          contentType: "blog",
+          recordType: "item",
         }),
       });
 

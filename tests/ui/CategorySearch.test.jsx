@@ -64,8 +64,11 @@ describe('CategorySearch', () => {
     const requestBody = JSON.parse(global.fetch.mock.calls[1][1].body);
     expect(requestBody).toMatchObject({
       queryText: 'post one',
-      indexName: 'blogs',
-      vectorSearchMode: 'content',
+      indexName: 'content',
+      vectorSearchMode: 'summary',
+      includeMetadata: true,
+      contentType: 'blog',
+      recordType: 'item',
     });
   });
 
