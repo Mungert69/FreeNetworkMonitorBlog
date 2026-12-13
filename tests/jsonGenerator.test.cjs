@@ -156,3 +156,13 @@ test('getBlogJson writes posts.json, markdown files, and blog-index.json', async
   assert.equal(index[0].url, 'https://example.com/posts/one');
   assert.equal(index[0].author, 'Author');
 });
+
+test('blank optional frontmatter values are omitted', () => {
+  const block = createFrontmatterBlock({ title: 'T', description: '', lastmod: '', author: '', testedWith: '', sources: [] });
+  assert.match(block, /title: T/);
+  assert.doesNotMatch(block, /description:/);
+  assert.doesNotMatch(block, /lastmod:/);
+  assert.doesNotMatch(block, /author:/);
+  assert.doesNotMatch(block, /testedWith:/);
+  assert.doesNotMatch(block, /sources:/);
+});

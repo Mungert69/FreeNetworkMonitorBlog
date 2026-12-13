@@ -36,6 +36,7 @@ const Base = ({
   noindex,
   canonical,
   structuredData,
+  extraStructuredData,
   children,
 }) => {
   const { meta_image, meta_author, meta_description } = config.metadata;
@@ -50,6 +51,13 @@ const Base = ({
     <>
       <Head>
         {structuredData && <script key="structured-data" type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }} />}
+        {Array.isArray(extraStructuredData) && extraStructuredData.filter(Boolean).map((data, index) => (
+          <script
+            key={`structured-data-extra-${index}`}
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }}
+          />
+        ))}
         {/* title */}
         <title>
           {plainify(
@@ -64,8 +72,12 @@ const Base = ({
           itemProp="url"
         />
 
-        {/* noindex robots */}
-        {noindex && <meta name="robots" content="noindex,nofollow" />}
+        {/* robots */}
+        {noindex ? (
+          <meta name="robots" content="noindex,nofollow" />
+        ) : (
+          <meta name="robots" content="index,follow,max-image-preview:large" />
+        )}
 
         {/* meta-description */}
         <meta

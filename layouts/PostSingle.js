@@ -1,7 +1,7 @@
 import config from "@config/config.json";
 import Base from "@layouts/Baseof";
 import dateFormat from "@lib/utils/dateFormat";
-import { articleSchema } from "@lib/utils/article-schema.cjs";
+import { articleSchema, faqSchema } from "@lib/utils/article-schema.cjs";
 import { markdownify, plainify } from "@lib/utils/textConverter";
 import { DiscussionEmbed } from "disqus-react";
 import { MDXRemote } from "next-mdx-remote";
@@ -16,6 +16,15 @@ import { slugify } from "@lib/utils/textConverter";
 const { disqus } = config;
 const { meta_author } = config.metadata;
 
+function metaDescription(content, maxLength = 160) {
+  const text = plainify(content.replace(/^#{1,6}\s+/gm, "").replace(/\s+/g, " ")).trim();
+  if (text.length <= maxLength) return text;
+  const sentenceEnd = text.lastIndexOf(". ", maxLength);
+  if (sentenceEnd >= 80) return text.slice(0, sentenceEnd + 1);
+  const wordEnd = text.lastIndexOf(" ", maxLength);
+  return `${text.slice(0, wordEnd > 0 ? wordEnd : maxLength).trimEnd()}…`;
+}
+
 const PostSingle = ({
   frontmatter,
   content,
@@ -27,16 +36,28 @@ const PostSingle = ({
   relatedPosts,
 }) => {
   let { description, title, date, image, categories } = frontmatter;
-  description = description || plainify(content.replace(/^#{1,6}\s+/gm, "").replace(/\s+/g, " ")).slice(0, 160);
+  const author = frontmatter.author || meta_author;
+  description = description || metaDescription(content);
+  const faq = faqSchema({
+    questions: frontmatter.questions,
+    answers: frontmatter.answers,
+  });
 
   const { theme } = useTheme();
 
   return (
-    <Base title={title} description={description} image={image} canonical={canonical} structuredData={articleSchema({
-      title: plainify(title), description: plainify(description), date,
-      modified: frontmatter.lastmod || frontmatter.dateModified, image, canonical,
-      author: meta_author, siteName: config.site.title, baseUrl: config.site.base_url,
-    })}>
+    <Base
+      title={title}
+      description={description}
+      image={image}
+      canonical={canonical}
+      structuredData={articleSchema({
+        title: plainify(title), description: plainify(description), date,
+        modified: frontmatter.lastmod || frontmatter.dateModified, image, canonical,
+        author, siteName: config.site.title, baseUrl: config.site.base_url, sources: frontmatter.sources,
+      })}
+      extraStructuredData={faq ? [faq] : []}
+    >
       <section className="section single-blog mt-6">
         <div className="container">
           <div className="row">
@@ -84,7 +105,7 @@ const PostSingle = ({
                       href="/about/"
                     >
                       <FaUserAlt className="mr-1.5" />
-                      {meta_author}
+                      {author}
                     </Link>
                   </li>
                   <li className="inline-flex items-center font-secondary text-xs leading-3">
