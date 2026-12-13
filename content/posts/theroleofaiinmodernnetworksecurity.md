@@ -1,6 +1,7 @@
 ---
 title: "The role of AI in network security: a grounded view"
 date: 2024-11-13T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/TheRoleOfAIInModernNetworkSecurity-CAHA52DP63.jpg
 categories: ["Cybersecurity", "AI and Automation"]
 featured: false

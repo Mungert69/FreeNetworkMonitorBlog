@@ -1,6 +1,7 @@
 ---
 title: "Network monitoring insights: charts and reports"
 date: 2024-12-27T03:53:51
+author: Mahadeva
 image: /blogpics/apipicgen/NetworkBehaviorAnalysisIdentifyingThreatsThroughPatterns-4KZY01IUYS.jpg
 categories: ["Reports and Data Analysis", "Network Monitoring"]
 featured: false

@@ -1,6 +1,7 @@
 ---
 title: "Cybersecurity best practices: a practical baseline"
 date: 2024-10-05T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/CybersecurityBestPracticesStayingAheadOfEvolvingThreats-9KL02X3JEM.jpg
 categories: ["Best Practices", "Cybersecurity"]
 featured: false

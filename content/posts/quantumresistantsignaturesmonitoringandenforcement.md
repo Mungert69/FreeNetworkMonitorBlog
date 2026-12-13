@@ -1,6 +1,7 @@
 ---
 title: "Post-quantum signatures: what to monitor"
 date: 2025-05-25T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/QuantumResistantSignaturesMonitoringAndEnforcement-PAM6XH6FOP.jpg
 categories: ["Post-Quantum Security", "TLS and Encryption"]
 featured: false

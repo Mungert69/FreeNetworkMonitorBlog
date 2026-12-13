@@ -1,6 +1,7 @@
 ---
 title: "Honeypots and AI deception: where monitoring fits"
 date: 2025-04-23T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/EnhancingSSLCertificateManagementWithAI-1SMKJ67ZM2.jpg
 categories: ["Cybersecurity", "AI and Automation"]
 featured: false

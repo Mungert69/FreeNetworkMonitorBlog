@@ -1,6 +1,7 @@
 ---
 title: "Nmap in a security toolkit: what fits where"
 date: 2024-11-07T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/IntegratingNmapWithOtherSecurityToolsBuildingAComprehensiveToolkit-AC42I4RSC7.jpg
 categories: ["Nmap and Network Scanning", "Cybersecurity"]
 featured: false

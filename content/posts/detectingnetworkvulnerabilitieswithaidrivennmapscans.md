@@ -1,6 +1,7 @@
 ---
 title: "Nmap vulnerability scans: a practical guide"
 date: 2024-11-25T03:53:51
+author: Mahadeva
 image: /blogpics/apipicgen/DetectingNetworkVulnerabilitiesWithAIDrivenNmapScans-XO5399XEH9.jpg
 categories: ["Nmap and Network Scanning", "Cybersecurity"]
 featured: false

@@ -1,6 +1,7 @@
 ---
 title: "AI vs traditional monitoring: the real differences"
 date: 2025-04-15T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/LeveragingBusyboxForRealTimeNetworkDiagnosticsViaAI-83TZLR7N64.jpg
 categories: ["AI and Automation", "Network Monitoring"]
 featured: false

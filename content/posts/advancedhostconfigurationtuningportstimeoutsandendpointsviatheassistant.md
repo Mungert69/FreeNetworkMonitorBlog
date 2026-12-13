@@ -1,6 +1,7 @@
 ---
 title: "Host configuration reference: ports, timeouts, endpoints"
 date: 2025-11-17T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/advancedhostconfigurationtuningportstimeoutsandendpointsviatheassistant-Q4GTG4L8JG.jpg
 categories: ["Network Configuration", "Network Monitoring"]
 featured: false

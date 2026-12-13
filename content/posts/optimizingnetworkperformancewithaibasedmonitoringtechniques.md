@@ -1,6 +1,7 @@
 ---
 title: "Network performance monitoring: a practical method"
 date: 2024-11-16T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/OptimizingNetworkPerformanceWithAIBasedMonitoringTechniques-DRFQGEQQO7.jpg
 categories: ["Performance and Capacity", "Network Monitoring"]
 featured: false

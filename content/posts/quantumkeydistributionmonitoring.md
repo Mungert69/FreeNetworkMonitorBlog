@@ -1,6 +1,7 @@
 ---
 title: "QKD monitoring: what the assistant can and cannot check"
 date: 2025-06-22T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/QuantumKeyDistributionMonitoring-X2VGT3Q7Z8.jpg
 categories: ["Post-Quantum Security", "TLS and Encryption"]
 featured: false

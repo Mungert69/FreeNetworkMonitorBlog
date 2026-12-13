@@ -1,6 +1,7 @@
 ---
 title: "Compliance monitoring: turning checks into evidence"
 date: 2025-05-11T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/AutomatingComplianceChecksWithAI-4TSZXI5PQF.jpg
 categories: ["Compliance and Governance", "AI and Automation"]
 featured: false

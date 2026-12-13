@@ -1,6 +1,7 @@
 ---
 title: "TLS audits: what to check and how to schedule"
 date: 2024-11-27T03:53:51
+author: Mahadeva
 image: /blogpics/apipicgen/AutomatingSSLTLSAuditsWithAIEnsuringSecureConnections-2WIBRJUD6F.jpg
 categories: ["TLS and Encryption", "Cybersecurity"]
 featured: false

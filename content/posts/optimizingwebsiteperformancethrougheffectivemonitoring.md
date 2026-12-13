@@ -1,6 +1,7 @@
 ---
 title: "Website performance monitoring: what to measure and why"
 date: 2024-11-04T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/OptimizingWebsitePerformanceThroughEffectiveMonitoring-LASIHD3F9O.jpg
 categories: ["Websites and Web Data", "Performance and Capacity"]
 featured: false

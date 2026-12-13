@@ -1,6 +1,7 @@
 ---
 title: "Automated alerts: set up, pause and reset notifications"
 date: 2025-11-01T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/automatedalertssettingupandresettingnotificationswiththeassistant-I02EGHJZVM.jpg
 categories: ["Alerts and Incident Response", "AI and Automation"]
 featured: false

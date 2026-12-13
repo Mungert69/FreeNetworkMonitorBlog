@@ -1,6 +1,7 @@
 ---
 title: "AI host management: add and tune your first host"
 date: 2024-11-23T03:53:51
+author: Mahadeva
 image: /blogpics/apipicgen/MasteringHostManagementWithAIAddingMonitoringAndOptimizingHosts-7TTUYWK0O6.jpg
 categories: ["Network Monitoring", "AI and Automation"]
 featured: false

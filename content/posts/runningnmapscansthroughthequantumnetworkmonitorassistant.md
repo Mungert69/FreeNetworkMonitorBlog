@@ -1,6 +1,7 @@
 ---
 title: How to run an Nmap scan through the AI assistant
 date: 2025-11-03T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/runningnmapscansthroughthequantumnetworkmonitorassistant-Y3IF9WOKNP.jpg
 categories: ["Nmap and Network Scanning"]
 featured: false

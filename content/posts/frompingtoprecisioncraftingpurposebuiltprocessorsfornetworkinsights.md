@@ -1,6 +1,7 @@
 ---
 title: "Purpose-built processors: command, Connect or AgentFlow?"
 date: 2025-10-26T00:05:00
+author: Mahadeva
 image: /blogpics/apipicgen/ensuringserveravailabilitycombiningmonitoringanddiagnostics-TLSCN2KGDO.jpg
 categories: ["Custom Development", "Reports and Data Analysis"]
 featured: false

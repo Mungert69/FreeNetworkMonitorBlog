@@ -1,6 +1,7 @@
 ---
 title: "Metasploit architecture: modules, sessions and scope"
 date: 2024-11-25T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/MetasploitFrameworkArchitectureUnderstandingTheCoreComponents-LGL14ZY3N0.jpg
 categories: ["Penetration Testing", "Cybersecurity"]
 featured: false

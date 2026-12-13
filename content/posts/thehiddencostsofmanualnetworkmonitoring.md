@@ -1,6 +1,7 @@
 ---
 title: The hidden cost of manual monitoring
 date: 2025-05-05T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/TheHiddenCostsOfManualNetworkMonitoring-LOCVLCSJZ8.jpg
 categories: ["Network Monitoring", "Best Practices"]
 featured: false

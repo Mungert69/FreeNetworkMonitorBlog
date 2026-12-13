@@ -1,6 +1,7 @@
 ---
 title: "Metasploit automation with the assistant: scope first"
 date: 2025-04-11T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/MetasploitForWebApplicationTestingBeyondNetworkExploits-OAYG3SE6QT.jpg
 categories: ["Penetration Testing", "AI and Automation"]
 featured: false

@@ -1,6 +1,7 @@
 ---
 title: "Scheduling scans: from one-off to recurring checks"
 date: 2024-12-05T03:53:51
+author: Mahadeva
 image: /blogpics/apipicgen/ProactiveSecurityWithAISchedulingAndAutomatingScans-22DHP8AU4S.jpg
 categories: ["Network Monitoring", "Alerts and Incident Response"]
 featured: false

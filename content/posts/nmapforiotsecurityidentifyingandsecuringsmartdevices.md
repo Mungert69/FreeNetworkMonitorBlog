@@ -1,6 +1,7 @@
 ---
 title: "Nmap for IoT: identifying devices and exposure"
 date: 2024-12-07T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/NmapForIotSecurityIdentifyingAndSecuringSmartDevices-5IFXF70D52.jpg
 categories: ["Nmap and Network Scanning", "IoT and Cloud Security"]
 featured: false

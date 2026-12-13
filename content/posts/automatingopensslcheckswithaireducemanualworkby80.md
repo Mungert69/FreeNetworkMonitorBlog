@@ -1,6 +1,7 @@
 ---
 title: "OpenSSL automation: what to automate and what not"
 date: 2025-04-19T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/AIPoweredWebDataExtractionRevolutionizingInformationGathering-TDREMRL97O.jpg
 categories: ["TLS and Encryption", "AI and Automation"]
 featured: false

@@ -1,6 +1,7 @@
 ---
 title: "Server availability: monitoring plus diagnostics"
 date: 2025-10-19T23:58:00
+author: Mahadeva
 image: /blogpics/NetworkMonitoring/NetworkMonitoring_HL118D75.jpeg
 categories: ["Network Monitoring", "Troubleshooting"]
 featured: false

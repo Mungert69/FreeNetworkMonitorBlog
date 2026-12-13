@@ -1,6 +1,7 @@
 ---
 title: "Predictive alerts: what the pipeline can flag"
 date: 2025-05-13T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/HowAIPredictsNetworkAnomaliesBeforeTheyImpactUsers-3VO0BUC8YJ.jpg
 categories: ["Alerts and Incident Response", "AI and Automation"]
 featured: false

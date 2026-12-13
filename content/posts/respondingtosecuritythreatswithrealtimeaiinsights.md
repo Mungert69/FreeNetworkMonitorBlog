@@ -1,6 +1,7 @@
 ---
 title: "Security incidents: from alert to first action"
 date: 2024-12-11T03:53:51
+author: Mahadeva
 image: /blogpics/apipicgen/RespondingToSecurityThreatsWithRealTimeAIInsights-4YJ5LWW78O.jpg
 categories: ["Alerts and Incident Response", "Cybersecurity"]
 featured: false

@@ -1,6 +1,7 @@
 ---
 title: "Read monitoring data: latest, range and chart"
 date: 2025-11-11T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/howtoretrievevisualizeandanalyzemonitoringdatawiththeassistant-8CDHQNQ7N6.jpg
 categories: ["Reports and Data Analysis", "Network Monitoring"]
 featured: false

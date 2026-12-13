@@ -1,6 +1,7 @@
 ---
 title: "Network penetration testing: a practical methodology"
 date: 2024-10-17T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/NetworkPenetrationTestingAComprehensiveGuide-0UCASXHL2G.jpg
 categories: ["Penetration Testing"]
 featured: false

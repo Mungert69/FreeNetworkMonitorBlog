@@ -1,6 +1,7 @@
 ---
 title: "Post-quantum algorithms: a CTO decision guide"
 date: 2025-04-25T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/QuantumSafeAlgorithmsEveryCTOShouldKnow-VN6B389IPS.jpg
 categories: ["Post-Quantum Security", "Best Practices"]
 featured: false

@@ -1,6 +1,7 @@
 ---
 title: What the Microsoft 365 outage teaches about monitoring
 date: 2026-12-04T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/EnsuringServerAvailabilityCombiningMonitoringAndDiagnostics-USRF08QQEQ.jpg
 categories: ["Network Monitoring", "Alerts and Incident Response"]
 featured: false

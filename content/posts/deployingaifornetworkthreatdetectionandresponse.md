@@ -1,6 +1,7 @@
 ---
 title: "Threat detection and response: where monitoring fits"
 date: 2024-10-20T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/DeployingAIForNetworkThreatDetectionAndResponse-DMC552CV4S.jpg
 categories: ["Cybersecurity", "Network Monitoring"]
 featured: false

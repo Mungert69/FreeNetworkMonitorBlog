@@ -1,6 +1,7 @@
 ---
 title: "Quantum readiness checks: a practical starting point"
 date: 2025-04-01T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/NetworkBehaviorAnalysisIdentifyingThreatsThroughPatterns-4KZY01IUYS.jpg
 categories: ["Post-Quantum Security", "TLS and Encryption"]
 featured: false

@@ -1,6 +1,7 @@
 ---
 title: Debug a custom processor with the AI assistant
 date: 2025-11-21T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/debuggingwiththeassistantrunningeditingandretrievingcustomprocessorlogs-2EQ5GBNLKD.jpg
 categories: ["Troubleshooting", "Custom Development"]
 featured: false

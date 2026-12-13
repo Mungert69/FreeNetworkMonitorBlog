@@ -1,6 +1,7 @@
 ---
 title: "Network segmentation: a practical monitoring view"
 date: 2024-12-31T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/NetworkSegmentationACrucialStrategyForEnhancedSecurity-5C5R7JHXUQ.jpg
 categories: ["Cybersecurity", "Network Monitoring"]
 featured: false

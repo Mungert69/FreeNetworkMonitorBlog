@@ -1,6 +1,7 @@
 ---
 title: How to run OpenSSL TLS checks with the AI assistant
 date: 2025-11-05T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/usingopensslviatheassistantforssltlssecuritychecks-QWB6SAGDNX.jpg
 categories: ["TLS and Encryption", "Cybersecurity"]
 featured: false

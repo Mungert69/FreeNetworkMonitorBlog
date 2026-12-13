@@ -1,6 +1,7 @@
 ---
 title: "Preparing for post-quantum cryptography: a practical guide"
 date: 2025-04-17T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/TheFutureOfWebsiteSecurityInTheQuantumEra-SGJ8QDT6DW.jpg
 categories: ["Post-Quantum Security", "Best Practices"]
 featured: false

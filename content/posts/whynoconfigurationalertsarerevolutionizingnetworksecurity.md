@@ -1,6 +1,7 @@
 ---
 title: "Low-configuration alerts: what you still configure"
 date: 2025-04-05T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/10EssentialNetworkMonitoringToolsFor2024-UXM3V58GWU.jpg
 categories: ["Alerts and Incident Response", "Best Practices"]
 featured: false

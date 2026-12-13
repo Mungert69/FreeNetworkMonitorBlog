@@ -1,6 +1,7 @@
 ---
 title: "Multi-user monitoring: accounts, roles and handoffs"
 date: 2025-11-27T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/realtimecollaborationusingtheassistantformultiusernetworkmonitoring-YYGZZNCKA4.jpg
 categories: ["Agents and Edge Monitoring", "Best Practices"]
 featured: false

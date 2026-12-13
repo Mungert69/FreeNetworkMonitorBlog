@@ -1,6 +1,7 @@
 ---
 title: Set up network alerts in five minutes
 date: 2025-04-29T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/AIAndTheFutureOfIntrusionDetectionSystems-M67WCVW9PH.jpg
 categories: ["Alerts and Incident Response", "Network Monitoring"]
 featured: false

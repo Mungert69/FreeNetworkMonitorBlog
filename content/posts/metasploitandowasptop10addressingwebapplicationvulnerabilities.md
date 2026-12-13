@@ -1,6 +1,7 @@
 ---
 title: "Metasploit and the OWASP Top 10: web app scope"
 date: 2025-01-24T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/MetasploitAndOWASPTop10AddressingWebApplicationVulnerabilities-Y3GKYQGKB6.jpg
 categories: ["Penetration Testing", "Cybersecurity"]
 featured: false

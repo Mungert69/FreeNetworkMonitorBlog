@@ -1,6 +1,7 @@
 ---
 title: "Layered security checks: a practical order"
 date: 2024-12-31T03:53:51
+author: Mahadeva
 image: /blogpics/apipicgen/HarnessingAIForMultiLayeredSecurityInComplexNetworks-31U6OP85C7.jpg
 categories: ["Cybersecurity"]
 featured: false

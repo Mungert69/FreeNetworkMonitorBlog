@@ -1,6 +1,7 @@
 ---
 title: "Metasploit workspaces: keeping tests organised"
 date: 2024-12-25T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/MetasploitDatabaseIntegrationStreamliningYourPenetrationTestingWorkflow-ZYH1RG0IUM.jpg
 categories: ["Penetration Testing", "Best Practices"]
 featured: false

@@ -1,6 +1,7 @@
 ---
 title: Reduce False Positives in Security Alerts with AI
 date: 2025-05-21T17:30:00
+author: Mahadeva
 image: /blogpics/Cybersecurity/robot-2301646_1280.jpg
 categories: ["Alerts and Incident Response", "AI and Automation"]
 featured: false

@@ -1,6 +1,7 @@
 ---
 title: "Choosing a Metasploit module: a safe start"
 date: 2025-04-07T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/AutomatingVulnerabilityScansWithAINextGenCybersecurity-L1RI2S21VP.jpg
 categories: ["Penetration Testing", "Cybersecurity"]
 featured: false

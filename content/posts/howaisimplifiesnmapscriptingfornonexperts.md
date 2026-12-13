@@ -1,6 +1,7 @@
 ---
 title: "Nmap scripting with the assistant: a safer path"
 date: 2025-04-27T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/HowAISimplifiesNmapScriptingForNonExperts-00N73D670B.jpg
 categories: ["Nmap and Network Scanning", "AI and Automation"]
 featured: false

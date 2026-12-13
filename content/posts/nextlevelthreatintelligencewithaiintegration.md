@@ -1,6 +1,7 @@
 ---
 title: "Threat intelligence: what it adds to monitoring"
 date: 2024-11-19T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/NextLevelThreatIntelligenceWithAIIntegration-V46GNDU9P6.jpg
 categories: ["Cybersecurity", "Reports and Data Analysis"]
 featured: false

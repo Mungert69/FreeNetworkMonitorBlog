@@ -1,6 +1,7 @@
 ---
 title: "BusyBox diagnostics: a practical command set"
 date: 2024-10-11T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/LeveragingBusyboxForRealTimeNetworkDiagnosticsViaAI-83TZLR7N64.jpg
 categories: ["Troubleshooting", "Cybersecurity"]
 featured: false

@@ -1,6 +1,7 @@
 ---
 title: "Low-configuration alerting: what is automatic"
 date: 2025-04-08T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/NmapVs.ZenmapChoosingTheRightNetworkMappingTool-D9HYMN11UR.jpg
 categories: ["AI and Automation", "Best Practices"]
 featured: false

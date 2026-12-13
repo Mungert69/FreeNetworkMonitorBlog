@@ -1,6 +1,7 @@
 ---
 title: "Network behaviour analysis: patterns and false positives"
 date: 2024-09-11T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/NetworkBehaviorAnalysisIdentifyingThreatsThroughPatterns-4KZY01IUYS.jpg
 categories: ["Cybersecurity", "Reports and Data Analysis"]
 featured: false

@@ -1,6 +1,7 @@
 ---
 title: "Network mapping with Nmap: discovery, ports and limits"
 date: 2025-05-14T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/AIPoweredNetworkMappingForComplexEnvironments-Z276O9I8VT.jpg
 categories: ["Nmap and Network Scanning", "AI and Automation"]
 featured: false

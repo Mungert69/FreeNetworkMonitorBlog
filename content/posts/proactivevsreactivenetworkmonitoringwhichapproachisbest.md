@@ -1,6 +1,7 @@
 ---
 title: "Proactive vs reactive monitoring: which should you use?"
 date: 2024-12-13T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/ProactiveVsReactiveNetworkMonitoringWhichApproachIsBest-WEYMC4B5XC.jpg
 categories: ["Network Monitoring", "Best Practices"]
 featured: false

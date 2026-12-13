@@ -1,6 +1,7 @@
 ---
 title: "Server troubleshooting: Nmap, OpenSSL and file integrity"
 date: 2025-01-16T23:52:00
+author: Mahadeva
 image: /blogpics/apipicgen/TroubleshootingAServerRealTimeDiagnosticsWithNmapAndOpenssl-HU6FIGVAM1.jpg
 categories: ["Troubleshooting", "Cybersecurity"]
 featured: false

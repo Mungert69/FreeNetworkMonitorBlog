@@ -1,6 +1,7 @@
 ---
 title: "E-commerce uptime: monitoring the peak-sales path"
 date: 2024-11-28T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/NetworkMonitoringForECommerceEnsuringUptimeDuringPeakSales-0AX0LJCIB7.jpg
 categories: ["Network Monitoring", "Websites and Web Data"]
 featured: false

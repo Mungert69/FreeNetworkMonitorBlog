@@ -1,6 +1,7 @@
 ---
 title: "Security playbooks: automation with a human gate"
 date: 2025-12-01T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/buildingautomatedsecurityplaybookswiththeassistant-KP7QU8LZRE.jpg
 categories: ["Alerts and Incident Response", "AI and Automation"]
 featured: false

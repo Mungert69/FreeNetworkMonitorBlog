@@ -1,6 +1,7 @@
 ---
 title: Nmap performance tuning for large networks
 date: 2024-11-22T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/NmapPerformanceTuningOptimizingScansForLargeNetworks-OUYNJCJ360.jpg
 categories: ["Nmap and Network Scanning", "Performance and Capacity"]
 featured: false

@@ -1,6 +1,7 @@
 ---
 title: AI-assisted penetration testing with Metasploit
 date: 2024-11-29T03:53:51
+author: Mahadeva
 image: /blogpics/apipicgen/AIPoweredPenetrationTestingUsingMetasploitToSecureYourNetwork-PVZT4L6TTV.jpg
 categories: ["Penetration Testing"]
 featured: false

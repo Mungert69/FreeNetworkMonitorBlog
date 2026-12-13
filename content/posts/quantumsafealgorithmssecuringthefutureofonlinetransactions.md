@@ -1,6 +1,7 @@
 ---
 title: Post-quantum algorithms for online transactions
 date: 2025-02-02T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/QuantumSafeAlgorithmsSecuringTheFutureOfOnlineTransactions-5V264818LD.jpg
 categories: ["Post-Quantum Security"]
 featured: false

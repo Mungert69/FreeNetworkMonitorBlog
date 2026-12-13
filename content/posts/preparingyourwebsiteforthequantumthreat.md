@@ -1,6 +1,7 @@
 ---
 title: Preparing a website for the quantum threat
 date: 2024-12-16T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/PreparingYourWebsiteForTheQuantumThreat-OX1FYQNEW4.jpg
 categories: ["Post-Quantum Security", "Websites and Web Data"]
 featured: false

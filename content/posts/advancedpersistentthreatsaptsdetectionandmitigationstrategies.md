@@ -1,6 +1,7 @@
 ---
 title: "APTs: what monitoring can and cannot detect"
 date: 2025-01-27T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/AdvancedPersistentThreatsAptsDetectionAndMitigationStrategies-P96CS1LY6N.jpg
 categories: ["Cybersecurity"]
 featured: false

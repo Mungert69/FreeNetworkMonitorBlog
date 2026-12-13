@@ -1,6 +1,7 @@
 ---
 title: From a chat request to a recurring Nmap scan
 date: 2025-04-05T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/QuantumResistantCryptographyPreparingForThePostQuantumWorld-BPUQHWR1IA.jpg
 categories: ["Nmap and Network Scanning", "AI and Automation"]
 featured: false

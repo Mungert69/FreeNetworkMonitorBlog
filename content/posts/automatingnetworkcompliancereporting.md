@@ -1,6 +1,7 @@
 ---
 title: "Compliance reporting: evidence, not a certificate"
 date: 2025-07-19T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/AutomatingNetworkComplianceReporting-VKFF6G2CG9.jpg
 categories: ["Compliance and Governance", "AI and Automation"]
 featured: false

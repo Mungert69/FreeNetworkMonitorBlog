@@ -1,6 +1,7 @@
 ---
 title: "Predictive network alerts: signals, not forecasts"
 date: 2025-04-26T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/TheRoleOfAIInManagingAndSecuringIotDevices-FSRU7KPGOF.jpg
 categories: ["AI and Automation", "Alerts and Incident Response"]
 featured: false

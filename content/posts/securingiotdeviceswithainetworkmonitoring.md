@@ -1,6 +1,7 @@
 ---
 title: "IoT monitoring: what a check can secure"
 date: 2025-04-20T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/ProactiveCyberDefenseWithAIDrivenSecurityProtocols-Z74V67YJGA.jpg
 categories: ["IoT and Cloud Security", "Network Monitoring"]
 featured: false

@@ -1,6 +1,7 @@
 ---
 title: "AI-assisted incident response: a practical workflow"
 date: 2025-05-07T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/AIDrivenIncidentResponseCuttingDowntimeBy50-T09S796H2V.jpg
 categories: ["Alerts and Incident Response", "AI and Automation"]
 featured: false

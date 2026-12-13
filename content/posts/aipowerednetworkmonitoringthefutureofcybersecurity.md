@@ -1,6 +1,7 @@
 ---
 title: "AI-powered monitoring: the assistant as an operator tool"
 date: 2025-03-30T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/MetasploitForMobileSecurityAddressingVulnerabilitiesInMobileApplications-J461MZKFQ7.jpg
 categories: ["Network Monitoring", "AI and Automation"]
 featured: false

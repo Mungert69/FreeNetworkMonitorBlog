@@ -1,6 +1,7 @@
 ---
 title: "Network monitoring tools: a 2026 practical shortlist"
 date: 2024-10-02T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/10EssentialNetworkMonitoringToolsFor2024-UXM3V58GWU.jpg
 categories: ["Network Monitoring", "Best Practices"]
 featured: false

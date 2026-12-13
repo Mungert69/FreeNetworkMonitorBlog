@@ -1,6 +1,7 @@
 ---
 title: From manual checks to assistant-led monitoring
 date: 2025-05-05T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/TheEvolutionOfNetworkMonitoringFromManualToAI-U8U7ZM19OZ.jpg
 categories: ["Network Monitoring", "AI and Automation"]
 featured: false

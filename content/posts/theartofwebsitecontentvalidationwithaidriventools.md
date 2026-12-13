@@ -1,6 +1,7 @@
 ---
 title: "Website content validation: hashes and diffs"
 date: 2025-01-23T00:03:00
+author: Mahadeva
 image: /blogpics/Cybersecurity/DALL·E 2023-04-16 20.05.27 - a photo of a golden padlock on top high definition glowing cpu circuit.png
 categories: ["Websites and Web Data", "Cybersecurity"]
 featured: false

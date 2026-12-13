@@ -1,6 +1,7 @@
 ---
 title: "NSA's PQC warning: browsers are ready, origins are not"
 date: 2026-12-04T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/QuantumResistantCryptographyPreparingForThePostQuantumWorld-BPUQHWR1IA.jpg
 categories: ["Post-Quantum Security", "TLS and Encryption"]
 featured: true

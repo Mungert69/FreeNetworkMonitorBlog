@@ -1,6 +1,7 @@
 ---
 title: Getting started with the AI monitoring assistant
 date: 2025-10-26T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/gettingstartedwiththequantumnetworkmonitorassistant-4L1I0YYA07.jpg
 categories: ["Getting Started"]
 featured: false

@@ -1,6 +1,7 @@
 ---
 title: "Network configuration management: monitoring's role"
 date: 2025-07-31T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/aifornetworkconfigurationmanagement-RBKQ46EZM9.jpg
 categories: ["Network Configuration", "Network Monitoring"]
 featured: false

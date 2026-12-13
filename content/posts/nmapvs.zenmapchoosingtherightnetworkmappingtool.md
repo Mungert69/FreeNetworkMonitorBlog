@@ -1,6 +1,7 @@
 ---
 title: "Nmap vs Zenmap: CLI and GUI compared"
 date: 2024-10-23T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/NmapVs.ZenmapChoosingTheRightNetworkMappingTool-D9HYMN11UR.jpg
 categories: ["Nmap and Network Scanning", "Best Practices"]
 featured: false

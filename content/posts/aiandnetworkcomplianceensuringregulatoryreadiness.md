@@ -1,6 +1,7 @@
 ---
 title: "Compliance readiness: evidence, not a badge"
 date: 2024-12-13T03:53:51
+author: Mahadeva
 image: /blogpics/apipicgen/AIAndNetworkComplianceEnsuringRegulatoryReadiness-ZQDZS7BWL4.jpg
 categories: ["Compliance and Governance", "Best Practices"]
 featured: false

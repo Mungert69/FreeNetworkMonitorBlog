@@ -1,6 +1,7 @@
 ---
 title: "Self-hosted agents: monitoring from your own network"
 date: 2025-01-17T00:00:00
+author: Mahadeva
 image: /blogpics/NetworkMonitoring/NetworkMonitoring_PESWN78Z.jpeg
 categories: ["Custom Development", "Network Monitoring"]
 featured: false

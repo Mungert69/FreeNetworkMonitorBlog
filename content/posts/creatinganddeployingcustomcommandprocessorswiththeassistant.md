@@ -1,6 +1,7 @@
 ---
 title: Build a custom command processor with the assistant
 date: 2025-11-19T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/creatinganddeployingcustomcommandprocessorswiththeassistant-BUZWYB04ON.jpg
 categories: ["Custom Development", "DevOps"]
 featured: false

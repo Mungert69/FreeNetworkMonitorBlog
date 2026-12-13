@@ -1,6 +1,7 @@
 ---
 title: "Cloud network security: what monitoring can cover"
 date: 2024-10-23T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/UsingAIToOptimizeCloudNetworkSecurity-I86JD1C3MI.jpg
 categories: ["Network Monitoring", "IoT and Cloud Security"]
 featured: false

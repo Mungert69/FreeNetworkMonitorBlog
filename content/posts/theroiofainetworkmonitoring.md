@@ -1,6 +1,7 @@
 ---
 title: "Network monitoring ROI: a framework, not a fixed number"
 date: 2025-07-28T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/TheROIOfAINetworkMonitoring-WE9UHQKLFG.jpg
 categories: ["AI and Automation", "Reports and Data Analysis"]
 featured: false

@@ -1,6 +1,7 @@
 ---
 title: "Distributed monitoring: agents, regions and comparison"
 date: 2025-07-22T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/AIForDistributedNetworkMonitoring-5N3BVYGS65.jpg
 categories: ["Network Monitoring", "AI and Automation"]
 featured: false

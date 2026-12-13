@@ -1,6 +1,7 @@
 ---
 title: "HTTPS port checks: certificate, protocol and chain"
 date: 2025-01-17T23:54:00
+author: Mahadeva
 image: /blogpics/apipicgen/SSLTLSInsightsTestingHTTPSPortSecurityWithFreeNetworkMonitor-0XP8F6591M.jpg
 categories: ["TLS and Encryption", "Network Monitoring"]
 featured: false

@@ -1,6 +1,7 @@
 ---
 title: How to test post-quantum TLS on your website
 date: 2025-07-13T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/PreparingForQuantumComputingThreats-N8F68BP34B.jpg
 categories: ["Post-Quantum Security"]
 featured: false

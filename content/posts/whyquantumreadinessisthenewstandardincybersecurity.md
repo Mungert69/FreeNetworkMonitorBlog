@@ -1,6 +1,7 @@
 ---
 title: "Quantum readiness: a practical baseline for security teams"
 date: 2025-05-01T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/OptimizingWebsitePerformanceThroughEffectiveMonitoring-LASIHD3F9O.jpg
 categories: ["Post-Quantum Security", "Cybersecurity"]
 featured: false

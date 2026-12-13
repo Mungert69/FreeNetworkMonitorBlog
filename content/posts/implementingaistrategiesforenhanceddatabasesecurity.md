@@ -1,6 +1,7 @@
 ---
 title: "Database security monitoring: what to check from outside"
 date: 2024-11-04T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/ImplementingAIStrategiesForEnhancedDatabaseSecurity-DGS77XIAZI.jpg
 categories: ["Cybersecurity"]
 featured: false

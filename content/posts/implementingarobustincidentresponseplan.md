@@ -1,6 +1,7 @@
 ---
 title: "Incident response: a practical plan for small teams"
 date: 2025-02-05T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/ImplementingARobustIncidentResponsePlan-KAS3UYTPF4.jpg
 categories: ["Best Practices", "Compliance and Governance"]
 featured: false

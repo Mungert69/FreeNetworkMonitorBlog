@@ -1,6 +1,7 @@
 ---
 title: "Nmap scripting: NSE basics and safe use"
 date: 2024-10-08T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/AdvancedNmapScriptingCustomizingYourNetworkScans-YHHOKXAWU4.jpg
 categories: ["Nmap and Network Scanning", "Cybersecurity"]
 featured: false

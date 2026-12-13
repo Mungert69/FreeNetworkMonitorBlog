@@ -1,6 +1,7 @@
 ---
 title: "Investigating network anomalies: a practical workflow"
 date: 2024-12-03T03:53:51
+author: Mahadeva
 image: /blogpics/apipicgen/UsingAIToInvestigateNetworkAnomaliesAndResolveIssues-7O5AMJYVPW.jpg
 categories: ["Troubleshooting", "Network Monitoring"]
 featured: false

@@ -1,6 +1,7 @@
 ---
 title: "Web crawling for monitoring: what to collect"
 date: 2024-12-19T03:53:51
+author: Mahadeva
 image: /blogpics/apipicgen/AdvancedWebCrawlingAndDataExtractionWithAIIntegration-8RGXVX9NM8.jpg
 categories: ["Websites and Web Data", "Network Monitoring"]
 featured: false

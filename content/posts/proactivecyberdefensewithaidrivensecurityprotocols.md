@@ -1,6 +1,7 @@
 ---
 title: "Proactive cyber defense: a monitoring-first approach"
 date: 2024-10-26T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/ProactiveCyberDefenseWithAIDrivenSecurityProtocols-Z74V67YJGA.jpg
 categories: ["Cybersecurity"]
 featured: false

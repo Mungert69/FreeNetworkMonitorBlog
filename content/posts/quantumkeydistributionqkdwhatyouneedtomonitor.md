@@ -1,6 +1,7 @@
 ---
 title: "QKD monitoring: the quantum channel vs the network layer"
 date: 2025-05-11T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/QuantumKeyDistributionQKDWhatYouNeedToMonitor-JD9UBT6I8V.jpg
 categories: ["Post-Quantum Security", "Network Monitoring"]
 featured: false

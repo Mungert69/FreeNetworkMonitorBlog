@@ -1,6 +1,7 @@
 ---
 title: "Nmap for cloud security: scoped scanning"
 date: 2025-05-09T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/NmapForCloudSecurityAIAssistedScanningBestPractices-GU1HZTNURO.jpg
 categories: ["Nmap and Network Scanning", "IoT and Cloud Security"]
 featured: false

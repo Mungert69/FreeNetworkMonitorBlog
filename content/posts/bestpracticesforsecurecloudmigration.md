@@ -1,6 +1,7 @@
 ---
 title: "Secure cloud migration: a monitoring checklist"
 date: 2025-01-18T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/BestPracticesForSecureCloudMigration-ALNVIJLBHQ.jpg
 categories: ["Cybersecurity", "IoT and Cloud Security"]
 featured: false

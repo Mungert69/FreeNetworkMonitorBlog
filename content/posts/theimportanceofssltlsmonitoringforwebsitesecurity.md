@@ -1,6 +1,7 @@
 ---
 title: "SSL/TLS monitoring: what to check and when"
 date: 2025-02-08T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/TheImportanceOfSSLTLSMonitoringForWebsiteSecurity-MVBMBL6JE0.jpg
 categories: ["Websites and Web Data", "TLS and Encryption"]
 featured: false

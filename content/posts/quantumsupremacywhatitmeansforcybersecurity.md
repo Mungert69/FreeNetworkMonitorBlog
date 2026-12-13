@@ -1,6 +1,7 @@
 ---
 title: "Quantum supremacy and cybersecurity: what it means"
 date: 2025-01-15T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/QuantumSupremacyWhatItMeansForCybersecurity-8XWSWHQ3NV.jpg
 categories: ["Post-Quantum Security"]
 featured: false

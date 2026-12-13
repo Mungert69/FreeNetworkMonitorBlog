@@ -1,6 +1,7 @@
 ---
 title: "Assistant API: a power-user workflow"
 date: 2025-12-03T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/theassistantsapipoweruserguideendtoendmonitoringandresponse-70I8Y337QJ.jpg
 categories: ["AI and Automation", "Custom Development"]
 featured: false

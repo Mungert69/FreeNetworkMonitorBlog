@@ -1,6 +1,7 @@
 ---
 title: "Fault-tolerant quantum by 2029: what changes for encryption"
 date: 2026-12-04T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/QuantumErrorCorrectionPavingTheWayForStableQuantumComputers-UI62LIMF0Y.jpg
 categories: ["Post-Quantum Security", "Best Practices"]
 featured: false

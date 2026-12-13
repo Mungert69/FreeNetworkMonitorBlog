@@ -1,6 +1,7 @@
 ---
 title: "Rapid network changes: test, roll back, verify"
 date: 2025-12-05T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/usingtheassistantforrapidnetworkchangessaferollbacksandautomatedtesting-96RLLFD0XT.jpg
 categories: ["DevOps", "Network Monitoring"]
 featured: false

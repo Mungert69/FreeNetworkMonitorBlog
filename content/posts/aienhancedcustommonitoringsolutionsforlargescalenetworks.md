@@ -1,6 +1,7 @@
 ---
 title: Scaling monitoring across sites and agents
 date: 2024-11-10T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/AIEnhancedCustomMonitoringSolutionsForLargeScaleNetworks-6KZ0X6I3J4.jpg
 categories: ["Network Monitoring", "Agents and Edge Monitoring"]
 featured: false

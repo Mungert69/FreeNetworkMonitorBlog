@@ -1,6 +1,7 @@
 ---
 title: "Security audits with the assistant: scope and evidence"
 date: 2024-12-07T03:53:51
+author: Mahadeva
 image: /blogpics/apipicgen/ConductingComprehensiveSecurityAuditsWithAIAssistance-7KA6XK45SU.jpg
 categories: ["Compliance and Governance", "Cybersecurity"]
 featured: false

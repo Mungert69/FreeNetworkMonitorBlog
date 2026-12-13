@@ -1,6 +1,7 @@
 ---
 title: "AI-assisted attacks: detection speed is the control"
 date: 2026-12-04T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/AINetworkMonitoringTheFutureOfInfrastructureManagement-FH299Q65FG.jpg
 categories: ["Cybersecurity", "Alerts and Incident Response"]
 featured: false

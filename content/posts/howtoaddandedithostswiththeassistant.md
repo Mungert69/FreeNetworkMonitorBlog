@@ -1,6 +1,7 @@
 ---
 title: "Add and edit a host: the assistant workflow"
 date: 2025-10-28T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/howtoaddandedithostswiththeassistant-G9GDJNPRRQ.jpg
 categories: ["Network Monitoring", "AI and Automation"]
 featured: false

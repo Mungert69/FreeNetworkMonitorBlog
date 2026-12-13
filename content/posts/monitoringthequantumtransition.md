@@ -1,6 +1,7 @@
 ---
 title: "Monitoring the quantum transition: TLS checks that help"
 date: 2025-08-03T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/monitoringthequantumtransition-P0F0821OOV.jpg
 categories: ["Post-Quantum Security", "TLS and Encryption"]
 featured: false

@@ -1,6 +1,7 @@
 ---
 title: "Intrusion detection and monitoring: roles and limits"
 date: 2024-10-29T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/AIAndTheFutureOfIntrusionDetectionSystems-M67WCVW9PH.jpg
 categories: ["Cybersecurity", "Network Monitoring"]
 featured: false

@@ -1,6 +1,7 @@
 ---
 title: "Network anomaly detection: signals and false positives"
 date: 2025-07-10T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/AIPoweredNetworkAnomalyDetection-A1MPIN1NGL.jpg
 categories: ["Network Monitoring", "AI and Automation"]
 featured: false

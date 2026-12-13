@@ -1,6 +1,7 @@
 ---
 title: Post-quantum cryptography implementation roadmap
 date: 2025-05-19T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/PostQuantumCryptographyImplementationRoadmap-ZP2GOJQUDR.jpg
 categories: ["Post-Quantum Security", "Best Practices"]
 featured: false

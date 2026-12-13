@@ -1,6 +1,7 @@
 ---
 title: "CDN monitoring: what you can see from outside"
 date: 2025-01-03T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/MonitoringContentDeliveryNetworksCdnsForOptimalPerformance-0C3LQ7Q0U7.jpg
 categories: ["Network Monitoring", "Websites and Web Data"]
 featured: false

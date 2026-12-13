@@ -1,6 +1,7 @@
 ---
 title: "Real-time network monitoring: detect anomalies early"
 date: 2024-10-29T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/RealTimeNetworkMonitoringDetectingAnomaliesBeforeTheyBecomeThreats-V06XVZTWDG.jpg
 categories: ["Network Monitoring"]
 featured: false

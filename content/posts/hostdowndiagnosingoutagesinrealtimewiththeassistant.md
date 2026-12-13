@@ -1,6 +1,7 @@
 ---
 title: "Host down: diagnose an outage with the AI assistant"
 date: 2025-11-23T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/hostdowndiagnosingoutagesinrealtimewiththeassistant-YDI8KHYXMT.jpg
 categories: ["Alerts and Incident Response", "Troubleshooting"]
 featured: false

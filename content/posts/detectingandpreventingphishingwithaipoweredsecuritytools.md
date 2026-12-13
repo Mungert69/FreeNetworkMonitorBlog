@@ -1,6 +1,7 @@
 ---
 title: "Phishing defence: where monitoring helps"
 date: 2024-12-15T03:53:51
+author: Mahadeva
 image: /blogpics/apipicgen/DetectingAndPreventingPhishingWithAIPoweredSecurityTools-W35HQ5WIG8.jpg
 categories: ["Cybersecurity", "Network Monitoring"]
 featured: false

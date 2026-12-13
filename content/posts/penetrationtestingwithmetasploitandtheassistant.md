@@ -1,6 +1,7 @@
 ---
 title: "Metasploit with the AI assistant: a scoped workflow"
 date: 2025-11-07T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/penetrationtestingwithmetasploitandtheassistant-QDXSIP80PA.jpg
 categories: ["Penetration Testing"]
 featured: false

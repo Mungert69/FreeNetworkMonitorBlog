@@ -1,6 +1,7 @@
 ---
 title: "Root cause analysis: where monitoring stops"
 date: 2025-06-13T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/AIPoweredRootCauseAnalysis-UHJ3WMQFON.jpg
 categories: ["Troubleshooting", "AI and Automation"]
 featured: false

@@ -1,6 +1,7 @@
 ---
 title: "Machine learning in network monitoring: what it does"
 date: 2025-01-30T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/LeveragingMachineLearningForIntelligentNetworkMonitoring-TZ30SNERC4.jpg
 categories: ["Network Monitoring", "AI and Automation"]
 featured: false

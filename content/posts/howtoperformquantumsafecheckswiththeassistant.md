@@ -1,6 +1,7 @@
 ---
 title: Run a post-quantum TLS check with the assistant
 date: 2025-11-25T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/howtoperformquantumsafecheckswiththeassistant-TFW5466KTX.jpg
 categories: ["Post-Quantum Security", "AI and Automation"]
 featured: false

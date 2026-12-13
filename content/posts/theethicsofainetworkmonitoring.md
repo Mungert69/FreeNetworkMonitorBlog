@@ -1,6 +1,7 @@
 ---
 title: "Ethics of AI monitoring: consent, scope and data"
 date: 2025-06-28T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/TheEthicsOfAINetworkMonitoring-JNV6HIXGV2.jpg
 categories: ["Best Practices", "AI and Automation"]
 featured: false

@@ -1,6 +1,7 @@
 ---
 title: "Network diagnostics for admins: a practical toolkit"
 date: 2024-12-25T03:53:51
+author: Mahadeva
 image: /blogpics/apipicgen/MetasploitForMobileSecurityAddressingVulnerabilitiesInMobileApplications-J461MZKFQ7.jpg
 categories: ["Troubleshooting"]
 featured: false

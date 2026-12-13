@@ -1,6 +1,7 @@
 ---
 title: "MSP monitoring: a practical multi-client model"
 date: 2025-05-17T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/WhyEveryMSPNeedsAIPoweredNetworkMonitoring-BIP7SJ1KCN.jpg
 categories: ["Network Monitoring", "Agents and Edge Monitoring"]
 featured: false

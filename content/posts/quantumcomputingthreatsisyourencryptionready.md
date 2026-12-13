@@ -1,6 +1,7 @@
 ---
 title: "Quantum computing threats: is your encryption ready?"
 date: 2025-04-09T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/SimplifyingPenetrationTestingWithAIAndMetasploit-LVPAEEQES7.jpg
 categories: ["Post-Quantum Security", "Cybersecurity"]
 featured: false

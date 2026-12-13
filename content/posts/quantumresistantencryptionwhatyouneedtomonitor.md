@@ -1,6 +1,7 @@
 ---
 title: "Post-quantum encryption: what to monitor"
 date: 2025-05-08T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/QuantumResistantEncryptionWhatYouNeedToMonitor-F1ASV08OYL.jpg
 categories: ["Post-Quantum Security", "TLS and Encryption"]
 featured: false

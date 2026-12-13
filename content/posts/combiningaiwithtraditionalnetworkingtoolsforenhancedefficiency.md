@@ -1,6 +1,7 @@
 ---
 title: "AI plus traditional tools: a hybrid diagnostic stack"
 date: 2024-11-07T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/CombiningAIWithTraditionalNetworkingToolsForEnhancedEfficiency-42IORO9G4W.jpg
 categories: ["Network Monitoring", "AI and Automation"]
 featured: false

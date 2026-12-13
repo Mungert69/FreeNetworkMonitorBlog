@@ -1,6 +1,7 @@
 ---
 title: Remote server diagnostics with a mobile agent
 date: 2025-01-20T00:01:00
+author: Mahadeva
 image: /blogpics/NetworkMonitoring/NetworkMonitoring_62H20WT1.jpeg
 categories: ["Agents and Edge Monitoring", "Troubleshooting"]
 featured: false

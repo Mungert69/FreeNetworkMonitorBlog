@@ -1,6 +1,7 @@
 ---
 title: "Time-series monitoring: trends, not outage predictions"
 date: 2025-04-21T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/NetworkPenetrationTestingAComprehensiveGuide-0UCASXHL2G.jpg
 categories: ["Network Monitoring", "Reports and Data Analysis"]
 featured: false

@@ -1,6 +1,7 @@
 ---
 title: "Web data extraction: crawl, compare and monitor"
 date: 2024-10-14T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/AIPoweredWebDataExtractionRevolutionizingInformationGathering-TDREMRL97O.jpg
 categories: ["Websites and Web Data", "AI and Automation"]
 featured: false

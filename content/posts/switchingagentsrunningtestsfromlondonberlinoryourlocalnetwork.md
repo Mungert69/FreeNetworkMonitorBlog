@@ -1,6 +1,7 @@
 ---
 title: Switching a monitor between agents and regions
 date: 2025-11-13T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/switchingagentsrunningtestsfromlondonberlinoryourlocalnetwork-RAL4ZSCVK1.jpg
 categories: ["Agents and Edge Monitoring", "Network Monitoring"]
 featured: false

@@ -1,6 +1,7 @@
 ---
 title: "Nmap for compliance: evidence, not certification"
 date: 2024-12-22T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/NmapAndComplianceUsingNetworkMappingForRegulatoryRequirements-UMKP49LB3X.jpg
 categories: ["Compliance and Governance", "Nmap and Network Scanning"]
 featured: false

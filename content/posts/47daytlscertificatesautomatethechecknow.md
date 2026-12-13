@@ -1,6 +1,7 @@
 ---
 title: "47-day TLS certificates: automate the check now"
 date: 2026-12-04T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/EnhancingSSLCertificateManagementWithAI-1SMKJ67ZM2.jpg
 categories: ["TLS and Encryption", "Network Monitoring"]
 featured: false

@@ -1,6 +1,7 @@
 ---
 title: "Zero trust and monitoring: where continuous checks fit"
 date: 2025-01-12T17:30:00
+author: Mahadeva
 image: /blogpics/apipicgen/TheRoleOfZeroTrustArchitectureInModernCybersecurity-RIOSL1ZLY3.jpg
 categories: ["Cybersecurity"]
 featured: false

@@ -1,6 +1,7 @@
 ---
 title: "Set up monitoring: a step-by-step walkthrough"
 date: 2024-12-01T03:53:51
+author: Mahadeva
 image: /blogpics/apipicgen/StreamliningNetworkMonitoringWithAIAStepByStepGuide-GBO2QBP0FW.jpg
 categories: ["Network Monitoring", "Getting Started"]
 featured: false

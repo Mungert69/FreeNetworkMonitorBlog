@@ -1,6 +1,7 @@
 ---
 title: Scheduled compliance reports with Connects
 date: 2025-11-15T09:00:00
+author: Mahadeva
 image: /blogpics/apipicgen/automatingnetworkcompliancecreatingscheduledreportswiththeassistant-CZAWC5R5Y3.jpg
 categories: ["Compliance and Governance", "Reports and Data Analysis"]
 featured: false
