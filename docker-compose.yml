@@ -1,6 +1,6 @@
 services:
   using-volumes:
-    image: mungert/networkmonitorblog:2.1.1
+    image: mungert/networkmonitorblog:2.1.2
     build:
       context: .
       dockerfile: ./Dockerfile
