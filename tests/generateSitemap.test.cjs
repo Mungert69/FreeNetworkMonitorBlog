@@ -110,7 +110,7 @@ test('generateSitemap writes sitemap.xml with expected urls', () => {
   fs.mkdirSync(publicDir, { recursive: true });
 
   writeMarkdown(path.join(postsDir, 'one.md'), { title: 'One', categories: ['AI'], lastmod: '2026-12-04' });
-  writeMarkdown(path.join(postsDir, 'two.md'), { title: 'Two', categories: ['DevOps'] });
+  writeMarkdown(path.join(postsDir, 'two.md'), { title: 'Two', categories: ['DevOps'], last_verified: '2026-12-14' });
   writeMarkdown(path.join(postsDir, 'three.md'), { title: 'Three', categories: ['DevOps'] });
 
   const outputPath = path.join(publicDir, 'sitemap.xml');
@@ -131,6 +131,7 @@ test('generateSitemap writes sitemap.xml with expected urls', () => {
   const xml = fs.readFileSync(outputPath, 'utf-8');
   assert.match(xml, /https:\/\/example.com\/posts\/one\//);
   assert.match(xml, /<loc>https:\/\/example.com\/posts\/one\/<\/loc>\s*<lastmod>2026-12-04<\/lastmod>/);
+  assert.match(xml, /<loc>https:\/\/example.com\/posts\/two\/<\/loc>\s*<lastmod>2026-12-14<\/lastmod>/);
   assert.match(xml, /https:\/\/example.com\/categories\/ai-and-automation\//);
   assert.doesNotMatch(xml, /https:\/\/example.com\/page\/2\//);
 
