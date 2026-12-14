@@ -13,6 +13,8 @@ test('exclude templates and drafts, while retaining substantive testing articles
   assert.equal(isPublishedPost({slug:'titleintegrationtestblogfocusautomatedtesting',frontmatter:{categories:['Test']}}),true);
   assert.equal(isPublishedPost({slug:'10essentialnetworkmonitoringtoolsfor2024'}),true);
   assert.equal(resolvePostSlug('file',{url:'/custom-url/'}),'custom-url');
+  assert.equal(resolvePostSlug('file',{url:'https://blog.example.com/posts/custom-url/'}),'custom-url');
+  assert.equal(resolvePostSlug('file',{slug:'explicit-slug',url:'https://blog.example.com/posts/other/'}),'explicit-slug');
 });
 
 test('public blog index follows the same policy without modifying imported posts', () => {
