@@ -38,6 +38,10 @@
   <lastmod>2026-12-13</lastmod>
 </url>
 <url>
+  <loc>https://blog.readyforquantum.com/posts/after-dotnet-patch-verify-iis-aspnet/</loc>
+  <lastmod>2026-12-16</lastmod>
+</url>
+<url>
   <loc>https://blog.readyforquantum.com/posts/aiandnetworkcomplianceensuringregulatoryreadiness/</loc>
   <lastmod>2026-12-15</lastmod>
 </url>
@@ -136,6 +140,10 @@
 <url>
   <loc>https://blog.readyforquantum.com/posts/combiningaiwithtraditionalnetworkingtoolsforenhancedefficiency/</loc>
   <lastmod>2026-12-13</lastmod>
+</url>
+<url>
+  <loc>https://blog.readyforquantum.com/posts/creatinganddeployingcustomcommandprocessorswiththeassistant/</loc>
+  <lastmod>2026-12-15</lastmod>
 </url>
 <url>
   <loc>https://blog.readyforquantum.com/posts/customnmapscriptingthroughnaturallanguage/</loc>
@@ -541,6 +549,9 @@
   <loc>https://blog.readyforquantum.com/categories/websites-and-web-data/</loc>
 </url>
 <url>
+  <loc>https://blog.readyforquantum.com/categories/devops/</loc>
+</url>
+<url>
   <loc>https://blog.readyforquantum.com/categories/compliance-and-governance/</loc>
 </url>
 <url>
@@ -569,8 +580,5 @@
 </url>
 <url>
   <loc>https://blog.readyforquantum.com/categories/getting-started/</loc>
-</url>
-<url>
-  <loc>https://blog.readyforquantum.com/categories/devops/</loc>
 </url>
 </urlset>

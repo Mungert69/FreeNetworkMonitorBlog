@@ -10,22 +10,29 @@ Routes, rendered links and sitemap generation still share `lib/utils/slug.cjs`.
 Consolidation changes the editorial label first: `SSL/TLS`, for example, becomes
 `TLS and Encryption`, whose canonical slug is `tls-and-encryption`.
 
-`lib/generate-category-redirects.cjs` generates `out/.category-redirects.conf`
-after Next exports the site. Both Apache virtual hosts include these permanent
-redirects before file/404 handling. Old categories and the two historical
-`ssl-tls` aliases redirect directly to the new topic; Test redirects to the
-category index. Both trailing-slash forms and query strings are supported.
-The rules file is denied public HTTP access. Existing article URLs are retained.
+`lib/generate-gone-rules.cjs` generates `out/.gone.conf` after Next exports the
+site. Both Apache virtual hosts include it before canonicalisation and file/404
+handling. Retired posts, old category aliases (including the two historical
+`ssl-tls` aliases and Test) and retired paths return `410 Gone`. Both
+trailing-slash forms are matched. The rules file is denied public HTTP access.
+Existing article URLs are retained.
+
+Technical canonicalisation — mixed-case post/category URLs, directory trailing
+slashes and `/index.html` aliases — remains a 301 in the Apache virtual host and
+is kept separate from retired content. Old post-slug redirect maps are no
+longer used.
 
 Run `npm run test:unit`, `npm run test:ui`, and `npm run export` using Node 24.
-Export checks every category in the sitemap and every redirect destination.
+Export checks every category in the sitemap and verifies no gone rule conflicts
+with a live exported post, category or path.
 For an isolated Apache serving `out/` with the production Directory rules:
 
 ```sh
 node scripts/check-category-urls.cjs http://localhost:PORT
 ```
 
-This checks every category and every alias, including query preservation.
+This checks every canonical category URL returns 200 and every retired category
+alias returns 410 Gone.
 The generated `public/sitemap.xml` is tracked and should be included with changes.
 Google's stored results require a new crawl after deployment.
 
@@ -46,8 +53,9 @@ with slug as a stable tie-breaker and invalid dates last. Dates without an
 explicit timezone are interpreted as UTC. Duplicate source slugs retain their
 newest version in publication without deleting the database records.
 
-Export starts with a clean `out/`. Removed placeholders have no exported route
-and receive the existing Apache 404 response. Homepage, category, related-post,
+Export starts with a clean `out/`. Removed placeholders have no exported route;
+retired URLs listed in `config/blog-gone.json` receive `410 Gone`, and other
+unknown routes keep the existing Apache 404 response. Homepage, category, related-post,
 pagination and search data all use the filtered content. No Search Console
 removal request is made by these changes.
 

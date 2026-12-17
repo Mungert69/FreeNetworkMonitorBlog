@@ -17,16 +17,12 @@ async function check() {
     assert.equal(response.status, 200, `${url.pathname} must return directly`);
     assert((await response.text()).includes(`<link rel="canonical" href="${url.href}"`), `${url.pathname}: canonical must match sitemap`);
   }
-  for (const [old, target] of categoryRedirects()) {
+  for (const [old] of categoryRedirects()) {
     for (const slash of ['', '/']) {
       const response = await fetch(`${base}/categories/${old}${slash}?source=seo-check`, {redirect: 'manual'});
-      assert.equal(response.status, 301, old);
-      const location = new URL(response.headers.get('location'), base);
-      assert.equal(location.pathname, `/categories/${target ? `${target}/` : ''}`);
-      assert.equal(location.search, '?source=seo-check');
-      assert.equal((await fetch(location)).status, 200);
+      assert.equal(response.status, 410, old);
     }
   }
-  console.log(`Checked ${categories.length} category URLs and all consolidated/legacy aliases, with query preservation.`);
+  console.log(`Checked ${categories.length} canonical category URLs and all retired category aliases return 410 Gone.`);
 }
 check().catch(error => { console.error(error); process.exitCode = 1; });
